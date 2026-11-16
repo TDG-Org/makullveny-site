@@ -7,6 +7,20 @@
 */
 window.MAKULLVENY_UPDATES = [
   {
+    version: "2.328.4",
+    date: "2026-11-16",
+    highlights: [
+      "Study Hour: book a regular Lock In time and share it with friends. They see it on Home and on your profile, and join in one tap.",
+      "Lock in together: friends in the same Lock In show as one group, you can join a friend's open Lock In in one press, and everyone in a shared Lock In sees who is there.",
+      "Study Teams plan Gatherings with reminders, show a live Team Lock In at a glance, and say how old the team is and how long each member has been in it.",
+      "Every Lock In of 30 minutes or more plants a flower in Selah. Flowers placed side by side glow, and Lantern can grow rare glowing ones.",
+      "Selah follows the real seasons and holidays (snow in winter, a pumpkin patch at harvest, a Christmas tree in December), and you can visit a friend's island and send a villager to tend their garden.",
+      "The end of a Lock In starts with the goal you set at the start, and adds a friendly race with your friends this week.",
+      "Everyone has a face: pick your avatar when you sign up, and friends show theirs everywhere instead of a letter.",
+      "Make Today yours with see-through cards and brighter theme lights, a Ready Desk that helps even before you link a calendar, and smaller, faster desktop updates."
+    ]
+  },
+  {
     version: "2.201.3",
     date: "2026-10-27",
     highlights: [
