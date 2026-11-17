@@ -37,7 +37,39 @@
    * read this file.
    */
 
-  const ART_DIR = "../assets/places";
+  /* THE ART, AS WHOLE FILE NAMES -- never built from pieces. The iPhone
+   * build (scripts/build-ios-web.js) reads every script for picture names to
+   * decide what must stay a PNG; a path glued together from a variable reads
+   * as a wildcard there ("every PNG with a hyphen"), and on 2026-11-16 that
+   * kept ~50 MB of Selah's art as PNG and pushed ios/www 65 MB over budget.
+   * tests/studyPlaces.test.js pins that no art path here is a template. */
+  const ART = Object.freeze({
+    cabin: Object.freeze({
+      landscape: "../assets/places/cabin-landscape.png",
+      portrait: "../assets/places/cabin-portrait.png",
+      card: "../assets/places/cabin-card.jpg"
+    }),
+    "reading-room": Object.freeze({
+      landscape: "../assets/places/reading-room-landscape.png",
+      portrait: "../assets/places/reading-room-portrait.png",
+      card: "../assets/places/reading-room-card.jpg"
+    }),
+    "night-train": Object.freeze({
+      landscape: "../assets/places/night-train-landscape.png",
+      portrait: "../assets/places/night-train-portrait.png",
+      card: "../assets/places/night-train-card.jpg"
+    }),
+    "rainy-cafe": Object.freeze({
+      landscape: "../assets/places/rainy-cafe-landscape.png",
+      portrait: "../assets/places/rainy-cafe-portrait.png",
+      card: "../assets/places/rainy-cafe-card.jpg"
+    }),
+    "lantern-study": Object.freeze({
+      landscape: "../assets/places/lantern-study-landscape.png",
+      portrait: "../assets/places/lantern-study-portrait.png",
+      card: "../assets/places/lantern-study-card.jpg"
+    })
+  });
 
   function place(key, name, inName, theme, line) {
     return Object.freeze({ key, name, inName, theme, line, free: true });
@@ -76,25 +108,27 @@
   function artFor(value, options) {
     const key = placeKey(value);
     if (!key) return "";
-    return `${ART_DIR}/${key}-${options && options.portrait === true ? "portrait" : "landscape"}.png`;
+    return options && options.portrait === true ? ART[key].portrait : ART[key].landscape;
   }
 
   function cardFor(value) {
     const key = placeKey(value);
-    return key ? `${ART_DIR}/${key}-card.jpg` : "";
+    return key ? ART[key].card : "";
   }
 
   // ---- the tiles ---------------------------------------------------------------
 
   // The disc's width per size; a tile is the disc plus its words below.
   const TILE_SIZES = Object.freeze([
-    Object.freeze({ size: "xl", tile: 168, compactTile: 150 }),
-    Object.freeze({ size: "l", tile: 132, compactTile: 112 }),
-    Object.freeze({ size: "m", tile: 104, compactTile: 92 }),
-    Object.freeze({ size: "s", tile: 84, compactTile: 76 })
+    Object.freeze({ size: "xl", tile: 168, compactTile: 150, compactUpTo: 4 }),
+    Object.freeze({ size: "l", tile: 132, compactTile: 112, compactUpTo: 9 }),
+    Object.freeze({ size: "m", tile: 104, compactTile: 92, compactUpTo: 15 }),
+    Object.freeze({ size: "s", tile: 84, compactTile: 76, compactUpTo: 60 })
   ]);
   const TILE_WORDS_PX = 56;
-  // The phone's grid scrolls, so its height is not the limit: this is.
+  // The phone's grid scrolls, so its height is not the limit: each size has
+  // its own count there (compactUpTo: big faces for a few, small for many),
+  // and this is the most tiles drawn before "+N more here".
   const COMPACT_MAX_TILES = 60;
 
   /* How many tiles, how big. -> { size, tile, gap, columns, rows, capacity,
@@ -116,7 +150,7 @@
       const rows = compact
         ? Math.max(1, Math.ceil(COMPACT_MAX_TILES / columns))
         : Math.max(1, Math.floor((height + gap) / (tile + TILE_WORDS_PX + gap)));
-      const capacity = compact ? Math.min(COMPACT_MAX_TILES, columns * rows) : columns * rows;
+      const capacity = compact ? Math.min(COMPACT_MAX_TILES, entry.compactUpTo, columns * rows) : columns * rows;
       chosen = { size: entry.size, tile, gap, columns, rows, capacity };
       if (capacity >= n) break;
     }
