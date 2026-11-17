@@ -1,0 +1,881 @@
+/*
+  A STUDY PLACE'S GUEST DOOR (/room/#<token>), 2026-11-16. Run with:  node --test
+
+  The page is run for real -- room/room.js mount() -- against a fake fetch,
+  a memory sessionStorage and a forty-line stand-in for the DOM (this repo
+  carries no jsdom and gains no dependency for this). What it proves is the
+  list the feature was built to: the front door draws the place and who is
+  there; a bad name never reaches the network; Join sends exactly three
+  fields, once; every "not open" answer is one friendly card; a removed
+  guest never sees the form again; and the joined room has no way to type.
+*/
+"use strict";
+
+var test = require("node:test");
+var assert = require("node:assert/strict");
+var fs = require("node:fs");
+var path = require("node:path");
+var vm = require("node:vm");
+
+var ROOT = path.join(__dirname, "..");
+var R = require(path.join("..", "room", "room.js"));
+var SP = require(path.join("..", "room", "studyPlaces.js"));
+var html = fs.readFileSync(path.join(ROOT, "room", "index.html"), "utf8");
+var sourceWithComments = fs.readFileSync(path.join(ROOT, "room", "room.js"), "utf8");
+// The code alone: the file's comments SAY "no analytics", "no textarea".
+var source = sourceWithComments.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+var css = fs.readFileSync(path.join(ROOT, "room", "room.css"), "utf8");
+var configSource = fs.readFileSync(path.join(ROOT, "room", "config.js"), "utf8");
+var readConfigSource = fs.readFileSync(path.join(ROOT, "read", "config.js"), "utf8");
+
+function configFrom(text, name) {
+  var sandbox = { window: {} };
+  vm.runInNewContext(text, sandbox);
+  return sandbox.window[name];
+}
+var CONFIG = configFrom(configSource, "MAKULLVENY_ROOM_CONFIG");
+
+var TOKEN = "ab".repeat(16);
+var SEAT = "11111111-2222-4333-8444-555555555555";
+var SECRET = "c0ffee".repeat(8);
+var ME = "g:" + SEAT;
+var MAYA = "u:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+var SOFI = "g:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+var GHOST = "u:cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+var T0 = Date.parse("2026-11-16T20:00:00.000Z");
+
+function iso(ms) { return new Date(ms).toISOString(); }
+
+// ------------------------------------------------------ a stand-in DOM ---
+
+function FakeNode(tag, doc) {
+  this.tagName = String(tag).toUpperCase();
+  this.ownerDocument = doc;
+  this.children = [];
+  this.parent = null;
+  this.attrs = {};
+  this.listeners = {};
+  this.words = "";
+  this.className = "";
+  this.hidden = false;
+  this.disabled = false;
+  this.value = "";
+  this.style = { props: {}, setProperty: function (key, value) { this.props[key] = value; } };
+}
+FakeNode.prototype.append = function () {
+  for (var i = 0; i < arguments.length; i += 1) {
+    var node = arguments[i];
+    if (node.parent) node.remove();
+    node.parent = this;
+    this.children.push(node);
+  }
+};
+FakeNode.prototype.remove = function () {
+  if (!this.parent) return;
+  var at = this.parent.children.indexOf(this);
+  if (at >= 0) this.parent.children.splice(at, 1);
+  this.parent = null;
+};
+Object.defineProperty(FakeNode.prototype, "textContent", {
+  get: function () {
+    return this.children.length ? this.children.map(function (c) { return c.textContent; }).join("") : this.words;
+  },
+  set: function (value) {
+    this.children.forEach(function (c) { c.parent = null; });
+    this.children = [];
+    this.words = String(value);
+  }
+});
+FakeNode.prototype.setAttribute = function (name, value) { this.attrs[name] = String(value); };
+FakeNode.prototype.getAttribute = function (name) { return name in this.attrs ? this.attrs[name] : null; };
+FakeNode.prototype.addEventListener = function (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); };
+FakeNode.prototype.removeEventListener = function (type, fn) {
+  this.listeners[type] = (this.listeners[type] || []).filter(function (f) { return f !== fn; });
+};
+FakeNode.prototype.fire = function (type, event) {
+  var e = event || {};
+  e.target = this;
+  if (!e.preventDefault) e.preventDefault = function () {};
+  (this.listeners[type] || []).slice().forEach(function (fn) { fn(e); });
+};
+FakeNode.prototype.click = function () { if (!this.disabled) this.fire("click"); };
+FakeNode.prototype.focus = function () { this.ownerDocument.activeElement = this; };
+
+function fakeDocument() {
+  var doc = {
+    visibilityState: "visible",
+    title: "",
+    activeElement: null,
+    listeners: {},
+    createElement: function (tag) { return new FakeNode(tag, doc); },
+    createTextNode: function (words) { var n = new FakeNode("#text", doc); n.words = String(words); return n; },
+    addEventListener: FakeNode.prototype.addEventListener,
+    removeEventListener: FakeNode.prototype.removeEventListener,
+    fire: FakeNode.prototype.fire
+  };
+  doc.body = doc.createElement("body");
+  return doc;
+}
+
+function all(node, test, out) {
+  var list = out || [];
+  node.children.forEach(function (child) {
+    if (!child.hidden) {
+      if (test(child)) list.push(child);
+      all(child, test, list);
+    }
+  });
+  return list;
+}
+function hasClass(name) {
+  return function (node) { return (" " + node.className + " ").indexOf(" " + name + " ") >= 0; };
+}
+function byClass(node, name) { return all(node, hasClass(name)); }
+function one(node, name) {
+  var found = byClass(node, name);
+  assert.equal(found.length, 1, "exactly one ." + name + " (found " + found.length + ")");
+  return found[0];
+}
+function words(node) { return node.textContent.replace(/\s+/g, " ").trim(); }
+
+function memoryStorage(seed) {
+  var data = Object.assign({}, seed || {});
+  return {
+    data: data,
+    getItem: function (key) { return key in data ? data[key] : null; },
+    setItem: function (key, value) { data[key] = String(value); },
+    removeItem: function (key) { delete data[key]; }
+  };
+}
+
+function fakeTimers() {
+  var next = 1;
+  var t = { timeouts: {}, intervals: {} };
+  t.setTimeout = function (fn, ms) { t.timeouts[next] = { fn: fn, ms: ms }; return next++; };
+  t.clearTimeout = function (id) { delete t.timeouts[id]; };
+  t.setInterval = function (fn, ms) { t.intervals[next] = { fn: fn, ms: ms }; return next++; };
+  t.clearInterval = function (id) { delete t.intervals[id]; };
+  t.waiting = function (ms) {
+    return Object.keys(t.timeouts).filter(function (id) { return t.timeouts[id].ms === ms; });
+  };
+  t.run = function (ms) {
+    t.waiting(ms).forEach(function (id) { var entry = t.timeouts[id]; delete t.timeouts[id]; entry.fn(); });
+  };
+  return t;
+}
+
+function settle() {
+  return new Promise(function (resolve) { setImmediate(resolve); })
+    .then(function () { return new Promise(function (resolve) { setImmediate(resolve); }); });
+}
+
+// ------------------------------------------------------ a stand-in server ---
+
+function peekBody(extra) {
+  return Object.assign({
+    ok: true, place: "cabin", team_name: "Night Owls", team_avatar: "team-lantern", locked: false, endless: false,
+    ends_at: iso(T0 + 25 * 60000), server_now: iso(T0), count: 2,
+    people: [
+      { name: "maya_r", avatar_id: 2, seed: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", guest: false },
+      { name: "Sofi", avatar_id: 7, seed: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", guest: true }
+    ]
+  }, extra || {});
+}
+
+function stateBody(extra) {
+  return Object.assign({
+    ok: true, place: "cabin", team_name: "Night Owls", team_avatar: "team-lantern", locked: false, endless: false,
+    started_at: iso(T0 - 10 * 60000), ends_at: iso(T0 + 25 * 60000), status: "live", server_now: iso(T0),
+    me: { id: SEAT, key: ME, name: "Robin", avatar_id: 1, joined_at: iso(T0) },
+    people: [
+      { id: MAYA, name: "maya_r", avatar_id: 2, seed: "s1", guest: false, joined_at: iso(T0 - 72 * 60000), left: false },
+      { id: SOFI, name: "Sofi", avatar_id: 7, seed: "s2", guest: true, joined_at: iso(T0 - 12 * 60000), left: false },
+      { id: ME, name: "Robin", avatar_id: 1, seed: SEAT, guest: true, joined_at: iso(T0), left: false },
+      { id: GHOST, name: "left_early", avatar_id: 4, seed: "s3", guest: false, joined_at: iso(T0 - 90 * 60000), left: true }
+    ],
+    reactions: []
+  }, extra || {});
+}
+
+function joinBody(extra) {
+  return { ok: true, seat: SEAT, secret: SECRET, state: stateBody(extra) };
+}
+
+/* open(): the page, mounted. `server` maps a verb to a function of its
+   body that returns a JSON answer, { http, body } or a thrown error
+   (offline). Every request is kept in `calls`. */
+function open(options) {
+  var o = options || {};
+  var doc = fakeDocument();
+  var root = doc.createElement("main");
+  var calls = [];
+  var timers = fakeTimers();
+  var storage = o.storage || memoryStorage();
+  var clock = { now: o.now || T0 };
+  var server = Object.assign({
+    mak_place_link_peek: function () { return peekBody(); },
+    mak_place_guest_join: function () { return joinBody(); },
+    mak_place_guest_state: function () { return stateBody(); },
+    mak_place_guest_react: function () { return { ok: true }; },
+    mak_place_guest_leave: function () { return { ok: true }; },
+    mak_place_guest_report: function () { return { ok: true }; }
+  }, o.server || {});
+  function fetch(url, init) {
+    var name = String(url).split("/").pop();
+    var body = JSON.parse(init.body);
+    calls.push({ url: String(url), name: name, body: body, init: init });
+    var said;
+    try { said = server[name](body); } catch (error) { return Promise.reject(error); }
+    var refused = Boolean(said) && typeof said === "object" && typeof said.http === "number";
+    var status = refused ? said.http : 200;
+    var payload = refused ? said.body : said;
+    return Promise.resolve({ status: status, json: function () { return Promise.resolve(payload); } });
+  }
+  var page = R.mount(root, {
+    document: doc,
+    location: { hash: o.hash === undefined ? "#" + TOKEN : o.hash, search: o.search || "" },
+    fetch: fetch,
+    storage: storage,
+    now: function () { return clock.now; },
+    config: o.config || CONFIG,
+    setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
+    setInterval: timers.setInterval, clearInterval: timers.clearInterval,
+    viewport: function () { return { width: o.width || 1280, height: o.height || 800 }; }
+  });
+  function named(name) { return calls.filter(function (c) { return c.name === name; }); }
+  return { doc: doc, root: root, calls: calls, named: named, timers: timers, storage: storage, clock: clock, page: page, server: server };
+}
+
+function typeName(view, value) {
+  var input = one(view.root, "rm-input");
+  input.value = value;
+  input.fire("input");
+  return input;
+}
+
+async function joined(options) {
+  var view = open(options);
+  await settle();
+  typeName(view, "Robin");
+  one(view.root, "rm-btn--big").click();
+  await settle();
+  assert.equal(view.page.view(), "room");
+  return view;
+}
+
+// ------------------------------------------------------------ the tests ---
+
+test("the token is 32-64 hex in the fragment, and nothing else is a link", function () {
+  assert.equal(R.tokenFromHash("#" + TOKEN), TOKEN);
+  assert.equal(R.tokenFromHash(TOKEN), TOKEN);
+  assert.equal(R.tokenFromHash("#" + "f".repeat(64)), "f".repeat(64));
+  ["", "#", "#abc", "#" + "g".repeat(32), "#" + TOKEN.toUpperCase(), "#" + "a".repeat(65), "#" + TOKEN + "?x=1",
+    "#\"><img src=x>"].forEach(function (hash) { assert.equal(R.tokenFromHash(hash), "", hash); });
+});
+
+test("the peek draws the place, the team and everyone already there, faces not letters", async function () {
+  var view = open();
+  await settle();
+  assert.equal(view.page.view(), "join");
+  assert.deepEqual(view.calls.map(function (c) { return c.name; }), ["mak_place_link_peek"]);
+  assert.deepEqual(view.calls[0].body, { p_token: TOKEN });
+  assert.equal(words(one(view.root, "rm-place")), "The Cabin");
+  assert.match(words(view.root), /Night Owls is studying here\./);
+  assert.match(words(view.root), /2 people studying now/);
+  var people = byClass(view.root, "rm-person");
+  assert.deepEqual(people.map(function (p) { return words(one(p, "rm-name")); }), ["maya_r", "Sofi"]);
+  assert.equal(byClass(people[0], "rm-tag").length, 0, "a member carries no Guest tag");
+  assert.equal(words(one(people[1], "rm-tag")), "Guest");
+  people.forEach(function (p) {
+    var img = all(p, function (n) { return n.tagName === "IMG"; });
+    assert.equal(img.length, 1);
+    assert.match(img[0].src, /^\.\/avatars\/mak-avatar-[1-7]-[a-z-]+\.png$/);
+  });
+  assert.match(words(view.root), /What name do you want to go by\?/);
+  assert.equal(one(view.root, "rm-input").maxLength, 16);
+  assert.equal(words(one(view.root, "rm-btn--big")), "Join Lock In session");
+  var picks = byClass(view.root, "rm-pick");
+  assert.equal(picks.length, 7, "the seven faces");
+  assert.deepEqual(picks.map(function (p) { return p.getAttribute("aria-checked"); }),
+    ["true", "false", "false", "false", "false", "false", "false"], "a radio group, the first chosen");
+  var signIn = all(view.root, function (n) { return n.tagName === "A" && words(n) === "Sign in"; });
+  assert.equal(signIn.length, 1);
+  assert.equal(signIn[0].href, "../account/#signin");
+  assert.ok(fs.existsSync(path.join(ROOT, "account", "index.html")));
+  assert.equal(view.doc.title, "The Cabin — a Study Place on Makullveny");
+  assert.equal(view.doc.title.indexOf(TOKEN), -1);
+});
+
+test("more people than the door lists become one '+N more here'", async function () {
+  var view = open({ server: { mak_place_link_peek: function () { return peekBody({ count: 9 }); } } });
+  await settle();
+  assert.equal(words(one(view.root, "rm-person--more")), "+7 more here");
+});
+
+test("a bad name is refused before any network call, with the rule's own message", async function () {
+  var view = open();
+  await settle();
+  var before = view.calls.length;
+  var hint = one(view.root, "rm-hint");
+  var cases = [
+    ["a", SP.GUEST_NAME_WHY.length],
+    ["two words", SP.GUEST_NAME_WHY["one-word"]],
+    ["bob!", SP.GUEST_NAME_WHY.letters],
+    ["sam12345", SP.GUEST_NAME_WHY.numbers],
+    ["x".repeat(17), SP.GUEST_NAME_WHY.length]
+  ];
+  cases.forEach(function (c) {
+    typeName(view, c[0]);
+    assert.equal(words(hint), c[1], "as they type: " + c[0]);
+    assert.equal(hint.getAttribute("data-kind"), "error");
+    one(view.root, "rm-btn--big").click();
+    assert.equal(words(hint), c[1], "after Join: " + c[0]);
+  });
+  var blocked = SP.guestName("shit");
+  assert.equal(blocked.ok, false, "the app's blocked words reach this page");
+  typeName(view, "shit");
+  one(view.root, "rm-btn--big").click();
+  assert.equal(words(hint), SP.GUEST_NAME_WHY.words);
+  // An empty field pressed: the message, still no request.
+  typeName(view, "");
+  one(view.root, "rm-btn--big").click();
+  assert.equal(words(hint), SP.GUEST_NAME_WHY.length);
+  await settle();
+  assert.equal(view.calls.length, before, "nothing was sent");
+  assert.equal(view.page.view(), "join");
+  typeName(view, "Robin");
+  assert.equal(hint.getAttribute("data-kind"), "ok");
+});
+
+test("Join sends exactly { p_token, p_name, p_avatar } to the one pinned origin, with no key", async function () {
+  var view = open();
+  await settle();
+  typeName(view, "  Robin ");
+  byClass(view.root, "rm-pick")[3].click();
+  assert.equal(byClass(view.root, "rm-pick")[3].getAttribute("aria-checked"), "true");
+  assert.equal(byClass(view.root, "rm-pick")[0].getAttribute("aria-checked"), "false");
+  one(view.root, "rm-btn--big").click();
+  await settle();
+  var sent = view.named("mak_place_guest_join");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].body, { p_token: TOKEN, p_name: "Robin", p_avatar: 4 });
+  assert.deepEqual(Object.keys(sent[0].body).sort(), ["p_avatar", "p_name", "p_token"]);
+  assert.equal(sent[0].url, "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/mak_place_guest_join");
+  assert.equal(sent[0].init.method, "POST");
+  assert.equal(sent[0].init.credentials, "omit");
+  assert.deepEqual(Object.keys(sent[0].init.headers), ["Content-Type"], "config.js holds no key, so none is sent");
+  assert.equal(sent[0].url.indexOf("Robin"), -1, "the name is never in an address");
+  assert.equal(view.page.view(), "room");
+  assert.deepEqual(JSON.parse(view.storage.data[R.SEAT_KEY]), { seat: SEAT, secret: SECRET, token: TOKEN });
+});
+
+test("a double click on Join sends ONE join", async function () {
+  var view = open();
+  await settle();
+  typeName(view, "Robin");
+  var go = one(view.root, "rm-btn--big");
+  go.fire("click");
+  go.fire("click");
+  one(view.root, "rm-input").fire("keydown", { key: "Enter" });
+  assert.equal(go.disabled, true);
+  await settle();
+  assert.equal(view.named("mak_place_guest_join").length, 1);
+});
+
+test("every 'not open' answer is one friendly card, and a bad link never reaches the network", async function () {
+  var notOpen = [
+    { name: "gone", server: { mak_place_link_peek: function () { return { ok: false, code: "gone" }; } } },
+    { name: "404", server: { mak_place_link_peek: function () { return { http: 404, body: { message: "Not Found" } }; } } },
+    { name: "PGRST202", server: { mak_place_link_peek: function () {
+      return { http: 404, body: { code: "PGRST202", message: "Could not find the function public.mak_place_link_peek" } };
+    } } },
+    { name: "no key", server: { mak_place_link_peek: function () { return { http: 401, body: { message: "No API key found in request" } }; } } },
+    { name: "not json", server: { mak_place_link_peek: function () { return "<html>"; } } },
+    { name: "unknown place", server: { mak_place_link_peek: function () { return peekBody({ place: "moon-base" }); } } },
+    { name: "unknown code", server: { mak_place_link_peek: function () { return { ok: false, code: "pg_exception: relation mak_place_links" }; } } }
+  ];
+  for (var i = 0; i < notOpen.length; i += 1) {
+    var view = open({ server: notOpen[i].server });
+    await settle();
+    assert.equal(view.page.view(), "gone", notOpen[i].name);
+    assert.match(words(view.root), /This room is not open any more\./, notOpen[i].name);
+    assert.equal(byClass(view.root, "rm-input").length, 0, notOpen[i].name);
+    assert.doesNotMatch(words(view.root), /Not Found|PGRST|API key|relation|undefined|\[object/, notOpen[i].name);
+  }
+  var bad = ["", "#", "#nope", "#" + TOKEN.toUpperCase()];
+  for (var j = 0; j < bad.length; j += 1) {
+    var none = open({ hash: bad[j] });
+    await settle();
+    assert.equal(none.page.view(), "gone");
+    assert.match(words(none.root), /This room is not open any more\./);
+    assert.equal(none.calls.length, 0, "no token, no request");
+  }
+});
+
+test("locked, busy and offline each get their own words and a way to try again", async function () {
+  var locked = open({ server: { mak_place_link_peek: function () { return peekBody({ locked: true }); } } });
+  await settle();
+  assert.equal(locked.page.view(), "locked");
+  assert.match(words(locked.root), /This room is locked right now\./);
+  assert.equal(byClass(locked.root, "rm-input").length, 0);
+
+  var down = true;
+  var offline = open({ server: { mak_place_link_peek: function () {
+    if (down) throw new TypeError("Failed to fetch");
+    return peekBody();
+  } } });
+  await settle();
+  assert.equal(offline.page.view(), "offline");
+  assert.match(words(offline.root), /We couldn’t reach the room\./);
+  assert.doesNotMatch(words(offline.root), /TypeError|Failed to fetch/);
+  down = false;
+  one(offline.root, "rm-btn").click();
+  await settle();
+  assert.equal(offline.page.view(), "join", "Try again reads the link again");
+
+  var codes = { locked: /This room is locked right now\./, too_fast: /Lots of people are joining\. Try again in a moment\./,
+    full: /This room is full right now\./, bad_name: /That name can’t be used here/ };
+  var names = Object.keys(codes);
+  for (var i = 0; i < names.length; i += 1) {
+    var code = names[i];
+    var view = open({ server: { mak_place_guest_join: function () { return { ok: false, code: code }; } } });
+    await settle();
+    typeName(view, "Robin");
+    one(view.root, "rm-btn--big").click();
+    await settle();
+    assert.equal(view.page.view(), "join", code + " keeps the form");
+    assert.match(words(view.root), codes[code], code);
+    assert.equal(one(view.root, "rm-btn--big").disabled, false, code + ": Join can be pressed again");
+  }
+  var gone = open({ server: { mak_place_guest_join: function () { return { ok: false, code: "gone" }; } } });
+  await settle();
+  typeName(gone, "Robin");
+  one(gone.root, "rm-btn--big").click();
+  await settle();
+  assert.equal(gone.page.view(), "gone");
+  var rate = open({ server: { mak_place_link_peek: function () { return { http: 429, body: {} }; } } });
+  await settle();
+  assert.match(words(rate.root), /Lots of people are joining\. Try again in a moment\./);
+});
+
+test("the joined room: me first, people who left are not drawn, guests are tagged, time in THIS session", async function () {
+  var view = await joined();
+  var tiles = byClass(view.root, "rm-tile");
+  assert.deepEqual(tiles.map(function (t) { return t.getAttribute("data-id"); }), [ME, MAYA, SOFI]);
+  assert.equal(words(view.root).indexOf("left_early"), -1, "someone who left has no tile");
+  assert.equal(words(one(tiles[0], "rm-name")), "Robin (you)");
+  assert.equal(words(one(tiles[0], "rm-time")), "just joined");
+  assert.equal(words(one(tiles[1], "rm-time")), "1h 12m");
+  assert.equal(words(one(tiles[2], "rm-time")), "12m");
+  assert.equal(byClass(tiles[1], "rm-tag").length, 0);
+  assert.equal(words(one(tiles[2], "rm-tag")), "Guest");
+  tiles.forEach(function (tile) {
+    var img = all(tile, function (n) { return n.tagName === "IMG"; });
+    assert.equal(img.length, 1, "a face, never a letter");
+  });
+  assert.equal(tiles[0].tagName, "DIV", "my own tile is not a button");
+  assert.equal(tiles[1].tagName, "BUTTON");
+  assert.equal(words(one(view.root, "rm-leave")), "Leave");
+});
+
+test("no element in the joined room is a text input or a textarea, in any of its sheets", async function () {
+  var view = await joined();
+  function typable(node) {
+    return node.tagName === "INPUT" || node.tagName === "TEXTAREA" || node.tagName === "SELECT"
+      || node.getAttribute("contenteditable") != null;
+  }
+  assert.equal(all(view.root, typable).length, 0, "the room");
+  byClass(view.root, "rm-tile")[1].click();
+  assert.equal(one(view.root, "rm-sheet").hidden, false);
+  assert.equal(all(view.root, typable).length, 0, "the reaction sheet");
+  one(view.root, "rm-linkbtn").click();
+  assert.equal(byClass(view.root, "rm-reason").length, 4);
+  assert.equal(all(view.root, typable).length, 0, "the report sheet");
+  // And the source makes no field anywhere but the one name box.
+  assert.equal((source.match(/el\("input"/g) || []).length, 1);
+  assert.doesNotMatch(source, /textarea|contenteditable|el\("select"/i);
+});
+
+test("a reaction tap sends the preset kind for that tile and nothing typed", async function () {
+  var view = await joined();
+  byClass(view.root, "rm-tile")[1].click();
+  var presets = byClass(view.root, "rm-react");
+  assert.deepEqual(presets.map(function (b) { return b.getAttribute("data-kind"); }), ["clap", "heart", "fire"]);
+  assert.deepEqual(presets.map(function (b) { return words(one(b, "rm-react-emoji")); }),
+    SP.REACTIONS.map(function (r) { return r.emoji; }));
+  presets[0].click();
+  await settle();
+  var sent = view.named("mak_place_guest_react");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].body, { p_seat: SEAT, p_secret: SECRET, p_kind: "clap", p_to: MAYA });
+  assert.equal(byClass(view.root, "rm-sheet").length, 0, "the sheet closes");
+  assert.equal(view.named("mak_place_guest_state").length, 1, "and the room is read at once, to draw it");
+});
+
+test("Report sends one of four fixed reasons", async function () {
+  var view = await joined();
+  byClass(view.root, "rm-tile")[2].click();
+  one(view.root, "rm-linkbtn").click();
+  var reasons = byClass(view.root, "rm-reason");
+  assert.deepEqual(reasons.map(function (b) { return b.getAttribute("data-reason"); }), ["name", "behaviour", "spam", "other"]);
+  reasons[1].click();
+  await settle();
+  assert.deepEqual(view.named("mak_place_guest_report")[0].body,
+    { p_seat: SEAT, p_secret: SECRET, p_target: SOFI, p_reason: "behaviour" });
+  assert.match(words(one(view.root, "rm-toast")), /Reported/);
+});
+
+test("a reaction floats up once on its tile: the `to` tile, or the sender's when it is for everyone", async function () {
+  var old = { id: 1, from: MAYA, to: SOFI, kind: "clap", at: iso(T0 - 20000) };
+  var list = [old];
+  var view = await joined({ server: {
+    mak_place_guest_join: function () { return joinBody({ reactions: [old] }); },
+    mak_place_guest_state: function () { return stateBody({ reactions: list.slice() }); }
+  } });
+  assert.equal(byClass(view.root, "rm-bubble").length, 0, "what was in the air before I sat down is not replayed");
+  list.push({ id: 2, from: MAYA, to: ME, kind: "heart", at: iso(T0) }, { id: 3, from: SOFI, to: null, kind: "highfive", at: iso(T0) },
+    { id: 4, from: SOFI, to: MAYA, kind: "<script>", at: iso(T0) });
+  await view.page.poll();
+  var tiles = byClass(view.root, "rm-tile");
+  assert.deepEqual(byClass(tiles[0], "rm-bubble").map(words), [SP.REACTIONS[1].emoji], "to me: on my tile");
+  assert.deepEqual(byClass(tiles[2], "rm-bubble").map(words), [SP.HIGH_FIVE.emoji], "to everyone: on the sender");
+  assert.equal(byClass(tiles[1], "rm-bubble").length, 0, "an unknown kind draws nothing");
+  await view.page.poll();
+  assert.equal(byClass(view.root, "rm-bubble").length, 2, "the same reaction is never drawn twice");
+  view.timers.run(2400);
+  assert.equal(byClass(view.root, "rm-bubble").length, 0, "and it is taken out again");
+});
+
+test("'removed' clears the seat and the form never comes back for that link", async function () {
+  var view = await joined({ server: { mak_place_guest_state: function () { return { ok: false, code: "removed" }; } } });
+  assert.ok(view.storage.data[R.SEAT_KEY]);
+  await view.page.poll();
+  assert.equal(view.page.view(), "removed");
+  assert.match(words(view.root), /The team owner removed you from this room\./);
+  assert.equal(view.storage.data[R.SEAT_KEY], undefined, "the seat is gone from this tab");
+  assert.equal(R.wasRemoved(view.storage, TOKEN), true);
+  assert.equal(byClass(view.root, "rm-input").length, 0);
+  assert.equal(all(view.root, function (n) { return n.tagName === "BUTTON"; }).length, 0, "no Join again, no Try again");
+
+  // The same tab, the same link, opened again (a reload): still the card, and no request at all.
+  var again = open({ storage: view.storage });
+  await settle();
+  assert.equal(again.page.view(), "removed");
+  assert.equal(again.calls.length, 0);
+  assert.equal(byClass(again.root, "rm-input").length, 0);
+  assert.equal(byClass(again.root, "rm-btn--big").length, 0);
+
+  // A different link in the same tab is its own room.
+  var other = open({ storage: view.storage, hash: "#" + "cd".repeat(16) });
+  await settle();
+  assert.equal(other.page.view(), "join");
+});
+
+test("a reload keeps the seat: the room is read with the kept seat, not joined again", async function () {
+  var first = await joined();
+  var again = open({ storage: first.storage });
+  await settle();
+  assert.equal(again.page.view(), "room");
+  assert.deepEqual(again.calls.map(function (c) { return c.name; }), ["mak_place_guest_state"]);
+  assert.deepEqual(again.calls[0].body, { p_seat: SEAT, p_secret: SECRET });
+
+  // A seat the server no longer knows goes back to the front door, quietly.
+  var stale = open({ storage: first.storage, server: { mak_place_guest_state: function () { return { ok: false, code: "gone" }; } } });
+  await settle();
+  assert.equal(stale.page.view(), "join");
+  assert.equal(stale.storage.data[R.SEAT_KEY], undefined);
+});
+
+test("Leave is one tap: the seat is given up and forgotten, and the door is offered again", async function () {
+  var view = await joined();
+  one(view.root, "rm-leave").click();
+  await settle();
+  assert.deepEqual(view.named("mak_place_guest_leave")[0].body, { p_seat: SEAT, p_secret: SECRET });
+  assert.equal(view.storage.data[R.SEAT_KEY], undefined);
+  assert.equal(view.page.view(), "left");
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "nothing is read after leaving");
+  assert.equal(Object.keys(view.timers.intervals).length, 0);
+});
+
+test("when the session ends: a calm card, one high-five for everyone, a soft way home", async function () {
+  var view = await joined({ server: { mak_place_guest_state: function () { return { ok: false, code: "ended" }; } } });
+  await view.page.poll();
+  assert.equal(view.page.view(), "ended");
+  assert.match(words(view.root), /Nice work\./);
+  assert.equal(view.storage.data[R.SEAT_KEY], undefined);
+  var tap = one(view.root, "rm-btn--big");
+  assert.equal(words(tap), SP.HIGH_FIVE.emoji + " High-five everyone");
+  tap.fire("click");
+  tap.fire("click");
+  await settle();
+  var sent = view.named("mak_place_guest_react");
+  assert.equal(sent.length, 1, "one tap, one high-five");
+  assert.deepEqual(sent[0].body, { p_seat: SEAT, p_secret: SECRET, p_kind: "highfive", p_to: null });
+  var home = one(view.root, "rm-soft");
+  assert.equal(words(home), "Get Makullveny");
+  assert.equal(home.href, "../");
+});
+
+test("the timer: a countdown on the SERVER's clock, or a count-up from my own seat with 'No timer'", async function () {
+  assert.equal(R.clockText(25 * 60000, true), "25:00");
+  assert.equal(R.clockText(24 * 60000 + 59001, true), "25:00");
+  assert.equal(R.clockText(61000, true), "1:01");
+  assert.equal(R.clockText(3723000, true), "1:02:03");
+  assert.equal(R.clockText(-5, true), "0:00");
+  assert.equal(R.clockText(72 * 60000 + 4999, false), "1:12:04");
+
+  // This device's clock is 90 seconds fast; the room is not.
+  var skewed = await joined({ now: T0 + 90000 });
+  assert.equal(words(one(skewed.root, "rm-clock")), "25:00");
+  assert.equal(words(one(skewed.root, "rm-timer-label")), "Focus timer");
+  skewed.clock.now += 61000;
+  skewed.page.tick();
+  assert.equal(words(one(skewed.root, "rm-clock")), "23:59");
+
+  var endless = await joined({ server: {
+    mak_place_guest_join: function () { return joinBody({ endless: true, ends_at: iso(T0 + 86400000) }); }
+  } });
+  assert.equal(words(one(endless.root, "rm-timer-label")), "No timer");
+  assert.equal(words(one(endless.root, "rm-clock")), "0:00");
+  endless.clock.now += 125000;
+  endless.page.tick();
+  assert.equal(words(one(endless.root, "rm-clock")), "2:05");
+});
+
+test("the room is read every 10 seconds, only while the tab is looked at", async function () {
+  var view = await joined();
+  assert.equal(R.POLL_MS, 10000);
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 1);
+  assert.equal(view.named("mak_place_guest_state").length, 0);
+  view.timers.run(R.POLL_MS);
+  await settle();
+  assert.equal(view.named("mak_place_guest_state").length, 1);
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 1, "and the next read is set");
+
+  view.doc.visibilityState = "hidden";
+  view.doc.fire("visibilitychange");
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "hidden: no read waiting");
+  assert.equal(Object.keys(view.timers.intervals).length, 0, "hidden: no ticking clock");
+  await view.page.poll();
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "an answer that lands while hidden sets no next read");
+
+  view.doc.visibilityState = "visible";
+  view.doc.fire("visibilitychange");
+  await settle();
+  assert.equal(view.named("mak_place_guest_state").length, 3, "seen again: read at once");
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 1);
+  assert.equal(Object.keys(view.timers.intervals).length, 1);
+
+  // A dropped connection keeps the room and keeps trying.
+  view.server.mak_place_guest_state = function () { throw new TypeError("Failed to fetch"); };
+  await view.page.poll();
+  assert.equal(view.page.view(), "room");
+  assert.match(words(one(view.root, "rm-toast")), /Reconnecting/);
+});
+
+test("a refresh updates tiles in place: nobody is drawn twice, and whoever left goes", async function () {
+  var people = stateBody().people;
+  var view = await joined({ server: { mak_place_guest_state: function () { return stateBody({ people: people }); } } });
+  var before = byClass(view.root, "rm-tile");
+  await view.page.poll();
+  await view.page.poll();
+  var after = byClass(view.root, "rm-tile");
+  assert.equal(after.length, 3);
+  assert.ok(after[1] === before[1], "the same node, not a rebuilt one");
+  people = people.map(function (p) { return p.id === SOFI ? Object.assign({}, p, { left: true }) : p; });
+  await view.page.poll();
+  assert.deepEqual(byClass(view.root, "rm-tile").map(function (t) { return t.getAttribute("data-id"); }), [ME, MAYA]);
+});
+
+test("avatar 0 is a default animal from the seed: one of the seven, the same every time, never a letter", function () {
+  [1, 2, 3, 4, 5, 6, 7].forEach(function (id) {
+    assert.equal(R.faceId(id, "anything"), id);
+    assert.ok(fs.existsSync(path.join(ROOT, "room", "avatars", R.AVATAR_FILES[id])), R.AVATAR_FILES[id]);
+  });
+  var seeds = ["makullveny", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "", null, "Zed"];
+  seeds.forEach(function (seed) {
+    var id = R.faceId(0, seed);
+    assert.ok(id >= 1 && id <= 7, String(seed));
+    assert.equal(R.faceId(0, seed), id);
+    assert.equal(R.faceId(99, seed), id, "an id this page has no picture for is the default too");
+  });
+  // The app's own rule (src/avatarChoices.js defaultAvatarId, FNV-1a): pinned by hand.
+  assert.equal(R.faceId(0, "makullveny"), R.faceId(0, " MAKULLVENY "));
+  var spread = {};
+  for (var i = 0; i < 70; i += 1) spread[R.faceId(0, "seed-" + i)] = true;
+  assert.equal(Object.keys(spread).length, 7, "all seven animals are reachable");
+  assert.doesNotMatch(source, /charAt\(0\)/, "no initial is ever drawn");
+});
+
+test("the five places, their names and both pictures of each", function () {
+  assert.deepEqual(SP.PLACES.map(function (p) { return [p.key, p.name]; }), [
+    ["cabin", "The Cabin"], ["reading-room", "The Reading Room"], ["night-train", "The Night Train"],
+    ["rainy-cafe", "The Rainy Café"], ["lantern-study", "The Lantern Study"]
+  ]);
+  SP.KEYS.forEach(function (key) {
+    assert.equal(R.artSrc(key, false), "./art/" + key + "-landscape.jpg");
+    assert.equal(R.artSrc(key, true), "./art/" + key + "-portrait.jpg");
+    ["landscape", "portrait"].forEach(function (shape) {
+      var file = path.join(ROOT, "room", "art", key + "-" + shape + ".jpg");
+      assert.ok(fs.existsSync(file), file);
+      var head = fs.readFileSync(file).subarray(0, 3);
+      assert.deepEqual([head[0], head[1], head[2]], [0xff, 0xd8, 0xff], "a real JPEG");
+    });
+  });
+  assert.equal(R.artSrc("moon-base", false), "");
+});
+
+test("the art is portrait on a tall screen, landscape on a wide one, and decoded before it is shown", async function () {
+  var wide = open({ width: 1280, height: 800 });
+  await settle();
+  assert.equal(one(wide.root, "rm-art-img").src, "./art/cabin-landscape.jpg");
+  var phone = open({ width: 402, height: 874 });
+  await settle();
+  assert.equal(one(phone.root, "rm-art-img").src, "./art/cabin-portrait.jpg");
+  assert.match(source, /img\.decode\(\)\.then\(show, show\)/);
+});
+
+test("the answer shape: the server's words never pass through, only a code this page knows", function () {
+  assert.deepEqual(R.answerFor(200, { ok: false, code: "locked", message: "secret detail" }), { ok: false, code: "locked" });
+  assert.deepEqual(R.answerFor(200, { ok: false, code: "something_new" }), { ok: false, code: "gone" });
+  assert.deepEqual(R.answerFor(200, null), { ok: false, code: "gone" });
+  assert.deepEqual(R.answerFor(200, [1]), { ok: false, code: "gone" });
+  assert.deepEqual(R.answerFor(404, { code: "PGRST202" }), { ok: false, code: "gone" });
+  assert.deepEqual(R.answerFor(401, {}), { ok: false, code: "gone" });
+  assert.deepEqual(R.answerFor(429, {}), { ok: false, code: "too_fast" });
+  assert.deepEqual(R.answerFor(503, {}), { ok: false, code: "offline" });
+  assert.deepEqual(R.answerFor(0, null), { ok: false, code: "offline" });
+  assert.equal(R.answerFor(200, { ok: true, place: "cabin" }).place, "cabin");
+});
+
+test("one pinned origin: config, the script and the page's connect-src agree; no key in this repo", async function () {
+  var readConfig = configFrom(readConfigSource, "MAKULLVENY_READER_CONFIG");
+  assert.equal(new URL(CONFIG.rpcUrl).origin, new URL(readConfig.apiUrl).origin, "the same project as read/, u/, g/ and team/");
+  assert.deepEqual(R.ALLOWED_API_ORIGINS, ["https://ddbksawvchsauiuiwvrl.supabase.co"]);
+  assert.equal(CONFIG.publishableKey, "", "a key is the owner's decision, never a default");
+  assert.doesNotMatch(configSource.replace(/\/\*[\s\S]*?\*\//g, ""), /sb_|eyJ|service_role|secret/i);
+  assert.doesNotMatch(source, /sb_publishable|sb_secret|eyJhbGci|service_role/);
+  assert.equal(R.rpcBase(CONFIG), "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/");
+  ["https://evil.example/rest/v1/rpc/", "http://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/",
+    "https://ddbksawvchsauiuiwvrl.supabase.co.evil.com/rest/v1/rpc/", "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/?x=1", "", null].forEach(function (url) {
+    assert.equal(R.rpcBase({ rpcUrl: url }), "", String(url));
+  });
+  var csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /script-src 'self'(;|$)/);
+  assert.match(csp, /style-src 'self'(;|$)/);
+  assert.match(csp, /img-src 'self'(;|$)/);
+  assert.match(csp, /form-action 'none'/);
+  assert.equal(/connect-src ([^;]+)/.exec(csp)[1].trim(), R.ALLOWED_API_ORIGINS.join(" "));
+
+  // A config that names another origin sends nothing anywhere.
+  var view = open({ config: { rpcUrl: "https://evil.example/rest/v1/rpc/", publishableKey: "" } });
+  await settle();
+  assert.equal(view.calls.length, 0);
+  assert.equal(view.page.view(), "gone");
+
+  // Only a key the config carries is ever sent, as read/read.js does.
+  var keyed = open({ config: { rpcUrl: CONFIG.rpcUrl, publishableKey: "test-publishable" } });
+  await settle();
+  assert.equal(keyed.calls[0].init.headers.apikey, "test-publishable");
+  assert.equal(keyed.calls[0].init.headers.Authorization, "Bearer test-publishable");
+});
+
+test("the page: no index, no referrer, no cookie, no analytics, the name in no address, and the six verbs only", function () {
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.doesNotMatch(html, /style="|onclick=|<script>(?!<)/, "no inline style or script (the CSP forbids both)");
+  var order = ["./config.js", "./teamNameCheck.js", "./studyPlaces.js", "./room.js"].map(function (src) {
+    var at = html.indexOf('<script src="' + src + '"></script>');
+    assert.ok(at > 0, src);
+    return at;
+  });
+  assert.deepEqual(order.slice().sort(function (a, b) { return a - b; }), order, "teamNameCheck loads before studyPlaces, room.js last");
+  assert.doesNotMatch(source, /document\.cookie|localStorage|gtag|analytics|sendBeacon|console\.|innerHTML|insertAdjacentHTML|eval\(/);
+  assert.doesNotMatch(source, /location\.(?:href|search)\s*=|history\.(?:push|replace)State/, "the token stays in the fragment");
+  assert.deepEqual(R.RPC_NAMES, ["mak_place_link_peek", "mak_place_guest_join", "mak_place_guest_state",
+    "mak_place_guest_react", "mak_place_guest_leave", "mak_place_guest_report"]);
+  var footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  ["../privacy/", "../community-guidelines/", "../terms/"].forEach(function (href) {
+    assert.ok(footer.indexOf('href="' + href + '"') > 0, href);
+    assert.ok(fs.existsSync(path.join(ROOT, href.replace("../", ""), "index.html")), href);
+  });
+});
+
+test("calm: nothing loops, and reduced motion stops the two things that move", function () {
+  assert.doesNotMatch(css, /infinite/);
+  var animated = css.match(/animation:\s*[a-z-]+ /g) || [];
+  assert.equal(animated.length, 2, "the art's one fade and the bubble's one rise");
+  var reduced = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/.exec(css);
+  assert.ok(reduced);
+  assert.match(reduced[1], /\.rm-art-img, \.rm-bubble \{ animation: none; \}/);
+  assert.doesNotMatch(css, /url\((?!"\.\.\/assets\/site\/fonts\/)/, "no picture or font from anywhere but this site's own fonts");
+});
+
+test("the copies of the app's rules are whole: places, the name rule, the faces, the reactions", function () {
+  ["PLACES", "placeFor", "guestName", "GUEST_AVATARS", "guestAvatar", "REACTIONS", "HIGH_FIVE", "sessionTimeText",
+    "tileLayout", "freshReactions", "orderPeople"].forEach(function (name) { assert.ok(SP[name] != null, name); });
+  var check = require(path.join("..", "room", "teamNameCheck.js"));
+  assert.equal(typeof check.isBlocked, "function");
+  assert.deepEqual(SP.guestName("Robin"), { ok: true, name: "Robin" });
+  assert.deepEqual(SP.GUEST_AVATARS.slice(), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(SP.REACTIONS.map(function (r) { return r.key; }), ["clap", "heart", "fire"]);
+  assert.equal(SP.sessionTimeText(iso(T0 - 30000), T0), "just joined");
+});
+
+test("?demo=1 is the only thing that swaps the network for sample people", async function () {
+  assert.equal(R.isDemo("?demo=1"), true);
+  assert.equal(R.isDemo("?x=2&demo=1&view=room"), true);
+  ["", "?demo=0", "?demo=11", "?nodemo=1", "?demo", "#demo=1"].forEach(function (search) {
+    assert.equal(R.isDemo(search), false, search);
+  });
+
+  var door = open({ search: "?demo=1", hash: "" });
+  await settle();
+  assert.equal(door.page.view(), "join");
+  assert.equal(door.calls.length, 0, "the demo never touches the network");
+  assert.match(words(door.root), /Demo: sample people/);
+  typeName(door, "Robin");
+  one(door.root, "rm-btn--big").click();
+  await settle();
+  assert.equal(door.page.view(), "room");
+  assert.equal(door.calls.length, 0);
+  assert.deepEqual(door.storage.data, {}, "and keeps nothing");
+
+  var room = open({ search: "?demo=1&view=room&place=night-train&people=14", hash: "" });
+  await settle();
+  assert.equal(room.page.view(), "room");
+  assert.equal(words(one(room.root, "rm-place")), "The Night Train");
+  assert.equal(byClass(room.root, "rm-tile").length, 15);
+
+  var end = open({ search: "?demo=1&view=end", hash: "" });
+  await settle();
+  assert.equal(end.page.view(), "ended");
+
+  // Without it, the same address is an ordinary link with no token.
+  var plain = open({ search: "?view=room", hash: "" });
+  await settle();
+  assert.equal(plain.page.view(), "gone");
+  assert.equal(byClass(plain.root, "rm-demo").length, 0);
+});
+
+test("a phone (402 px): two columns that fit, and a tall room keeps everyone in a grid that scrolls", async function () {
+  var people = [];
+  for (var i = 0; i < 30; i += 1) {
+    people.push({ id: "g:" + ("00000000" + i).slice(-8) + "-0000-4000-8000-000000000000", name: "Guest" + i, avatar_id: (i % 7) + 1,
+      seed: String(i), guest: true, joined_at: iso(T0 - i * 60000), left: false });
+  }
+  var view = await joined({ width: 402, height: 874, server: {
+    mak_place_guest_join: function () { return joinBody({ people: people }); }
+  } });
+  var grid = one(view.root, "rm-grid");
+  var tile = parseInt(grid.style.props["--tile"], 10);
+  var gap = parseInt(grid.style.props["--gap"], 10);
+  var cols = parseInt(grid.style.props["--cols"], 10);
+  assert.ok(cols * tile + (cols - 1) * gap <= 402 - 32, cols + " x " + tile + " fits inside the gutters");
+  assert.equal(byClass(view.root, "rm-tile").length, 31, "everyone has a tile");
+  assert.match(css, /\.rm-grid \{[^}]*overflow-y: auto/);
+  assert.match(css, /body \{[^}]*overflow-x: hidden/);
+  assert.match(css, /@media \(max-width: 759px\) \{[\s\S]*\.rm-timer \{ order: -1;/, "the timer sits on top");
+});

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!--
+      A STUDY PLACE'S GUEST DOOR (2026-11-16). A Study Team studies together
+      in one of five places; when its owner switches guest links on, a member
+      shares https://www.makullveny.com/room/#<token>. The token lives in the
+      fragment, so it never reaches a server log. Someone with NO account
+      opens it, picks a name and one of seven faces, and sits down.
+
+      After joining there is NO free text anywhere: three preset reactions,
+      a report with four fixed reasons, and Leave. Nothing is collected but
+      the name and the face; no cookie, no analytics.
+
+      Drawn by ./room.js. ./studyPlaces.js and ./teamNameCheck.js are BYTE
+      FOR BYTE copies of the app's src/ files (the places, the name rule, the
+      reactions) -- change them there and copy them here.
+      tests/room-page.test.js checks the copies' shape, the one pinned
+      origin and this CSP. NO BUILD STEP.
+    -->
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <title>Makullveny — a Study Place</title>
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./room.css">
+  </head>
+  <body data-view="loading">
+    <header class="rm-top">
+      <a class="rm-brand" href="../"><img src="../assets/site/mark.webp" alt="" width="28" height="28">Makullveny</a>
+    </header>
+
+    <main id="room" class="rm-main">
+      <section class="rm-card rm-card--solo">
+        <p class="rm-kicker">Makullveny</p>
+        <h1>Opening the room&#8230;</h1>
+        <noscript><p class="rm-lead">This page needs JavaScript to open the room.</p></noscript>
+      </section>
+    </main>
+
+    <footer class="rm-foot">
+      <p>
+        Makullveny &mdash; a TDG project &middot;
+        <a href="../privacy/">Privacy</a> &middot;
+        <a href="../community-guidelines/">Community guidelines</a> &middot;
+        <a href="../terms/">Terms</a>
+      </p>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script src="./teamNameCheck.js"></script>
+    <script src="./studyPlaces.js"></script>
+    <script src="./room.js"></script>
+  </body>
+</html>

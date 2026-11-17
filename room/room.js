@@ -1,0 +1,1247 @@
+/*
+  A STUDY PLACE'S GUEST DOOR (/room/#<token>), 2026-11-16.
+
+  The owner: "Study Places". A Study Team studies together in one of five
+  places. Its owner may switch guest links on; a member then shares
+  https://www.makullveny.com/room/#<token>. Someone with NO account opens it
+  and joins in one step: a name, one of seven faces, one button.
+
+  WHAT THIS PAGE MAY DO, AND NOTHING ELSE
+    - before joining: show the place, who is there, the name field, the
+      seven faces and Join;
+    - after joining: the room. NO FREE TEXT ANYWHERE. A guest taps a tile
+      and sends one of three preset reactions, or reports it with one of
+      four fixed reasons, or leaves. tests/room-page.test.js fails if the
+      joined room ever holds a text input or a textarea.
+    - it collects the name and the face. No cookie, no analytics, and the
+      name is never put in an address, a log or a title.
+
+  THE SERVER (the app repo's 20261117120000_mak_study_places.sql, section 6)
+  is six PostgREST functions granted to `anon`; every one answers a JSON
+  object with `ok`. A token that never existed, was revoked, expired or
+  whose room ended answers the SAME { ok:false, code:"gone" }, and so does
+  this page for a missing function (404 / PGRST202), a refused request or a
+  malformed answer: "This room is not open any more." The server's own
+  words are never shown; a code picks one of this file's fixed sentences.
+
+  THE RULES ARE THE APP'S. ./studyPlaces.js (the places, the name rule, the
+  faces, the reactions, the tile sizes, "1h 12m") and ./teamNameCheck.js are
+  byte-for-byte copies of the app's src/ files. Nothing here re-states them.
+
+  SAME HOUSE RULES AS u/, g/ AND team/: one pinned origin (./config.js,
+  ALLOWED_API_ORIGINS and the connect-src in index.html agree, and the test
+  checks all three), every string set with textContent, the token only in
+  the fragment. NO BUILD STEP. `?demo=1` swaps the network for built-in
+  sample people (demoApi below) and nothing else reads the query.
+*/
+(function () {
+  "use strict";
+
+  var hasWindow = typeof window !== "undefined";
+  var SP = hasWindow && window.MakullvenyStudyPlaces
+    ? window.MakullvenyStudyPlaces
+    : (typeof require === "function" ? require("./studyPlaces.js") : null);
+
+  /* KEEP IN STEP with read/read.js, u/profile.js, g/group.js, team/page.js. */
+  var ALLOWED_API_ORIGINS = ["https://ddbksawvchsauiuiwvrl.supabase.co"];
+  var RPC_PATH = "/rest/v1/rpc/";
+  var RPC_NAMES = ["mak_place_link_peek", "mak_place_guest_join", "mak_place_guest_state",
+    "mak_place_guest_react", "mak_place_guest_leave", "mak_place_guest_report"];
+
+  var POLL_MS = 10000;
+  var REQUEST_TIMEOUT_MS = 20000;
+  var BUBBLE_MS = 2400;
+  var SEAT_KEY = "makullveny.room.seat";
+  var REMOVED_KEY = "makullveny.room.removed";
+
+  var TOKEN_PATTERN = /^[0-9a-f]{32,64}$/;
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  var TILE_ID = /^[ug]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  var SECRET_PATTERN = /^[0-9a-f]{16,128}$/;
+
+  /* The seven faces, in the app's order (src/avatarChoices.js). A stored
+     digit is the whole contract; the file names are this site's copies. */
+  var AVATAR_FILES = {
+    1: "mak-avatar-1-turtle-duck.png",
+    2: "mak-avatar-2-frog.png",
+    3: "mak-avatar-3-duck-on-water.png",
+    4: "mak-avatar-4-glider.png",
+    5: "mak-avatar-5-tree.png",
+    6: "mak-avatar-6-jellyfish.png",
+    7: "mak-avatar-7-mushroom.png"
+  };
+  var AVATAR_NAMES = { 1: "Turtle duck", 2: "Frog", 3: "Duck on water", 4: "Glider", 5: "Tree", 6: "Jellyfish", 7: "Mushroom" };
+
+  var WORDS = {
+    gone: "This room is not open any more.",
+    locked: "This room is locked right now.",
+    bad_name: "That name can’t be used here. Try another one.",
+    too_fast: "Lots of people are joining. Try again in a moment.",
+    full: "This room is full right now.",
+    removed: "The team owner removed you from this room.",
+    offline: "We couldn’t reach the room.",
+    wrong: "That didn’t work. Try again."
+  };
+  var KNOWN_CODES = ["gone", "locked", "bad_name", "too_fast", "full", "removed", "ended", "bad_input"];
+  var NAME_HINT = "One word, 2 to 16 characters.";
+  var JOIN_WORDS = "Join Lock In session";
+  var REPORT_REASONS = [
+    { key: "name", label: "Their name" },
+    { key: "behaviour", label: "How they are acting" },
+    { key: "spam", label: "Spam" },
+    { key: "other", label: "Something else" }
+  ];
+
+  // ------------------------------------------------------------ pure parts ---
+
+  function text(value, max) {
+    return typeof value === "string"
+      ? value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+  }
+
+  function stamp(value) {
+    var at = Date.parse(typeof value === "string" ? value : "");
+    return Number.isFinite(at) ? at : 0;
+  }
+
+  function whole(value, max) {
+    var n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : 0;
+  }
+
+  function apiOriginAllowed(url) {
+    var parsed;
+    try { parsed = new URL(String(url || "")); } catch (error) { return false; }
+    return parsed.protocol === "https:" && ALLOWED_API_ORIGINS.indexOf(parsed.origin) >= 0;
+  }
+
+  /* The address every verb is posted under, or "" when the config names
+     anything but <the one origin>/rest/v1/rpc/. */
+  function rpcBase(config) {
+    var url = config && typeof config.rpcUrl === "string" ? config.rpcUrl : "";
+    if (!apiOriginAllowed(url)) return "";
+    var parsed = new URL(url);
+    return parsed.pathname === RPC_PATH && !parsed.search && !parsed.hash ? parsed.origin + RPC_PATH : "";
+  }
+
+  function tokenFromHash(hash) {
+    var raw = String(hash == null ? "" : hash).replace(/^#/, "").replace(/\/+$/, "");
+    return TOKEN_PATTERN.test(raw) ? raw : "";
+  }
+
+  function isDemo(search) {
+    return /(?:^\?|&)demo=1(?:&|$)/.test(String(search || ""));
+  }
+
+  /* avatar_id 1..7 is that face. Anything else (0 = "never picked") still
+     HAS a face: one of the seven from the seed, by the app's own rule
+     (src/avatarChoices.js defaultAvatarId, FNV-1a). Never a letter. */
+  function faceId(avatarId, seed) {
+    var n = Math.floor(Number(avatarId));
+    if (n >= 1 && n <= 7) return n;
+    var key = String(seed == null ? "" : seed).trim().toLowerCase() || "makullveny";
+    var hash = 2166136261;
+    for (var i = 0; i < key.length; i += 1) {
+      hash ^= key.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return (hash % 7) + 1;
+  }
+
+  function avatarSrc(id, base) {
+    return (base == null ? "./" : base) + "avatars/" + AVATAR_FILES[faceId(id, "")];
+  }
+
+  function artSrc(placeKey, portrait, base) {
+    var place = SP.placeFor(placeKey);
+    return place ? (base == null ? "./" : base) + "art/" + place.key + "-" + (portrait ? "portrait" : "landscape") + ".jpg" : "";
+  }
+
+  function shapePerson(raw) {
+    var p = raw && typeof raw === "object" ? raw : {};
+    var guest = p.guest === true;
+    return {
+      id: typeof p.id === "string" && TILE_ID.test(p.id) ? p.id : "",
+      name: text(p.name, 40) || (guest ? "Guest" : "Teammate"),
+      avatar: faceId(p.avatar_id, p.seed),
+      guest: guest,
+      joinedAt: typeof p.joined_at === "string" ? p.joined_at : "",
+      left: p.left === true,
+      me: false
+    };
+  }
+
+  /* What the link's front door draws, or null (an unknown place is a room
+     this page cannot show: the "not open" card). */
+  function shapePeek(raw) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    var place = r.ok === true ? SP.placeFor(r.place) : null;
+    if (!place) return null;
+    var people = (Array.isArray(r.people) ? r.people.slice(0, 60) : []).map(shapePerson)
+      .filter(function (p) { return !p.left; });
+    return {
+      place: place,
+      teamName: text(r.team_name, 40),
+      locked: r.locked === true,
+      endless: r.endless === true,
+      endsAt: stamp(r.ends_at),
+      serverNow: stamp(r.server_now),
+      count: Math.max(whole(r.count, 100000), people.length),
+      people: people
+    };
+  }
+
+  /* The room as a seated guest draws it, or null. People who left are not
+     in it; I always am, first. */
+  function shapeState(raw) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    var place = r.ok === true ? SP.placeFor(r.place) : null;
+    var me = r.me && typeof r.me === "object" ? r.me : null;
+    if (!place || !me || typeof me.key !== "string" || !TILE_ID.test(me.key)) return null;
+    var mine = {
+      id: me.key,
+      name: text(me.name, 40) || "Guest",
+      avatar: faceId(me.avatar_id, me.key),
+      guest: true,
+      joinedAt: typeof me.joined_at === "string" ? me.joined_at : "",
+      left: false,
+      me: true
+    };
+    var seenIds = {};
+    seenIds[mine.id] = true;
+    var others = [];
+    (Array.isArray(r.people) ? r.people.slice(0, 260) : []).forEach(function (row) {
+      var p = shapePerson(row);
+      if (!p.id || p.left || seenIds[p.id]) return;
+      seenIds[p.id] = true;
+      others.push(p);
+    });
+    return {
+      place: place,
+      teamName: text(r.team_name, 40),
+      endless: r.endless === true,
+      endsAt: stamp(r.ends_at),
+      serverNow: stamp(r.server_now),
+      me: mine,
+      people: SP.orderPeople([mine].concat(others)),
+      reactions: Array.isArray(r.reactions) ? r.reactions : []
+    };
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  // "24:37", "1:02:03". A countdown rounds up, so it reads 25:00 at the start.
+  function clockText(ms, down) {
+    var total = Math.max(0, Number(ms) || 0) / 1000;
+    var s = down ? Math.ceil(total) : Math.floor(total);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    return (h ? h + ":" + pad(m) : String(m)) + ":" + pad(s % 60);
+  }
+
+  /* The right-hand timer. Not endless: the countdown to ends_at on the
+     SERVER's clock. Endless: a count-up from when I sat down, "No timer". */
+  function timerView(state, serverNowMs) {
+    if (state.endless) {
+      return { label: "No timer", clock: clockText(serverNowMs - stamp(state.me.joinedAt), false), over: false };
+    }
+    var left = state.endsAt - serverNowMs;
+    return { label: "Focus timer", clock: clockText(left, true), over: left <= 0 };
+  }
+
+  function countWords(count) {
+    if (count <= 0) return "Be the first one here.";
+    return count === 1 ? "1 person studying now" : count + " people studying now";
+  }
+
+  /* One answer shape for everything the network can do: { ok:true, ... }
+     as the server sent it, or { ok:false, code } with a code this page
+     knows. 404 / PGRST202 (the functions are not applied yet), a refused
+     request and a malformed body are all "gone"; only a dead connection or
+     a server fault is "offline" (the card with Try again). */
+  function answerFor(status, said) {
+    var body = said && typeof said === "object" && !Array.isArray(said) ? said : null;
+    if (status >= 200 && status < 300) {
+      if (!body || typeof body.ok !== "boolean") return { ok: false, code: "gone" };
+      if (body.ok) return body;
+      return { ok: false, code: KNOWN_CODES.indexOf(body.code) >= 0 ? body.code : "gone" };
+    }
+    if (status === 429) return { ok: false, code: "too_fast" };
+    if (!status || status >= 500) return { ok: false, code: "offline" };
+    return { ok: false, code: "gone" };
+  }
+
+  function createApi(options) {
+    var o = options || {};
+    var doFetch = o.fetch;
+    var base = rpcBase(o.config);
+    var key = o.config && typeof o.config.publishableKey === "string" ? o.config.publishableKey : "";
+    return function call(name, body) {
+      if (RPC_NAMES.indexOf(name) < 0 || !base || typeof doFetch !== "function") {
+        return Promise.resolve({ ok: false, code: "gone" });
+      }
+      var headers = { "Content-Type": "application/json" };
+      /* Only a PUBLISHABLE key, and only when ./config.js carries one. */
+      if (key) { headers.apikey = key; headers.Authorization = "Bearer " + key; }
+      var init = { method: "POST", headers: headers, body: JSON.stringify(body || {}),
+        cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
+      var timer = null;
+      if (typeof AbortController === "function") {
+        var stop = new AbortController();
+        init.signal = stop.signal;
+        timer = setTimeout(function () { stop.abort(); }, REQUEST_TIMEOUT_MS);
+      }
+      var sent;
+      try { sent = Promise.resolve(doFetch(base + name, init)); } catch (error) { sent = Promise.reject(error); }
+      return sent.then(function (response) {
+        var status = response && Number(response.status) || 0;
+        var read = response && typeof response.json === "function" ? response.json() : null;
+        return Promise.resolve(read).catch(function () { return null; }).then(function (said) {
+          return answerFor(status, said);
+        });
+      }, function () {
+        return { ok: false, code: "offline" };
+      }).then(function (answer) {
+        if (timer) clearTimeout(timer);
+        return answer;
+      });
+    };
+  }
+
+  // -------------------------------------------- what one tab remembers ---
+
+  function readJson(storage, key) {
+    try { return storage ? JSON.parse(storage.getItem(key) || "null") : null; } catch (error) { return null; }
+  }
+
+  function writeJson(storage, key, value) {
+    try { if (storage) storage.setItem(key, JSON.stringify(value)); } catch (error) { /* private window */ }
+  }
+
+  function seatFrom(raw, token) {
+    var r = raw && typeof raw === "object" ? raw : {};
+    return typeof r.seat === "string" && UUID_PATTERN.test(r.seat)
+      && typeof r.secret === "string" && SECRET_PATTERN.test(r.secret) && TOKEN_PATTERN.test(String(token || ""))
+      ? { seat: r.seat, secret: r.secret, token: token } : null;
+  }
+
+  // The seat a reload keeps, and only for the link it was made with.
+  function readSeat(storage, token) {
+    var kept = readJson(storage, SEAT_KEY);
+    return kept && kept.token === token ? seatFrom(kept, token) : null;
+  }
+
+  function writeSeat(storage, seat) { writeJson(storage, SEAT_KEY, seat); }
+
+  function clearSeat(storage) {
+    try { if (storage) storage.removeItem(SEAT_KEY); } catch (error) { /* private window */ }
+  }
+
+  function removedList(storage) {
+    var list = readJson(storage, REMOVED_KEY);
+    return Array.isArray(list) ? list.filter(function (t) { return typeof t === "string" && TOKEN_PATTERN.test(t); }) : [];
+  }
+
+  function wasRemoved(storage, token) { return removedList(storage).indexOf(token) >= 0; }
+
+  function markRemoved(storage, token) {
+    if (!TOKEN_PATTERN.test(String(token || ""))) return;
+    var list = removedList(storage).filter(function (t) { return t !== token; });
+    list.push(token);
+    writeJson(storage, REMOVED_KEY, list.slice(-20));
+  }
+
+  // ------------------------------------------------------------ the demo ---
+
+  var DEMO_TOKEN = "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0";
+  var DEMO_SEAT = "00000000-0000-4000-8000-0000000000aa";
+  var DEMO_SECRET = "abababababababababababababababab";
+  var DEMO_PEOPLE = [
+    ["maya_r", 2, false, 41], ["Teammate", 0, false, 73], ["jonah", 5, false, 12], ["Sofi", 7, true, 6],
+    ["Kai", 4, true, 2], ["lena.b", 6, false, 28], ["Noor", 1, true, 17], ["theo", 0, false, 55],
+    ["Ines", 3, true, 9], ["wren", 5, false, 33], ["Abel", 2, true, 21], ["Juno", 7, true, 4]
+  ];
+
+  /* The same six verbs, answered from sample people. ONLY when the address
+     says ?demo=1: &view=room sits down at once, &view=end is a finished
+     session, &place=<key>, &endless=1, &people=<n>. Nothing leaves the tab. */
+  function demoApi(options) {
+    var o = options || {};
+    var now = o.now || Date.now;
+    var params = new URLSearchParams(String(o.search || ""));
+    var place = SP.placeKey(params.get("place")) || "cabin";
+    var endless = params.get("endless") === "1";
+    var ended = params.get("view") === "end";
+    var wanted = Number(params.get("people"));
+    var size = Number.isFinite(wanted) && wanted >= 0 ? Math.min(Math.floor(wanted), 80) : 6;
+    var born = now();
+    var endsAt = born + (24 * 60 + 37) * 1000;
+    var me = null;
+    var reactions = [];
+    var nextReaction = 1;
+    var asked = 0;
+
+    function iso(ms) { return new Date(ms).toISOString(); }
+    function uuid(i) { return "00000000-0000-4000-8000-" + ("000000000000" + (i + 1)).slice(-12); }
+
+    function people(withIds) {
+      var out = [];
+      for (var i = 0; i < size; i += 1) {
+        var row = DEMO_PEOPLE[i % DEMO_PEOPLE.length];
+        var id = (row[2] ? "g:" : "u:") + uuid(i);
+        var person = { name: i < DEMO_PEOPLE.length ? row[0] : row[0] + (Math.floor(i / DEMO_PEOPLE.length) + 1),
+          avatar_id: row[1], seed: row[0] === "Teammate" ? "makullveny" : uuid(i), guest: row[2] };
+        if (withIds) { person.id = id; person.joined_at = iso(born - row[3] * 60000); person.left = false; }
+        out.push(person);
+      }
+      if (me) {
+        var mine = { name: me.name, avatar_id: me.avatar_id, seed: DEMO_SEAT, guest: true };
+        if (withIds) { mine.id = "g:" + DEMO_SEAT; mine.joined_at = me.joined_at; mine.left = false; }
+        out.push(mine);
+      }
+      return out;
+    }
+
+    function sit(name, avatar) {
+      me = { id: DEMO_SEAT, key: "g:" + DEMO_SEAT, name: name, avatar_id: avatar, joined_at: iso(now()) };
+    }
+
+    function state() {
+      if (!me) sit("Robin", 3);
+      asked += 1;
+      // Every other read, someone in the room sends one preset reaction.
+      if (asked > 1 && asked % 2 === 0 && size > 0) {
+        var from = (asked / 2) % size;
+        var kind = SP.REACTIONS[(asked / 2) % SP.REACTIONS.length].key;
+        var row = DEMO_PEOPLE[from % DEMO_PEOPLE.length];
+        reactions.push({ id: nextReaction++, from: (row[2] ? "g:" : "u:") + uuid(from),
+          to: asked % 4 === 0 ? me.key : null, kind: kind, at: iso(now()) });
+      }
+      return { ok: true, place: place, team_name: "Night Owls", team_avatar: "team-lantern", locked: false,
+        endless: endless, started_at: iso(born - 20 * 60000), ends_at: iso(endsAt), status: "live",
+        server_now: iso(now()), me: me, people: people(true), reactions: reactions.slice(-60) };
+    }
+
+    function answer(name, body) {
+      if (name === "mak_place_link_peek") {
+        return { ok: true, place: place, team_name: "Night Owls", team_avatar: "team-lantern", locked: false,
+          endless: endless, ends_at: iso(endsAt), server_now: iso(now()), count: size, people: people(false) };
+      }
+      if (name === "mak_place_guest_join") {
+        var named = SP.guestName(body.p_name);
+        if (!named.ok) return { ok: false, code: "bad_name" };
+        sit(named.name, SP.guestAvatar(body.p_avatar));
+        return { ok: true, seat: DEMO_SEAT, secret: DEMO_SECRET, state: state() };
+      }
+      if (name === "mak_place_guest_state") return ended ? { ok: false, code: "ended" } : state();
+      if (name === "mak_place_guest_react") {
+        if (!me) sit("Robin", 3);
+        reactions.push({ id: nextReaction++, from: me.key, to: body.p_to || null, kind: body.p_kind, at: iso(now()) });
+        return { ok: true };
+      }
+      return { ok: true };
+    }
+
+    return function call(name, body) {
+      return Promise.resolve(RPC_NAMES.indexOf(name) >= 0 ? answer(name, body || {}) : { ok: false, code: "gone" });
+    };
+  }
+
+  // ------------------------------------------------------------- the page ---
+
+  function sessionStore() {
+    try { return hasWindow ? window.sessionStorage : null; } catch (error) { return null; }
+  }
+
+  /* mount(root, deps) draws the whole page into `root` and returns
+     { view(), poll(), tick(), destroy() }. Everything it touches can be
+     handed in (fetch, storage, now, document, location, timers, viewport),
+     which is how tests/room-page.test.js runs it with no browser. */
+  function mount(root, deps) {
+    var d = deps || {};
+    var win = d.window || (hasWindow ? window : null);
+    var doc = d.document || (hasWindow ? window.document : null);
+    var loc = d.location || (win ? win.location : { hash: "", search: "" });
+    var now = d.now || function () { return Date.now(); };
+    var demo = isDemo(loc.search);
+    var storage = demo ? null : (d.storage !== undefined ? d.storage : sessionStore());
+    var base = typeof d.base === "string" ? d.base : "./";
+    var config = d.config || (win && win.MAKULLVENY_ROOM_CONFIG) || {};
+    var T = {
+      setTimeout: d.setTimeout || function (fn, ms) { return setTimeout(fn, ms); },
+      clearTimeout: d.clearTimeout || function (id) { clearTimeout(id); },
+      setInterval: d.setInterval || function (fn, ms) { return setInterval(fn, ms); },
+      clearInterval: d.clearInterval || function (id) { clearInterval(id); }
+    };
+    var call = demo
+      ? demoApi({ now: now, search: loc.search })
+      : createApi({ fetch: d.fetch || (win && typeof win.fetch === "function" ? win.fetch.bind(win) : null), config: config });
+
+    var view = "loading";
+    var token = "";
+    var seat = null;          // { seat, secret, token } while I hold a seat
+    var state = null;         // the last shaped room
+    var offset = 0;           // server clock minus this device's clock
+    var artShown = "";
+    var artPlace = "";
+    var pollTimer = null;
+    var tickTimer = null;
+    var polling = false;
+    var ticks = 0;
+    var askedAtZero = false;
+    var firstState = true;
+    var seen = new Set();
+    var tiles = {};
+    var lastOrder = "";
+    var sheetFor = "";
+    var busyReact = false;
+    var dead = false;
+    var room = null;          // the room's own nodes while it is drawn
+
+    var art = el("div", "rm-art");
+    art.setAttribute("aria-hidden", "true");
+    var stage = el("div", "rm-stage");
+    root.textContent = "";
+    root.append(art, stage);
+    if (demo) {
+      var flag = el("p", "rm-demo", "Demo: sample people, nothing is sent");
+      root.append(flag);
+    }
+
+    // ---- small builders ----
+
+    function el(tag, className, words) {
+      var node = doc.createElement(tag);
+      if (className) node.className = className;
+      if (words != null) node.textContent = String(words);
+      return node;
+    }
+
+    function button(className, words, onClick) {
+      var b = el("button", className, words);
+      b.type = "button";
+      b.addEventListener("click", onClick);
+      return b;
+    }
+
+    function link(className, words, href) {
+      var a = el("a", className, words);
+      a.href = href;
+      return a;
+    }
+
+    function face(avatar) {
+      var disc = el("span", "rm-face");
+      var img = el("img");
+      img.src = avatarSrc(avatar, base);
+      img.alt = "";
+      img.width = 192;
+      img.height = 192;
+      img.draggable = false;
+      disc.append(img);
+      return disc;
+    }
+
+    function serverNow() { return now() + offset; }
+
+    function viewport() {
+      if (typeof d.viewport === "function") return d.viewport();
+      return { width: win && win.innerWidth || 1200, height: win && win.innerHeight || 800 };
+    }
+
+    function hidden() { return Boolean(doc && doc.visibilityState === "hidden"); }
+
+    function setView(name) {
+      view = name;
+      root.setAttribute("data-view", name);
+      if (doc && doc.body && typeof doc.body.setAttribute === "function") doc.body.setAttribute("data-view", name);
+    }
+
+    function setTitle(placeName) {
+      if (doc) doc.title = placeName ? placeName + " — a Study Place on Makullveny" : "Makullveny — a Study Place";
+    }
+
+    /* The place's art, full page: landscape on a wide screen, portrait on a
+       tall one. DECODED BEFORE IT IS SHOWN, so it never paints in strips. */
+    function setArt(placeKey) {
+      artPlace = placeKey || artPlace;
+      var size = viewport();
+      var src = artSrc(placeKey, size.height > size.width, base);
+      if (!src || src === artShown) return;
+      artShown = src;
+      var img = el("img", "rm-art-img");
+      img.alt = "";
+      img.src = src;
+      var show = function () {
+        if (artShown !== src || dead) return;
+        art.textContent = "";
+        art.append(img);
+      };
+      if (typeof img.decode === "function") img.decode().then(show, show); else show();
+    }
+
+    function show(name, node) {
+      setView(name);
+      stage.textContent = "";
+      stage.append(node);
+    }
+
+    /* A plain friendly card: a sentence, one more line, at most two doors. */
+    function showCard(name, title, lead, doors) {
+      stopRoom();
+      var card = el("section", "rm-card rm-card--solo");
+      var head = el("h1", "", title);
+      head.tabIndex = -1;
+      card.append(el("p", "rm-kicker", "Makullveny"), head);
+      if (lead) card.append(el("p", "rm-lead", lead));
+      if (doors && doors.length) {
+        var row = el("div", "rm-row");
+        doors.forEach(function (door) { row.append(door); });
+        card.append(row);
+      }
+      show(name, card);
+      if (name !== "loading" && typeof head.focus === "function") head.focus();
+      return card;
+    }
+
+    function homeLink(className) { return link(className || "rm-ghost", "Get Makullveny", "../"); }
+
+    function showGone() {
+      clearSeat(storage);
+      seat = null;
+      showCard("gone", WORDS.gone, "Ask your teammate for a new link.", [homeLink()]);
+    }
+
+    function showRemoved() {
+      clearSeat(storage);
+      markRemoved(storage, token);
+      seat = null;
+      showCard("removed", WORDS.removed, "", [homeLink()]);
+    }
+
+    function showOffline() {
+      showCard("offline", WORDS.offline, "Check your connection and try again.",
+        [button("rm-btn", "Try again", boot)]);
+    }
+
+    function showLocked(peek) {
+      setArt(peek.place.key);
+      setTitle(peek.place.name);
+      showCard("locked", WORDS.locked, "The team can open it again. Try in a little while.",
+        [button("rm-btn", "Try again", boot), homeLink()]);
+    }
+
+    function showBusy() {
+      showCard("busy", WORDS.too_fast, "", [button("rm-btn", "Try again", boot)]);
+    }
+
+    // ---- before joining ----
+
+    function personRow(p) {
+      var row = el("li", "rm-person");
+      var words = el("span", "rm-person-words");
+      words.append(el("span", "rm-name", p.name));
+      if (p.guest) words.append(el("span", "rm-tag", "Guest"));
+      row.append(face(p.avatar), words);
+      return row;
+    }
+
+    function showJoin(peek) {
+      setArt(peek.place.key);
+      setTitle(peek.place.name);
+      var picked = SP.GUEST_AVATARS[0];
+      var busy = false;
+      var touched = false;
+
+      var box = el("section", "rm-join");
+      var here = el("div", "rm-here");
+      here.append(el("p", "rm-kicker", "Study Place"), el("h1", "rm-place", peek.place.name));
+      if (peek.teamName) here.append(el("p", "rm-team", peek.teamName + " is studying here."));
+      here.append(el("p", "rm-count", countWords(peek.count)));
+      if (peek.people.length) {
+        var list = el("ul", "rm-people");
+        list.setAttribute("aria-label", "Already here");
+        peek.people.forEach(function (p) { list.append(personRow(p)); });
+        if (peek.count > peek.people.length) {
+          list.append(el("li", "rm-person rm-person--more", "+" + (peek.count - peek.people.length) + " more here"));
+        }
+        here.append(list);
+      }
+
+      var card = el("div", "rm-card");
+      var ask = el("label", "rm-ask", "What name do you want to go by?");
+      ask.setAttribute("for", "rmName");
+      var input = el("input", "rm-input");
+      input.id = "rmName";
+      input.type = "text";
+      input.maxLength = SP.GUEST_NAME_MAX;
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("autocapitalize", "words");
+      input.setAttribute("spellcheck", "false");
+      input.setAttribute("enterkeyhint", "go");
+      input.setAttribute("aria-describedby", "rmNameHint");
+      var hint = el("p", "rm-hint", NAME_HINT);
+      hint.id = "rmNameHint";
+      hint.setAttribute("aria-live", "polite");
+
+      function setHint(words, kind) {
+        hint.textContent = words;
+        hint.setAttribute("data-kind", kind || "");
+        input.setAttribute("aria-invalid", kind === "error" ? "true" : "false");
+      }
+
+      // The SAME rule the app uses, as they type; its own message under the field.
+      function check() {
+        var value = String(input.value || "");
+        if (!value.trim() && !touched) { setHint(NAME_HINT, ""); return null; }
+        var result = SP.guestName(value);
+        if (result.ok) setHint("Good name.", "ok"); else setHint(result.message, "error");
+        return result;
+      }
+
+      var facesLabel = el("p", "rm-ask rm-ask--small", "Pick a face");
+      facesLabel.id = "rmFacesLabel";
+      var faces = el("div", "rm-faces");
+      faces.setAttribute("role", "radiogroup");
+      faces.setAttribute("aria-labelledby", "rmFacesLabel");
+      var faceButtons = [];
+
+      function pick(id, focusIt) {
+        picked = id;
+        faceButtons.forEach(function (entry) {
+          var on = entry.id === id;
+          entry.node.setAttribute("aria-checked", on ? "true" : "false");
+          entry.node.tabIndex = on ? 0 : -1;
+          if (on && focusIt && typeof entry.node.focus === "function") entry.node.focus();
+        });
+      }
+
+      SP.GUEST_AVATARS.forEach(function (id, index) {
+        var b = button("rm-pick", null, function () { pick(id, false); });
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-label", AVATAR_NAMES[id]);
+        b.setAttribute("data-avatar", String(id));
+        b.append(face(id));
+        b.addEventListener("keydown", function (event) {
+          var step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
+            : (event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0);
+          if (!step) return;
+          if (typeof event.preventDefault === "function") event.preventDefault();
+          var all = SP.GUEST_AVATARS;
+          pick(all[(index + step + all.length) % all.length], true);
+        });
+        faceButtons.push({ id: id, node: b });
+        faces.append(b);
+      });
+      pick(picked, false);
+
+      var status = el("p", "rm-status");
+      status.setAttribute("role", "status");
+      var go = button("rm-btn rm-btn--big", JOIN_WORDS, join);
+
+      function join() {
+        if (busy) return;
+        touched = true;
+        var result = check();
+        if (!result || !result.ok) {
+          if (typeof input.focus === "function") input.focus();
+          return;
+        }
+        busy = true;
+        go.disabled = true;
+        go.textContent = "Joining…";
+        status.textContent = "";
+        call("mak_place_guest_join", { p_token: token, p_name: result.name, p_avatar: picked }).then(function (answer) {
+          if (view !== "join" || dead) return;
+          if (answer.ok) {
+            var kept = seatFrom(answer, token);
+            if (!kept || !shapeState(answer.state)) { showGone(); return; }
+            seat = kept;
+            writeSeat(storage, kept);
+            enterRoom(answer.state);
+            return;
+          }
+          if (answer.code === "gone") { showGone(); return; }
+          busy = false;
+          go.disabled = false;
+          go.textContent = JOIN_WORDS;
+          if (answer.code === "bad_name") {
+            setHint(WORDS.bad_name, "error");
+            if (typeof input.focus === "function") input.focus();
+          } else if (answer.code === "offline") {
+            status.textContent = WORDS.offline + " Check your connection and try again.";
+          } else {
+            status.textContent = WORDS[answer.code] || WORDS.wrong;
+          }
+        });
+      }
+
+      input.addEventListener("input", function () { touched = true; check(); });
+      input.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        if (typeof event.preventDefault === "function") event.preventDefault();
+        join();
+      });
+
+      var alt = el("p", "rm-alt");
+      alt.append(doc.createTextNode("Have an account? "), link("", "Sign in", "../account/#signin"));
+      card.append(ask, input, hint, facesLabel, faces, status, go,
+        el("p", "rm-fine", "No account needed. The room sees only this name and picture."), alt);
+      box.append(here, card);
+      show("join", box);
+    }
+
+    // ---- the room ----
+
+    function stopRoom() {
+      if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
+      if (tickTimer != null) { T.clearInterval(tickTimer); tickTimer = null; }
+      room = null;
+      tiles = {};
+      lastOrder = "";
+      sheetFor = "";
+    }
+
+    function schedule() {
+      if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
+      if (view !== "room" || hidden() || dead) return;
+      pollTimer = T.setTimeout(function () { pollTimer = null; poll(); }, POLL_MS);
+    }
+
+    function startTick() {
+      if (tickTimer != null || view !== "room" || hidden() || dead) return;
+      tickTimer = T.setInterval(tick, 1000);
+    }
+
+    function seatBody(extra) {
+      var body = { p_seat: seat.seat, p_secret: seat.secret };
+      Object.keys(extra || {}).forEach(function (key) { body[key] = extra[key]; });
+      return body;
+    }
+
+    function poll() {
+      if (view !== "room" || polling || !seat || dead) return Promise.resolve();
+      polling = true;
+      return call("mak_place_guest_state", seatBody()).then(function (answer) {
+        polling = false;
+        if (view !== "room" || dead) return;
+        takeState(answer);
+        schedule();
+      });
+    }
+
+    // One place decides what an answer about my seat means.
+    function takeState(answer) {
+      if (answer.ok) { applyState(answer); return; }
+      if (answer.code === "removed") { showRemoved(); return; }
+      if (answer.code === "ended") { showEnd(); return; }
+      if (answer.code === "offline" || answer.code === "too_fast") { toast("Reconnecting…"); return; }
+      showGone();
+    }
+
+    function toast(words) {
+      if (room) room.toast.textContent = words || "";
+    }
+
+    function tileBox() {
+      var size = viewport();
+      var compact = size.width < 760;
+      var rect = room && typeof room.grid.getBoundingClientRect === "function" ? room.grid.getBoundingClientRect() : null;
+      if (rect && rect.width > 16 && rect.height > 16) {
+        // The grid's own 4px padding each side, 12px under the last row.
+        return { compact: compact, width: Math.floor(rect.width) - 8, height: Math.floor(rect.height) - 16 };
+      }
+      return compact
+        ? { compact: true, width: Math.max(160, size.width - 32) }
+        : { compact: false, width: Math.max(200, Math.min(size.width, 1240) - 96 - 372), height: Math.max(200, size.height - 190) };
+    }
+
+    function makeTile(p) {
+      var node = p.me ? el("div", "rm-tile is-me") : button("rm-tile", null, function () { openSheet(p.id); });
+      node.setAttribute("data-id", p.id);
+      var name = el("span", "rm-name");
+      var meta = el("span", "rm-meta");
+      var tag = el("span", "rm-tag", "Guest");
+      var time = el("span", "rm-time");
+      meta.append(tag, time);
+      node.append(face(p.avatar), name, meta);
+      return { node: node, name: name, tag: tag, time: time, avatar: p.avatar, shownName: "", shownTime: null };
+    }
+
+    function updateTile(tile, p) {
+      var words = p.me ? p.name + " (you)" : p.name;
+      if (tile.shownName !== words) { tile.name.textContent = words; tile.shownName = words; }
+      tile.tag.hidden = !p.guest;
+      var time = SP.sessionTimeText(p.joinedAt, serverNow());
+      if (tile.shownTime !== time) { tile.time.textContent = time; tile.shownTime = time; }
+    }
+
+    /* The tiles, by key: a refresh updates the ones that stay, adds the new
+       and takes out the ones who left. It never rebuilds the grid, so a
+       bubble in flight and an open sheet survive a read. */
+    function drawPeople() {
+      if (!room || !state) return;
+      var people = state.people;
+      var layout = SP.tileLayout(people.length, tileBox());
+      room.grid.style.setProperty("--tile", layout.tile + "px");
+      room.grid.style.setProperty("--gap", layout.gap + "px");
+      room.grid.style.setProperty("--cols", String(layout.columns));
+      room.grid.setAttribute("data-size", layout.size);
+      var shown = people.slice(0, layout.shown);
+      var wanted = {};
+      shown.forEach(function (p) { wanted[p.id] = true; });
+      Object.keys(tiles).forEach(function (id) {
+        if (wanted[id]) return;
+        tiles[id].node.remove();
+        delete tiles[id];
+      });
+      shown.forEach(function (p) {
+        if (!tiles[p.id]) tiles[p.id] = makeTile(p);
+        updateTile(tiles[p.id], p);
+      });
+      var order = shown.map(function (p) { return p.id; }).join("|") + "#" + layout.more;
+      if (order !== lastOrder) {
+        lastOrder = order;
+        shown.forEach(function (p) { room.grid.append(tiles[p.id].node); });
+        room.more.hidden = layout.more <= 0;
+        room.more.textContent = layout.more > 0 ? "+" + layout.more + " more here" : "";
+        room.grid.append(room.more);
+      }
+      room.count.textContent = countWords(people.length);
+      if (sheetFor && !wanted[sheetFor]) closeSheet();
+    }
+
+    function drawClock() {
+      if (!room || !state) return;
+      var t = timerView(state, serverNow());
+      if (room.clock.textContent !== t.clock) room.clock.textContent = t.clock;
+      if (room.label.textContent !== t.label) room.label.textContent = t.label;
+      // At zero, ask once: the team may have gone on, or it is over.
+      if (t.over && !askedAtZero) { askedAtZero = true; poll(); }
+    }
+
+    function tick() {
+      if (view !== "room" || !state) return;
+      ticks += 1;
+      drawClock();
+      if (ticks % 15 === 0) state.people.forEach(function (p) { if (tiles[p.id]) updateTile(tiles[p.id], p); });
+    }
+
+    // A reaction floats up ONCE on its tile. No loop; CSS stills it for reduced motion.
+    function bubble(reaction) {
+      var tile = tiles[reaction.tile];
+      if (!tile) return;
+      var b = el("span", "rm-bubble", reaction.emoji);
+      b.setAttribute("aria-hidden", "true");
+      tile.node.append(b);
+      T.setTimeout(function () { b.remove(); }, BUBBLE_MS);
+    }
+
+    function applyState(raw) {
+      var shaped = shapeState(raw);
+      if (!shaped) { showGone(); return; }
+      if (shaped.serverNow) offset = shaped.serverNow - now();
+      state = shaped;
+      if (!state.endless && state.endsAt - serverNow() > 0) askedAtZero = false;
+      setArt(state.place.key);
+      setTitle(state.place.name);
+      if (room) {
+        room.place.textContent = state.place.name;
+        room.team.textContent = state.teamName ? "with " + state.teamName : "";
+        if (room.toast.textContent === "Reconnecting…") toast("");
+      }
+      drawPeople();
+      drawClock();
+      // What was already in the air when I walked in is not replayed.
+      var fresh = SP.freshReactions(state.reactions, seen);
+      if (!firstState) fresh.forEach(bubble);
+      firstState = false;
+    }
+
+    function enterRoom(rawState) {
+      stopRoom();
+      firstState = true;
+      seen = new Set();
+      askedAtZero = false;
+      ticks = 0;
+
+      var box = el("section", "rm-room");
+      var bar = el("header", "rm-bar");
+      var where = el("div", "rm-where");
+      var place = el("h1", "rm-place rm-place--bar");
+      var team = el("p", "rm-team");
+      where.append(place, team);
+      bar.append(where, button("rm-leave", "Leave", leave));
+
+      var floor = el("div", "rm-floor");
+      var seats = el("div", "rm-seats");
+      var count = el("p", "rm-count");
+      var grid = el("div", "rm-grid");
+      grid.setAttribute("aria-label", "People in this room");
+      var more = el("div", "rm-tile rm-tile--more");
+      more.hidden = true;
+      seats.append(count, grid);
+
+      var timer = el("aside", "rm-timer");
+      timer.setAttribute("aria-label", "Timer");
+      var label = el("p", "rm-timer-label");
+      var clock = el("p", "rm-clock");
+      clock.setAttribute("role", "timer");
+      timer.append(label, clock, el("p", "rm-fine", "Tap someone to cheer them on."));
+      floor.append(seats, timer);
+
+      var note = el("p", "rm-toast");
+      note.setAttribute("role", "status");
+      var sheet = el("div", "rm-sheet");
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-label", "Send a reaction");
+      sheet.hidden = true;
+      box.append(bar, floor, note, sheet);
+
+      show("room", box);
+      room = { box: box, place: place, team: team, seats: seats, count: count, grid: grid, more: more,
+        label: label, clock: clock, toast: note, sheet: sheet };
+      applyState(rawState);
+      if (view !== "room") return;
+      startTick();
+      schedule();
+    }
+
+    // ---- a tile's three reactions and Report: presets only, no typing ----
+
+    function closeSheet() {
+      sheetFor = "";
+      if (room) { room.sheet.hidden = true; room.sheet.textContent = ""; }
+    }
+
+    function personById(id) {
+      var found = null;
+      (state ? state.people : []).forEach(function (p) { if (p.id === id) found = p; });
+      return found;
+    }
+
+    function openSheet(id) {
+      var p = personById(id);
+      if (!room || !p || p.me) return;
+      sheetFor = id;
+      var sheet = room.sheet;
+      sheet.textContent = "";
+      var head = el("h2", "rm-sheet-name", p.name);
+      head.tabIndex = -1;
+      var row = el("div", "rm-reacts");
+      SP.REACTIONS.forEach(function (r) {
+        var b = button("rm-react", null, function () { react(r.key, id); closeSheet(); });
+        b.setAttribute("aria-label", r.label + " for " + p.name);
+        b.setAttribute("data-kind", r.key);
+        b.append(el("span", "rm-react-emoji", r.emoji), el("span", "rm-react-word", r.label));
+        row.append(b);
+      });
+      var foot = el("div", "rm-sheet-foot");
+      foot.append(button("rm-linkbtn", "Report", function () { openReport(id); }), button("rm-ghost rm-ghost--small", "Close", closeSheet));
+      sheet.append(head, row, foot);
+      sheet.hidden = false;
+      if (typeof head.focus === "function") head.focus();
+    }
+
+    function openReport(id) {
+      var p = personById(id);
+      if (!room || !p) return;
+      var sheet = room.sheet;
+      sheet.textContent = "";
+      var head = el("h2", "rm-sheet-name", "Report " + p.name);
+      head.tabIndex = -1;
+      var list = el("div", "rm-reasons");
+      REPORT_REASONS.forEach(function (reason) {
+        var b = button("rm-reason", reason.label, function () { report(id, reason.key); closeSheet(); });
+        b.setAttribute("data-reason", reason.key);
+        list.append(b);
+      });
+      var foot = el("div", "rm-sheet-foot");
+      foot.append(button("rm-ghost rm-ghost--small", "Cancel", closeSheet));
+      sheet.append(head, el("p", "rm-fine", "What is wrong? The team owner will see it."), list, foot);
+      if (typeof head.focus === "function") head.focus();
+    }
+
+    function afterSeatVerb(answer, sentWords) {
+      if (answer.ok) { toast(sentWords); return true; }
+      if (answer.code === "removed") showRemoved();
+      else if (answer.code === "ended") showEnd();
+      else if (answer.code === "gone") showGone();
+      else if (answer.code === "too_fast") toast("One at a time. Try again in a moment.");
+      else if (answer.code === "offline") toast(WORDS.offline);
+      else toast(WORDS.wrong);
+      return false;
+    }
+
+    function react(kind, to) {
+      if (busyReact || !seat || view !== "room") return;
+      busyReact = true;
+      call("mak_place_guest_react", seatBody({ p_kind: kind, p_to: to || null })).then(function (answer) {
+        busyReact = false;
+        if (view !== "room" || dead) return;
+        if (afterSeatVerb(answer, "Sent.")) poll();
+      });
+    }
+
+    function report(target, reason) {
+      if (!seat || view !== "room") return;
+      call("mak_place_guest_report", seatBody({ p_target: target, p_reason: reason })).then(function (answer) {
+        if (view !== "room" || dead) return;
+        afterSeatVerb(answer, "Reported. Thank you.");
+      });
+    }
+
+    function leave() {
+      if (!seat || view !== "room") return;
+      var body = seatBody();
+      clearSeat(storage);
+      seat = null;
+      call("mak_place_guest_leave", body);
+      showCard("left", "You left the room.", "Come back any time while it is open.",
+        [button("rm-btn", "Join again", boot), homeLink()]);
+    }
+
+    // ---- when it ends: calm, one tap ----
+
+    function showEnd() {
+      var held = seat;
+      clearSeat(storage);
+      stopRoom();
+      var five = SP.HIGH_FIVE;
+      var sent = false;
+      var tap = button("rm-btn rm-btn--big", five.emoji + " High-five everyone", function () {
+        if (sent || !held) return;
+        sent = true;
+        tap.disabled = true;
+        tap.textContent = five.emoji + " High-five sent";
+        call("mak_place_guest_react", { p_seat: held.seat, p_secret: held.secret, p_kind: five.key, p_to: null });
+      });
+      if (!held) tap.hidden = true;
+      seat = null;
+      showCard("ended", "Nice work.", "That session is over.", [tap, link("rm-soft", "Get Makullveny", "../")]);
+    }
+
+    // ---- the door ----
+
+    function peek() {
+      return call("mak_place_link_peek", { p_token: token }).then(function (answer) {
+        if (dead) return;
+        if (answer.code === "offline") { showOffline(); return; }
+        if (answer.code === "too_fast") { showBusy(); return; }
+        var shaped = answer.ok ? shapePeek(answer) : null;
+        if (!shaped) { showGone(); return; }
+        if (shaped.serverNow) offset = shaped.serverNow - now();
+        if (shaped.locked) { showLocked(shaped); return; }
+        showJoin(shaped);
+      });
+    }
+
+    function boot() {
+      stopRoom();
+      token = demo ? DEMO_TOKEN : tokenFromHash(loc.hash);
+      if (!token) { showGone(); return Promise.resolve(); }
+      // A removed guest never gets the form back for this link.
+      if (wasRemoved(storage, token)) { showRemoved(); return Promise.resolve(); }
+      var demoSeated = demo && /(?:^\?|&)view=(?:room|end)(?:&|$)/.test(String(loc.search || ""));
+      var kept = demoSeated ? { seat: DEMO_SEAT, secret: DEMO_SECRET, token: token } : readSeat(storage, token);
+      showCard("loading", "Opening the room…", "", []);
+      if (!kept) return peek();
+      seat = kept;
+      return call("mak_place_guest_state", seatBody()).then(function (answer) {
+        if (dead) return null;
+        if (answer.ok && shapeState(answer)) { enterRoom(answer); return null; }
+        if (answer.code === "removed") { showRemoved(); return null; }
+        if (answer.code === "ended") { showEnd(); return null; }
+        if (answer.code === "offline" || answer.code === "too_fast") { showOffline(); return null; }
+        // The seat is gone (I left, or it never was): back to the front door.
+        clearSeat(storage);
+        seat = null;
+        return peek();
+      });
+    }
+
+    // ---- the tab: read only while it is looked at ----
+
+    function onVisibility() {
+      if (view !== "room") return;
+      if (hidden()) {
+        if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
+        if (tickTimer != null) { T.clearInterval(tickTimer); tickTimer = null; }
+        return;
+      }
+      startTick();
+      drawClock();
+      poll();
+    }
+
+    function onResize() {
+      if (artPlace) setArt(artPlace);
+      if (view === "room") drawPeople();
+    }
+
+    function onKey(event) {
+      if (event && event.key === "Escape" && sheetFor) closeSheet();
+    }
+
+    if (doc && typeof doc.addEventListener === "function") {
+      doc.addEventListener("visibilitychange", onVisibility);
+      doc.addEventListener("keydown", onKey);
+    }
+    if (win && typeof win.addEventListener === "function") win.addEventListener("resize", onResize);
+
+    var ready = boot();
+
+    return {
+      ready: ready,
+      view: function () { return view; },
+      poll: poll,
+      tick: tick,
+      destroy: function () {
+        dead = true;
+        stopRoom();
+        if (doc && typeof doc.removeEventListener === "function") {
+          doc.removeEventListener("visibilitychange", onVisibility);
+          doc.removeEventListener("keydown", onKey);
+        }
+        if (win && typeof win.removeEventListener === "function") win.removeEventListener("resize", onResize);
+      }
+    };
+  }
+
+  if (hasWindow && typeof document !== "undefined" && document.getElementById && document.getElementById("room") && SP) {
+    mount(document.getElementById("room"), {});
+    // A new link pasted over this one is a new room.
+    window.addEventListener("hashchange", function () { window.location.reload(); });
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      ALLOWED_API_ORIGINS: ALLOWED_API_ORIGINS,
+      RPC_NAMES: RPC_NAMES,
+      POLL_MS: POLL_MS,
+      SEAT_KEY: SEAT_KEY,
+      REMOVED_KEY: REMOVED_KEY,
+      AVATAR_FILES: AVATAR_FILES,
+      WORDS: WORDS,
+      REPORT_REASONS: REPORT_REASONS,
+      apiOriginAllowed: apiOriginAllowed,
+      rpcBase: rpcBase,
+      tokenFromHash: tokenFromHash,
+      isDemo: isDemo,
+      faceId: faceId,
+      avatarSrc: avatarSrc,
+      artSrc: artSrc,
+      shapePeek: shapePeek,
+      shapeState: shapeState,
+      clockText: clockText,
+      timerView: timerView,
+      countWords: countWords,
+      answerFor: answerFor,
+      createApi: createApi,
+      readSeat: readSeat,
+      wasRemoved: wasRemoved,
+      demoApi: demoApi,
+      mount: mount
+    };
+  }
+})();

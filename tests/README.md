@@ -47,6 +47,24 @@ the five-week month, one not-found sentence, and that `404.html` moves an old
 `/g/<token>` link (the app's shape before 2026-09-30) to `/g/#<token>` and
 nothing else — run through the 404's real inline script.
 
+### `room-page.test.js` — a Study Place's guest door (`room/`)
+
+`https://www.makullveny.com/room/#<token>`, the link a Study Team member
+shares so someone with no account can sit in the session. The page itself is
+run (`room/room.js` `mount()`) against a fake fetch, a memory sessionStorage
+and a small stand-in DOM written in the test file, so no dependency is added.
+Pins: the peek drawing the place and who is there (faces, never letters); a
+bad name refused before any request, with the app rule's own message; Join
+sending exactly `{ p_token, p_name, p_avatar }`, once however often it is
+pressed; every "not open" answer (gone, 404, PGRST202, no key, a malformed
+body, an unknown place) becoming one card with none of the server's words;
+`removed` clearing the seat and never showing the form again for that link;
+a reload keeping the seat; reactions and reports sending presets only; **no
+text input or textarea anywhere in the joined room**; the countdown on the
+server's clock and the endless room's "No timer"; reading every 10 seconds
+only while the tab is visible; the one pinned origin, the CSP and the absence
+of a key; and that `?demo=1` is the only thing that swaps the network out.
+
 ### `reader-hardening.test.js` — what was added when the viewer was tightened
 
 **The outbound-origin allowlist.** `apiOriginAllowed()` accepts only the one

@@ -24,6 +24,7 @@ Expected URL once Pages has deployed:
 | `read/` | The read-only viewer a shared Makullveny page opens in |
 | `profile/` | A student's profile at `/profile/<username>` (the canonical address; `404.html` routes it, and old `/u/#<token>` links land on it too), with Add friend for a signed-in visitor |
 | `checkout/` | The return page a completed purchase lands on |
+| `room/` | A Study Place's guest door, `/room/#<token>`: someone with no account picks a name and one of seven faces and sits in a Study Team's session. No free text after joining. `?demo=1` shows it with sample people (`&view=room`, `&view=end`, `&place=<key>`, `&endless=1`, `&people=<n>`). `room/studyPlaces.js` and `room/teamNameCheck.js` are byte-for-byte copies of the app's `src/` files. **Not live until `room/config.js`'s key question is settled** (read its header) |
 
 ## How the three pages are made
 
