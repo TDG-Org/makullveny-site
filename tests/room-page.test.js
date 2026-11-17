@@ -35,6 +35,10 @@ function configFrom(text, name) {
 }
 var CONFIG = configFrom(configSource, "MAKULLVENY_ROOM_CONFIG");
 
+var API_URL = "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room";
+// Filled by open()'s fake fetch: any request to a second address, or with
+// any header but Content-Type (an apikey, an Authorization).
+var STRAY_REQUESTS = [];
 var TOKEN = "ab".repeat(16);
 var SEAT = "11111111-2222-4333-8444-555555555555";
 var SECRET = "c0ffee".repeat(8);
@@ -201,9 +205,11 @@ function joinBody(extra) {
   return { ok: true, seat: SEAT, secret: SECRET, state: stateBody(extra) };
 }
 
-/* open(): the page, mounted. `server` maps a verb to a function of its
-   body that returns a JSON answer, { http, body } or a thrown error
-   (offline). Every request is kept in `calls`. */
+/* open(): the page, mounted. `server` maps a verb (the `verb` field of the
+   posted body, as mak-room reads it) to a function of that body returning
+   a JSON answer, { http, body } or a thrown error (offline). Every request
+   is kept in `calls`, and the fake fetch notes a second address or any
+   key header in STRAY_REQUESTS. */
 function open(options) {
   var o = options || {};
   var doc = fakeDocument();
@@ -213,16 +219,23 @@ function open(options) {
   var storage = o.storage || memoryStorage();
   var clock = { now: o.now || T0 };
   var server = Object.assign({
-    mak_place_link_peek: function () { return peekBody(); },
-    mak_place_guest_join: function () { return joinBody(); },
-    mak_place_guest_state: function () { return stateBody(); },
-    mak_place_guest_react: function () { return { ok: true }; },
-    mak_place_guest_leave: function () { return { ok: true }; },
-    mak_place_guest_report: function () { return { ok: true }; }
+    peek: function () { return peekBody(); },
+    join: function () { return joinBody(); },
+    state: function () { return stateBody(); },
+    react: function () { return { ok: true }; },
+    leave: function () { return { ok: true }; },
+    report: function () { return { ok: true }; }
   }, o.server || {});
   function fetch(url, init) {
-    var name = String(url).split("/").pop();
     var body = JSON.parse(init.body);
+    var name = body.verb;
+    // EVERY request, in every test: one address, and never a key. Noted
+    // rather than thrown (room.js would read a throw here as "offline");
+    // the last test in this file fails if anything was noted.
+    if (!o.config && String(url) !== API_URL) STRAY_REQUESTS.push("address " + url);
+    Object.keys(init.headers || {}).forEach(function (header) {
+      if (header !== "Content-Type") STRAY_REQUESTS.push(name + " sent the header " + header);
+    });
     calls.push({ url: String(url), name: name, body: body, init: init });
     var said;
     try { said = server[name](body); } catch (error) { return Promise.reject(error); }
@@ -277,8 +290,8 @@ test("the peek draws the place, the team and everyone already there, faces not l
   var view = open();
   await settle();
   assert.equal(view.page.view(), "join");
-  assert.deepEqual(view.calls.map(function (c) { return c.name; }), ["mak_place_link_peek"]);
-  assert.deepEqual(view.calls[0].body, { p_token: TOKEN });
+  assert.deepEqual(view.calls.map(function (c) { return c.name; }), ["peek"]);
+  assert.deepEqual(view.calls[0].body, { verb: "peek", token: TOKEN });
   assert.equal(words(one(view.root, "rm-place")), "The Cabin");
   assert.match(words(view.root), /Night Owls is studying here\./);
   assert.match(words(view.root), /2 people studying now/);
@@ -307,7 +320,7 @@ test("the peek draws the place, the team and everyone already there, faces not l
 });
 
 test("more people than the door lists become one '+N more here'", async function () {
-  var view = open({ server: { mak_place_link_peek: function () { return peekBody({ count: 9 }); } } });
+  var view = open({ server: { peek: function () { return peekBody({ count: 9 }); } } });
   await settle();
   assert.equal(words(one(view.root, "rm-person--more")), "+7 more here");
 });
@@ -347,7 +360,7 @@ test("a bad name is refused before any network call, with the rule's own message
   assert.equal(hint.getAttribute("data-kind"), "ok");
 });
 
-test("Join sends exactly { p_token, p_name, p_avatar } to the one pinned origin, with no key", async function () {
+test("Join sends exactly { verb, token, name, avatar } to the one keyless function, with no key header", async function () {
   var view = open();
   await settle();
   typeName(view, "  Robin ");
@@ -356,14 +369,14 @@ test("Join sends exactly { p_token, p_name, p_avatar } to the one pinned origin,
   assert.equal(byClass(view.root, "rm-pick")[0].getAttribute("aria-checked"), "false");
   one(view.root, "rm-btn--big").click();
   await settle();
-  var sent = view.named("mak_place_guest_join");
+  var sent = view.named("join");
   assert.equal(sent.length, 1);
-  assert.deepEqual(sent[0].body, { p_token: TOKEN, p_name: "Robin", p_avatar: 4 });
-  assert.deepEqual(Object.keys(sent[0].body).sort(), ["p_avatar", "p_name", "p_token"]);
-  assert.equal(sent[0].url, "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/mak_place_guest_join");
+  assert.deepEqual(sent[0].body, { verb: "join", token: TOKEN, name: "Robin", avatar: 4 });
+  assert.deepEqual(Object.keys(sent[0].body).sort(), ["avatar", "name", "token", "verb"]);
+  assert.equal(sent[0].url, "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room");
   assert.equal(sent[0].init.method, "POST");
   assert.equal(sent[0].init.credentials, "omit");
-  assert.deepEqual(Object.keys(sent[0].init.headers), ["Content-Type"], "config.js holds no key, so none is sent");
+  assert.deepEqual(Object.keys(sent[0].init.headers), ["Content-Type"], "no apikey, no Authorization: the function is keyless");
   assert.equal(sent[0].url.indexOf("Robin"), -1, "the name is never in an address");
   assert.equal(view.page.view(), "room");
   assert.deepEqual(JSON.parse(view.storage.data[R.SEAT_KEY]), { seat: SEAT, secret: SECRET, token: TOKEN });
@@ -379,20 +392,22 @@ test("a double click on Join sends ONE join", async function () {
   one(view.root, "rm-input").fire("keydown", { key: "Enter" });
   assert.equal(go.disabled, true);
   await settle();
-  assert.equal(view.named("mak_place_guest_join").length, 1);
+  assert.equal(view.named("join").length, 1);
 });
 
 test("every 'not open' answer is one friendly card, and a bad link never reaches the network", async function () {
   var notOpen = [
-    { name: "gone", server: { mak_place_link_peek: function () { return { ok: false, code: "gone" }; } } },
-    { name: "404", server: { mak_place_link_peek: function () { return { http: 404, body: { message: "Not Found" } }; } } },
-    { name: "PGRST202", server: { mak_place_link_peek: function () {
-      return { http: 404, body: { code: "PGRST202", message: "Could not find the function public.mak_place_link_peek" } };
+    { name: "gone", server: { peek: function () { return { ok: false, code: "gone" }; } } },
+    { name: "404", server: { peek: function () { return { http: 404, body: { message: "Not Found" } }; } } },
+    { name: "not deployed", server: { peek: function () {
+      return { http: 404, body: { code: "NOT_FOUND", message: "Requested function was not found" } };
     } } },
-    { name: "no key", server: { mak_place_link_peek: function () { return { http: 401, body: { message: "No API key found in request" } }; } } },
-    { name: "not json", server: { mak_place_link_peek: function () { return "<html>"; } } },
-    { name: "unknown place", server: { mak_place_link_peek: function () { return peekBody({ place: "moon-base" }); } } },
-    { name: "unknown code", server: { mak_place_link_peek: function () { return { ok: false, code: "pg_exception: relation mak_place_links" }; } } }
+    { name: "refused", server: { peek: function () { return { http: 401, body: { message: "Missing authorization header" } }; } } },
+    { name: "another site's page", server: { peek: function () { return { http: 403, body: { ok: false, code: "gone" } }; } } },
+    { name: "bad_input", server: { peek: function () { return { ok: false, code: "bad_input" }; } } },
+    { name: "not json", server: { peek: function () { return "<html>"; } } },
+    { name: "unknown place", server: { peek: function () { return peekBody({ place: "moon-base" }); } } },
+    { name: "unknown code", server: { peek: function () { return { ok: false, code: "pg_exception: relation mak_place_links" }; } } }
   ];
   for (var i = 0; i < notOpen.length; i += 1) {
     var view = open({ server: notOpen[i].server });
@@ -400,7 +415,7 @@ test("every 'not open' answer is one friendly card, and a bad link never reaches
     assert.equal(view.page.view(), "gone", notOpen[i].name);
     assert.match(words(view.root), /This room is not open any more\./, notOpen[i].name);
     assert.equal(byClass(view.root, "rm-input").length, 0, notOpen[i].name);
-    assert.doesNotMatch(words(view.root), /Not Found|PGRST|API key|relation|undefined|\[object/, notOpen[i].name);
+    assert.doesNotMatch(words(view.root), /Not Found|NOT_FOUND|not found|authorization|bad_input|relation|undefined|\[object/, notOpen[i].name);
   }
   var bad = ["", "#", "#nope", "#" + TOKEN.toUpperCase()];
   for (var j = 0; j < bad.length; j += 1) {
@@ -413,14 +428,14 @@ test("every 'not open' answer is one friendly card, and a bad link never reaches
 });
 
 test("locked, busy and offline each get their own words and a way to try again", async function () {
-  var locked = open({ server: { mak_place_link_peek: function () { return peekBody({ locked: true }); } } });
+  var locked = open({ server: { peek: function () { return peekBody({ locked: true }); } } });
   await settle();
   assert.equal(locked.page.view(), "locked");
   assert.match(words(locked.root), /This room is locked right now\./);
   assert.equal(byClass(locked.root, "rm-input").length, 0);
 
   var down = true;
-  var offline = open({ server: { mak_place_link_peek: function () {
+  var offline = open({ server: { peek: function () {
     if (down) throw new TypeError("Failed to fetch");
     return peekBody();
   } } });
@@ -438,7 +453,7 @@ test("locked, busy and offline each get their own words and a way to try again",
   var names = Object.keys(codes);
   for (var i = 0; i < names.length; i += 1) {
     var code = names[i];
-    var view = open({ server: { mak_place_guest_join: function () { return { ok: false, code: code }; } } });
+    var view = open({ server: { join: function () { return { ok: false, code: code }; } } });
     await settle();
     typeName(view, "Robin");
     one(view.root, "rm-btn--big").click();
@@ -447,13 +462,13 @@ test("locked, busy and offline each get their own words and a way to try again",
     assert.match(words(view.root), codes[code], code);
     assert.equal(one(view.root, "rm-btn--big").disabled, false, code + ": Join can be pressed again");
   }
-  var gone = open({ server: { mak_place_guest_join: function () { return { ok: false, code: "gone" }; } } });
+  var gone = open({ server: { join: function () { return { ok: false, code: "gone" }; } } });
   await settle();
   typeName(gone, "Robin");
   one(gone.root, "rm-btn--big").click();
   await settle();
   assert.equal(gone.page.view(), "gone");
-  var rate = open({ server: { mak_place_link_peek: function () { return { http: 429, body: {} }; } } });
+  var rate = open({ server: { peek: function () { return { http: 429, body: {} }; } } });
   await settle();
   assert.match(words(rate.root), /Lots of people are joining\. Try again in a moment\./);
 });
@@ -505,11 +520,11 @@ test("a reaction tap sends the preset kind for that tile and nothing typed", asy
     SP.REACTIONS.map(function (r) { return r.emoji; }));
   presets[0].click();
   await settle();
-  var sent = view.named("mak_place_guest_react");
+  var sent = view.named("react");
   assert.equal(sent.length, 1);
-  assert.deepEqual(sent[0].body, { p_seat: SEAT, p_secret: SECRET, p_kind: "clap", p_to: MAYA });
+  assert.deepEqual(sent[0].body, { verb: "react", seat: SEAT, secret: SECRET, kind: "clap", to: MAYA });
   assert.equal(byClass(view.root, "rm-sheet").length, 0, "the sheet closes");
-  assert.equal(view.named("mak_place_guest_state").length, 1, "and the room is read at once, to draw it");
+  assert.equal(view.named("state").length, 1, "and the room is read at once, to draw it");
 });
 
 test("Report sends one of four fixed reasons", async function () {
@@ -520,8 +535,8 @@ test("Report sends one of four fixed reasons", async function () {
   assert.deepEqual(reasons.map(function (b) { return b.getAttribute("data-reason"); }), ["name", "behaviour", "spam", "other"]);
   reasons[1].click();
   await settle();
-  assert.deepEqual(view.named("mak_place_guest_report")[0].body,
-    { p_seat: SEAT, p_secret: SECRET, p_target: SOFI, p_reason: "behaviour" });
+  assert.deepEqual(view.named("report")[0].body,
+    { verb: "report", seat: SEAT, secret: SECRET, target: SOFI, reason: "behaviour" });
   assert.match(words(one(view.root, "rm-toast")), /Reported/);
 });
 
@@ -529,8 +544,8 @@ test("a reaction floats up once on its tile: the `to` tile, or the sender's when
   var old = { id: 1, from: MAYA, to: SOFI, kind: "clap", at: iso(T0 - 20000) };
   var list = [old];
   var view = await joined({ server: {
-    mak_place_guest_join: function () { return joinBody({ reactions: [old] }); },
-    mak_place_guest_state: function () { return stateBody({ reactions: list.slice() }); }
+    join: function () { return joinBody({ reactions: [old] }); },
+    state: function () { return stateBody({ reactions: list.slice() }); }
   } });
   assert.equal(byClass(view.root, "rm-bubble").length, 0, "what was in the air before I sat down is not replayed");
   list.push({ id: 2, from: MAYA, to: ME, kind: "heart", at: iso(T0) }, { id: 3, from: SOFI, to: null, kind: "highfive", at: iso(T0) },
@@ -547,7 +562,7 @@ test("a reaction floats up once on its tile: the `to` tile, or the sender's when
 });
 
 test("'removed' clears the seat and the form never comes back for that link", async function () {
-  var view = await joined({ server: { mak_place_guest_state: function () { return { ok: false, code: "removed" }; } } });
+  var view = await joined({ server: { state: function () { return { ok: false, code: "removed" }; } } });
   assert.ok(view.storage.data[R.SEAT_KEY]);
   await view.page.poll();
   assert.equal(view.page.view(), "removed");
@@ -576,11 +591,11 @@ test("a reload keeps the seat: the room is read with the kept seat, not joined a
   var again = open({ storage: first.storage });
   await settle();
   assert.equal(again.page.view(), "room");
-  assert.deepEqual(again.calls.map(function (c) { return c.name; }), ["mak_place_guest_state"]);
-  assert.deepEqual(again.calls[0].body, { p_seat: SEAT, p_secret: SECRET });
+  assert.deepEqual(again.calls.map(function (c) { return c.name; }), ["state"]);
+  assert.deepEqual(again.calls[0].body, { verb: "state", seat: SEAT, secret: SECRET });
 
   // A seat the server no longer knows goes back to the front door, quietly.
-  var stale = open({ storage: first.storage, server: { mak_place_guest_state: function () { return { ok: false, code: "gone" }; } } });
+  var stale = open({ storage: first.storage, server: { state: function () { return { ok: false, code: "gone" }; } } });
   await settle();
   assert.equal(stale.page.view(), "join");
   assert.equal(stale.storage.data[R.SEAT_KEY], undefined);
@@ -590,7 +605,7 @@ test("Leave is one tap: the seat is given up and forgotten, and the door is offe
   var view = await joined();
   one(view.root, "rm-leave").click();
   await settle();
-  assert.deepEqual(view.named("mak_place_guest_leave")[0].body, { p_seat: SEAT, p_secret: SECRET });
+  assert.deepEqual(view.named("leave")[0].body, { verb: "leave", seat: SEAT, secret: SECRET });
   assert.equal(view.storage.data[R.SEAT_KEY], undefined);
   assert.equal(view.page.view(), "left");
   assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "nothing is read after leaving");
@@ -598,7 +613,7 @@ test("Leave is one tap: the seat is given up and forgotten, and the door is offe
 });
 
 test("when the session ends: a calm card, one high-five for everyone, a soft way home", async function () {
-  var view = await joined({ server: { mak_place_guest_state: function () { return { ok: false, code: "ended" }; } } });
+  var view = await joined({ server: { state: function () { return { ok: false, code: "ended" }; } } });
   await view.page.poll();
   assert.equal(view.page.view(), "ended");
   assert.match(words(view.root), /Nice work\./);
@@ -608,9 +623,9 @@ test("when the session ends: a calm card, one high-five for everyone, a soft way
   tap.fire("click");
   tap.fire("click");
   await settle();
-  var sent = view.named("mak_place_guest_react");
+  var sent = view.named("react");
   assert.equal(sent.length, 1, "one tap, one high-five");
-  assert.deepEqual(sent[0].body, { p_seat: SEAT, p_secret: SECRET, p_kind: "highfive", p_to: null });
+  assert.deepEqual(sent[0].body, { verb: "react", seat: SEAT, secret: SECRET, kind: "highfive", to: null });
   var home = one(view.root, "rm-soft");
   assert.equal(words(home), "Get Makullveny");
   assert.equal(home.href, "../");
@@ -633,7 +648,7 @@ test("the timer: a countdown on the SERVER's clock, or a count-up from my own se
   assert.equal(words(one(skewed.root, "rm-clock")), "23:59");
 
   var endless = await joined({ server: {
-    mak_place_guest_join: function () { return joinBody({ endless: true, ends_at: iso(T0 + 86400000) }); }
+    join: function () { return joinBody({ endless: true, ends_at: iso(T0 + 86400000) }); }
   } });
   assert.equal(words(one(endless.root, "rm-timer-label")), "No timer");
   assert.equal(words(one(endless.root, "rm-clock")), "0:00");
@@ -646,10 +661,10 @@ test("the room is read every 10 seconds, only while the tab is looked at", async
   var view = await joined();
   assert.equal(R.POLL_MS, 10000);
   assert.equal(view.timers.waiting(R.POLL_MS).length, 1);
-  assert.equal(view.named("mak_place_guest_state").length, 0);
+  assert.equal(view.named("state").length, 0);
   view.timers.run(R.POLL_MS);
   await settle();
-  assert.equal(view.named("mak_place_guest_state").length, 1);
+  assert.equal(view.named("state").length, 1);
   assert.equal(view.timers.waiting(R.POLL_MS).length, 1, "and the next read is set");
 
   view.doc.visibilityState = "hidden";
@@ -662,12 +677,12 @@ test("the room is read every 10 seconds, only while the tab is looked at", async
   view.doc.visibilityState = "visible";
   view.doc.fire("visibilitychange");
   await settle();
-  assert.equal(view.named("mak_place_guest_state").length, 3, "seen again: read at once");
+  assert.equal(view.named("state").length, 3, "seen again: read at once");
   assert.equal(view.timers.waiting(R.POLL_MS).length, 1);
   assert.equal(Object.keys(view.timers.intervals).length, 1);
 
   // A dropped connection keeps the room and keeps trying.
-  view.server.mak_place_guest_state = function () { throw new TypeError("Failed to fetch"); };
+  view.server.state = function () { throw new TypeError("Failed to fetch"); };
   await view.page.poll();
   assert.equal(view.page.view(), "room");
   assert.match(words(one(view.root, "rm-toast")), /Reconnecting/);
@@ -675,7 +690,7 @@ test("the room is read every 10 seconds, only while the tab is looked at", async
 
 test("a refresh updates tiles in place: nobody is drawn twice, and whoever left goes", async function () {
   var people = stateBody().people;
-  var view = await joined({ server: { mak_place_guest_state: function () { return stateBody({ people: people }); } } });
+  var view = await joined({ server: { state: function () { return stateBody({ people: people }); } } });
   var before = byClass(view.root, "rm-tile");
   await view.page.poll();
   await view.page.poll();
@@ -748,19 +763,32 @@ test("the answer shape: the server's words never pass through, only a code this 
   assert.equal(R.answerFor(200, { ok: true, place: "cabin" }).place, "cabin");
 });
 
-test("one pinned origin: config, the script and the page's connect-src agree; no key in this repo", async function () {
+test("one pinned address: config, the script and the page's connect-src agree; no key in this repo", async function () {
   var readConfig = configFrom(readConfigSource, "MAKULLVENY_READER_CONFIG");
-  assert.equal(new URL(CONFIG.rpcUrl).origin, new URL(readConfig.apiUrl).origin, "the same project as read/, u/, g/ and team/");
+  assert.equal(CONFIG.apiUrl, API_URL);
+  assert.equal(new URL(CONFIG.apiUrl).origin, new URL(readConfig.apiUrl).origin, "the same project as read/, u/, g/ and team/");
   assert.deepEqual(R.ALLOWED_API_ORIGINS, ["https://ddbksawvchsauiuiwvrl.supabase.co"]);
-  assert.equal(CONFIG.publishableKey, "", "a key is the owner's decision, never a default");
-  assert.doesNotMatch(configSource.replace(/\/\*[\s\S]*?\*\//g, ""), /sb_|eyJ|service_role|secret/i);
+
+  // The config is ONE address and nothing else: no key field of any name.
+  assert.deepEqual(Object.keys(CONFIG), ["apiUrl"]);
+  var configCode = configSource.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(configCode, /key|sb_|eyJ|service_role|secret|token|rest\/v1/i);
   assert.doesNotMatch(source, /sb_publishable|sb_secret|eyJhbGci|service_role/);
-  assert.equal(R.rpcBase(CONFIG), "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/");
-  ["https://evil.example/rest/v1/rpc/", "http://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/",
-    "https://ddbksawvchsauiuiwvrl.supabase.co.evil.com/rest/v1/rpc/", "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/",
-    "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/?x=1", "", null].forEach(function (url) {
-    assert.equal(R.rpcBase({ rpcUrl: url }), "", String(url));
+  assert.doesNotMatch(source, /apikey|authorization|bearer|publishableKey|rest\/v1|mak_place_|p_token|p_seat|p_secret/i,
+    "the page speaks to the edge function only, and never builds a key header");
+
+  assert.equal(R.apiAddress(CONFIG), API_URL);
+  ["https://evil.example/functions/v1/mak-room", "http://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room",
+    "https://ddbksawvchsauiuiwvrl.supabase.co.evil.com/functions/v1/mak-room",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-share",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room/x",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/rest/v1/rpc/",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room?x=1",
+    "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-room#x", "", null].forEach(function (url) {
+    assert.equal(R.apiAddress({ apiUrl: url }), "", String(url));
   });
+  assert.equal(R.apiAddress({ rpcUrl: API_URL }), "", "the old field is not read");
+
   var csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /script-src 'self'(;|$)/);
@@ -770,16 +798,35 @@ test("one pinned origin: config, the script and the page's connect-src agree; no
   assert.equal(/connect-src ([^;]+)/.exec(csp)[1].trim(), R.ALLOWED_API_ORIGINS.join(" "));
 
   // A config that names another origin sends nothing anywhere.
-  var view = open({ config: { rpcUrl: "https://evil.example/rest/v1/rpc/", publishableKey: "" } });
+  var view = open({ config: { apiUrl: "https://evil.example/functions/v1/mak-room" } });
   await settle();
   assert.equal(view.calls.length, 0);
   assert.equal(view.page.view(), "gone");
+});
 
-  // Only a key the config carries is ever sent, as read/read.js does.
-  var keyed = open({ config: { rpcUrl: CONFIG.rpcUrl, publishableKey: "test-publishable" } });
+test("no request ever carries an apikey or Authorization header, even if a config is handed a key", async function () {
+  // A whole visit, with a config that (wrongly) carries keys under three names.
+  var view = await joined({ config: { apiUrl: API_URL, publishableKey: "test-publishable", apikey: "test-key", key: "k" } });
+  byClass(view.root, "rm-tile")[1].click();
   await settle();
-  assert.equal(keyed.calls[0].init.headers.apikey, "test-publishable");
-  assert.equal(keyed.calls[0].init.headers.Authorization, "Bearer test-publishable");
+  byClass(view.root, "rm-react")[0].click();
+  await settle();
+  await view.page.poll();
+  one(view.root, "rm-leave").click();
+  await settle();
+  var verbs = view.calls.map(function (c) { return c.name; });
+  ["peek", "join", "react", "state", "leave"].forEach(function (verb) {
+    assert.ok(verbs.indexOf(verb) >= 0, verb + " was sent");
+  });
+  view.calls.forEach(function (c) {
+    assert.equal(c.url, API_URL);
+    assert.equal(c.init.method, "POST");
+    assert.equal(c.init.credentials, "omit");
+    assert.deepEqual(Object.keys(c.init.headers), ["Content-Type"]);
+    assert.doesNotMatch(JSON.stringify(c.init.headers) + c.init.body, /test-publishable|test-key/);
+    assert.equal(c.body.verb, c.name);
+    assert.doesNotMatch(Object.keys(c.body).join(" "), /p_/);
+  });
 });
 
 test("the page: no index, no referrer, no cookie, no analytics, the name in no address, and the six verbs only", function () {
@@ -794,8 +841,7 @@ test("the page: no index, no referrer, no cookie, no analytics, the name in no a
   assert.deepEqual(order.slice().sort(function (a, b) { return a - b; }), order, "teamNameCheck loads before studyPlaces, room.js last");
   assert.doesNotMatch(source, /document\.cookie|localStorage|gtag|analytics|sendBeacon|console\.|innerHTML|insertAdjacentHTML|eval\(/);
   assert.doesNotMatch(source, /location\.(?:href|search)\s*=|history\.(?:push|replace)State/, "the token stays in the fragment");
-  assert.deepEqual(R.RPC_NAMES, ["mak_place_link_peek", "mak_place_guest_join", "mak_place_guest_state",
-    "mak_place_guest_react", "mak_place_guest_leave", "mak_place_guest_report"]);
+  assert.deepEqual(R.VERBS, ["peek", "join", "state", "react", "leave", "report"]);
   var footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
   ["../privacy/", "../community-guidelines/", "../terms/"].forEach(function (href) {
     assert.ok(footer.indexOf('href="' + href + '"') > 0, href);
@@ -867,7 +913,7 @@ test("a phone (402 px): two columns that fit, and a tall room keeps everyone in 
       seed: String(i), guest: true, joined_at: iso(T0 - i * 60000), left: false });
   }
   var view = await joined({ width: 402, height: 874, server: {
-    mak_place_guest_join: function () { return joinBody({ people: people }); }
+    join: function () { return joinBody({ people: people }); }
   } });
   var grid = one(view.root, "rm-grid");
   var tile = parseInt(grid.style.props["--tile"], 10);
@@ -878,4 +924,9 @@ test("a phone (402 px): two columns that fit, and a tall room keeps everyone in 
   assert.match(css, /\.rm-grid \{[^}]*overflow-y: auto/);
   assert.match(css, /body \{[^}]*overflow-x: hidden/);
   assert.match(css, /@media \(max-width: 759px\) \{[\s\S]*\.rm-timer \{ order: -1;/, "the timer sits on top");
+});
+
+// KEEP THIS TEST LAST: it reads what every test above sent.
+test("across every test above, no request carried a key header or went to a second address", function () {
+  assert.deepEqual(STRAY_REQUESTS, []);
 });

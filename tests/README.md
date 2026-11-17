@@ -55,15 +55,20 @@ run (`room/room.js` `mount()`) against a fake fetch, a memory sessionStorage
 and a small stand-in DOM written in the test file, so no dependency is added.
 Pins: the peek drawing the place and who is there (faces, never letters); a
 bad name refused before any request, with the app rule's own message; Join
-sending exactly `{ p_token, p_name, p_avatar }`, once however often it is
-pressed; every "not open" answer (gone, 404, PGRST202, no key, a malformed
+sending exactly `{ verb: "join", token, name, avatar }` to the one keyless
+edge function (`mak-room`), once however often it is pressed; every "not
+open" answer (gone, a function that is not deployed, a refusal, a malformed
 body, an unknown place) becoming one card with none of the server's words;
 `removed` clearing the seat and never showing the form again for that link;
 a reload keeping the seat; reactions and reports sending presets only; **no
 text input or textarea anywhere in the joined room**; the countdown on the
 server's clock and the endless room's "No timer"; reading every 10 seconds
-only while the tab is visible; the one pinned origin, the CSP and the absence
-of a key; and that `?demo=1` is the only thing that swaps the network out.
+only while the tab is visible; the one pinned address
+(`<origin>/functions/v1/mak-room` and no other path), the CSP, a config with
+**no key field at all**, and **no request ever carrying an `apikey` or
+`Authorization` header** (the fake fetch notes any header but `Content-Type`
+and the file's last test fails on one, even when a config is handed a key);
+and that `?demo=1` is the only thing that swaps the network out.
 
 ### `reader-hardening.test.js` — what was added when the viewer was tightened
 

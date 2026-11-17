@@ -16,13 +16,24 @@
     - it collects the name and the face. No cookie, no analytics, and the
       name is never put in an address, a log or a title.
 
-  THE SERVER (the app repo's 20261117120000_mak_study_places.sql, section 6)
-  is six PostgREST functions granted to `anon`; every one answers a JSON
-  object with `ok`. A token that never existed, was revoked, expired or
-  whose room ended answers the SAME { ok:false, code:"gone" }, and so does
-  this page for a missing function (404 / PGRST202), a refused request or a
-  malformed answer: "This room is not open any more." The server's own
-  words are never shown; a code picks one of this file's fixed sentences.
+  THE SERVER is ONE keyless edge function, mak-room (the app repo's
+  supabase/functions/mak-room, verify_jwt off, like mak-share for read/).
+  This page posts { verb, ...fields } to it and NEVER sends an apikey or an
+  Authorization header: this repository holds no key. The function holds
+  the service key, limits each address, and calls the six SQL functions of
+  20261117120000_mak_study_places.sql (granted to service_role only):
+      peek   { token }
+      join   { token, name, avatar }
+      state  { seat, secret }
+      react  { seat, secret, kind, to }
+      leave  { seat, secret }
+      report { seat, secret, target, reason }
+  Every one answers HTTP 200 and a JSON object with `ok`. A token that never
+  existed, was revoked, expired or whose room ended answers the SAME
+  { ok:false, code:"gone" }, and so does this page for a function that is
+  not deployed yet (404), a refused request or a malformed answer: "This
+  room is not open any more." The server's own words are never shown; a
+  code picks one of this file's fixed sentences.
 
   THE RULES ARE THE APP'S. ./studyPlaces.js (the places, the name rule, the
   faces, the reactions, the tile sizes, "1h 12m") and ./teamNameCheck.js are
@@ -44,9 +55,8 @@
 
   /* KEEP IN STEP with read/read.js, u/profile.js, g/group.js, team/page.js. */
   var ALLOWED_API_ORIGINS = ["https://ddbksawvchsauiuiwvrl.supabase.co"];
-  var RPC_PATH = "/rest/v1/rpc/";
-  var RPC_NAMES = ["mak_place_link_peek", "mak_place_guest_join", "mak_place_guest_state",
-    "mak_place_guest_react", "mak_place_guest_leave", "mak_place_guest_report"];
+  var API_PATH = "/functions/v1/mak-room";
+  var VERBS = ["peek", "join", "state", "react", "leave", "report"];
 
   var POLL_MS = 10000;
   var REQUEST_TIMEOUT_MS = 20000;
@@ -115,13 +125,13 @@
     return parsed.protocol === "https:" && ALLOWED_API_ORIGINS.indexOf(parsed.origin) >= 0;
   }
 
-  /* The address every verb is posted under, or "" when the config names
-     anything but <the one origin>/rest/v1/rpc/. */
-  function rpcBase(config) {
-    var url = config && typeof config.rpcUrl === "string" ? config.rpcUrl : "";
+  /* The one address every verb is posted to, or "" when the config names
+     anything but <the one origin>/functions/v1/mak-room. */
+  function apiAddress(config) {
+    var url = config && typeof config.apiUrl === "string" ? config.apiUrl : "";
     if (!apiOriginAllowed(url)) return "";
     var parsed = new URL(url);
-    return parsed.pathname === RPC_PATH && !parsed.search && !parsed.hash ? parsed.origin + RPC_PATH : "";
+    return parsed.pathname === API_PATH && !parsed.search && !parsed.hash ? parsed.origin + API_PATH : "";
   }
 
   function tokenFromHash(hash) {
@@ -256,7 +266,7 @@
 
   /* One answer shape for everything the network can do: { ok:true, ... }
      as the server sent it, or { ok:false, code } with a code this page
-     knows. 404 / PGRST202 (the functions are not applied yet), a refused
+     knows. 404 (the function is not deployed yet), a refused
      request and a malformed body are all "gone"; only a dead connection or
      a server fault is "offline" (the card with Try again). */
   function answerFor(status, said) {
@@ -274,16 +284,16 @@
   function createApi(options) {
     var o = options || {};
     var doFetch = o.fetch;
-    var base = rpcBase(o.config);
-    var key = o.config && typeof o.config.publishableKey === "string" ? o.config.publishableKey : "";
-    return function call(name, body) {
-      if (RPC_NAMES.indexOf(name) < 0 || !base || typeof doFetch !== "function") {
+    var address = apiAddress(o.config);
+    return function call(verb, fields) {
+      if (VERBS.indexOf(verb) < 0 || !address || typeof doFetch !== "function") {
         return Promise.resolve({ ok: false, code: "gone" });
       }
-      var headers = { "Content-Type": "application/json" };
-      /* Only a PUBLISHABLE key, and only when ./config.js carries one. */
-      if (key) { headers.apikey = key; headers.Authorization = "Bearer " + key; }
-      var init = { method: "POST", headers: headers, body: JSON.stringify(body || {}),
+      var body = { verb: verb };
+      Object.keys(fields || {}).forEach(function (key) { if (key !== "verb") body[key] = fields[key]; });
+      /* NO KEY, EVER: mak-room runs with verify_jwt off. Content-Type is the
+         one header this page sends, whatever ./config.js says. */
+      var init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
         cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
       var timer = null;
       if (typeof AbortController === "function") {
@@ -292,7 +302,7 @@
         timer = setTimeout(function () { stop.abort(); }, REQUEST_TIMEOUT_MS);
       }
       var sent;
-      try { sent = Promise.resolve(doFetch(base + name, init)); } catch (error) { sent = Promise.reject(error); }
+      try { sent = Promise.resolve(doFetch(address, init)); } catch (error) { sent = Promise.reject(error); }
       return sent.then(function (response) {
         var status = response && Number(response.status) || 0;
         var read = response && typeof response.json === "function" ? response.json() : null;
@@ -422,28 +432,28 @@
         server_now: iso(now()), me: me, people: people(true), reactions: reactions.slice(-60) };
     }
 
-    function answer(name, body) {
-      if (name === "mak_place_link_peek") {
+    function answer(verb, body) {
+      if (verb === "peek") {
         return { ok: true, place: place, team_name: "Night Owls", team_avatar: "team-lantern", locked: false,
           endless: endless, ends_at: iso(endsAt), server_now: iso(now()), count: size, people: people(false) };
       }
-      if (name === "mak_place_guest_join") {
-        var named = SP.guestName(body.p_name);
+      if (verb === "join") {
+        var named = SP.guestName(body.name);
         if (!named.ok) return { ok: false, code: "bad_name" };
-        sit(named.name, SP.guestAvatar(body.p_avatar));
+        sit(named.name, SP.guestAvatar(body.avatar));
         return { ok: true, seat: DEMO_SEAT, secret: DEMO_SECRET, state: state() };
       }
-      if (name === "mak_place_guest_state") return ended ? { ok: false, code: "ended" } : state();
-      if (name === "mak_place_guest_react") {
+      if (verb === "state") return ended ? { ok: false, code: "ended" } : state();
+      if (verb === "react") {
         if (!me) sit("Robin", 3);
-        reactions.push({ id: nextReaction++, from: me.key, to: body.p_to || null, kind: body.p_kind, at: iso(now()) });
+        reactions.push({ id: nextReaction++, from: me.key, to: body.to || null, kind: body.kind, at: iso(now()) });
         return { ok: true };
       }
       return { ok: true };
     }
 
-    return function call(name, body) {
-      return Promise.resolve(RPC_NAMES.indexOf(name) >= 0 ? answer(name, body || {}) : { ok: false, code: "gone" });
+    return function call(verb, body) {
+      return Promise.resolve(VERBS.indexOf(verb) >= 0 ? answer(verb, body || {}) : { ok: false, code: "gone" });
     };
   }
 
@@ -751,7 +761,7 @@
         go.disabled = true;
         go.textContent = "Joining…";
         status.textContent = "";
-        call("mak_place_guest_join", { p_token: token, p_name: result.name, p_avatar: picked }).then(function (answer) {
+        call("join", { token: token, name: result.name, avatar: picked }).then(function (answer) {
           if (view !== "join" || dead) return;
           if (answer.ok) {
             var kept = seatFrom(answer, token);
@@ -814,7 +824,7 @@
     }
 
     function seatBody(extra) {
-      var body = { p_seat: seat.seat, p_secret: seat.secret };
+      var body = { seat: seat.seat, secret: seat.secret };
       Object.keys(extra || {}).forEach(function (key) { body[key] = extra[key]; });
       return body;
     }
@@ -822,7 +832,7 @@
     function poll() {
       if (view !== "room" || polling || !seat || dead) return Promise.resolve();
       polling = true;
-      return call("mak_place_guest_state", seatBody()).then(function (answer) {
+      return call("state", seatBody()).then(function (answer) {
         polling = false;
         if (view !== "room" || dead) return;
         takeState(answer);
@@ -1076,7 +1086,7 @@
     function react(kind, to) {
       if (busyReact || !seat || view !== "room") return;
       busyReact = true;
-      call("mak_place_guest_react", seatBody({ p_kind: kind, p_to: to || null })).then(function (answer) {
+      call("react", seatBody({ kind: kind, to: to || null })).then(function (answer) {
         busyReact = false;
         if (view !== "room" || dead) return;
         if (afterSeatVerb(answer, "Sent.")) poll();
@@ -1085,7 +1095,7 @@
 
     function report(target, reason) {
       if (!seat || view !== "room") return;
-      call("mak_place_guest_report", seatBody({ p_target: target, p_reason: reason })).then(function (answer) {
+      call("report", seatBody({ target: target, reason: reason })).then(function (answer) {
         if (view !== "room" || dead) return;
         afterSeatVerb(answer, "Reported. Thank you.");
       });
@@ -1096,7 +1106,7 @@
       var body = seatBody();
       clearSeat(storage);
       seat = null;
-      call("mak_place_guest_leave", body);
+      call("leave", body);
       showCard("left", "You left the room.", "Come back any time while it is open.",
         [button("rm-btn", "Join again", boot), homeLink()]);
     }
@@ -1114,7 +1124,7 @@
         sent = true;
         tap.disabled = true;
         tap.textContent = five.emoji + " High-five sent";
-        call("mak_place_guest_react", { p_seat: held.seat, p_secret: held.secret, p_kind: five.key, p_to: null });
+        call("react", { seat: held.seat, secret: held.secret, kind: five.key, to: null });
       });
       if (!held) tap.hidden = true;
       seat = null;
@@ -1124,7 +1134,7 @@
     // ---- the door ----
 
     function peek() {
-      return call("mak_place_link_peek", { p_token: token }).then(function (answer) {
+      return call("peek", { token: token }).then(function (answer) {
         if (dead) return;
         if (answer.code === "offline") { showOffline(); return; }
         if (answer.code === "too_fast") { showBusy(); return; }
@@ -1147,7 +1157,7 @@
       showCard("loading", "Opening the room…", "", []);
       if (!kept) return peek();
       seat = kept;
-      return call("mak_place_guest_state", seatBody()).then(function (answer) {
+      return call("state", seatBody()).then(function (answer) {
         if (dead) return null;
         if (answer.ok && shapeState(answer)) { enterRoom(answer); return null; }
         if (answer.code === "removed") { showRemoved(); return null; }
@@ -1217,7 +1227,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       ALLOWED_API_ORIGINS: ALLOWED_API_ORIGINS,
-      RPC_NAMES: RPC_NAMES,
+      VERBS: VERBS,
       POLL_MS: POLL_MS,
       SEAT_KEY: SEAT_KEY,
       REMOVED_KEY: REMOVED_KEY,
@@ -1225,7 +1235,7 @@
       WORDS: WORDS,
       REPORT_REASONS: REPORT_REASONS,
       apiOriginAllowed: apiOriginAllowed,
-      rpcBase: rpcBase,
+      apiAddress: apiAddress,
       tokenFromHash: tokenFromHash,
       isDemo: isDemo,
       faceId: faceId,
