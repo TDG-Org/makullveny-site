@@ -443,6 +443,53 @@
     return didIt === true ? "You did what you came to do." : "Still a real sitting. Pick it up next time.";
   }
 
+  // ---- the room's clock: a real clock (owner, 2026-11-17) ----------------------
+  // "get more creative with the clock, like a real clock in the background
+  // theme or something that changes". The hands tell the real time of day.
+  // An arc on the rim runs from the minute hand to the minute the session
+  // ends ("down"), so the hand walks to the end of the arc; counting up, the
+  // arc is the time already sat ("up"). Angles are degrees clockwise from 12,
+  // in half-degree steps (the minute hand moves once every five seconds, so
+  // the clock is repainted that often and no faster).
+  const HALF = (deg) => Math.round(deg * 2) / 2;
+  const turn = (deg) => ((deg % 360) + 360) % 360;
+
+  function clockFace(input) {
+    const o = isPlainObject(input) ? input : {};
+    const hours = Number.isFinite(Number(o.hours)) ? Number(o.hours) : 0;
+    const minutes = Number.isFinite(Number(o.minutes)) ? Number(o.minutes) : 0;
+    const seconds = Number.isFinite(Number(o.seconds)) ? Number(o.seconds) : 0;
+    const minute = turn(HALF((minutes + seconds / 60) * 6));
+    const hour = turn(HALF(((hours % 12) + minutes / 60) * 30));
+    const ms = Number(o.ms);
+    const span = Number.isFinite(ms) && ms > 0 ? (ms / 3600000) * 360 : 0;
+    const arcSweep = Math.min(360, HALF(span));
+    const up = o.mode === "up";
+    return {
+      hour,
+      minute,
+      arcStart: up ? turn(minute - arcSweep) : minute,
+      arcSweep,
+      endMark: !up && span > 0 ? turn(HALF(minute + span)) : null,
+      full: span >= 360
+    };
+  }
+
+  // "Something that changes": the room settles toward evening as the session
+  // goes. 0 at the start, 1 at the end, in steps of 0.05 (one quiet change
+  // every few minutes). With no timer it settles over two hours.
+  const DUSK_ENDLESS_MS = 2 * 60 * 60 * 1000;
+
+  function roomDusk(input) {
+    const o = isPlainObject(input) ? input : {};
+    const done = Number(o.doneMs);
+    if (!Number.isFinite(done) || done <= 0) return 0;
+    const left = Number(o.leftMs);
+    const whole = o.endless === true ? DUSK_ENDLESS_MS : done + (Number.isFinite(left) && left > 0 ? left : 0);
+    if (!(whole > 0)) return 0;
+    return Math.min(1, Math.floor((done / whole) * 20 + 1e-9) / 20);
+  }
+
   const api = {
     PLACES,
     KEYS,
@@ -485,7 +532,9 @@
     publicSessions,
     OPENING_MAX,
     openingLine,
-    closingWords
+    closingWords,
+    clockFace,
+    roomDusk
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;
