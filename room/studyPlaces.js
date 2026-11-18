@@ -151,13 +151,27 @@
         ? Math.max(1, Math.ceil(COMPACT_MAX_TILES / columns))
         : Math.max(1, Math.floor((height + gap) / (tile + TILE_WORDS_PX + gap)));
       const capacity = compact ? Math.min(COMPACT_MAX_TILES, entry.compactUpTo, columns * rows) : columns * rows;
-      chosen = { size: entry.size, tile, gap, columns, rows, capacity };
+      chosen = { size: entry.size, tile, gap, columns, rows, capacity, at: i };
       if (capacity >= n) break;
+    }
+    // ON THE PHONE, ONE SIZE SMALLER WHEN THAT SHOWS EVERYONE AT ONCE (seen
+    // in the Simulator, 2026-11-17: four people at the biggest size ran
+    // under the screen's edge, the last name cut in half). Only one step,
+    // and only when that step is what makes everyone fit: a small face is
+    // worse than a scroll.
+    if (compact && n > 0 && chosen.at + 1 < TILE_SIZES.length) {
+      const tall = (tile, columns) => { const r = Math.ceil(n / columns); return r * (tile + TILE_WORDS_PX) + (r - 1) * gap; };
+      const next = TILE_SIZES[chosen.at + 1];
+      const nextColumns = Math.max(1, Math.floor((width + gap) / (next.compactTile + gap)));
+      if (tall(chosen.tile, Math.min(chosen.columns, n)) > height && tall(next.compactTile, nextColumns) <= height) {
+        chosen = { size: next.size, tile: next.compactTile, gap, columns: nextColumns, rows: chosen.rows, capacity: Math.max(n, chosen.capacity), at: chosen.at + 1 };
+      }
     }
     const fits = n <= chosen.capacity;
     const shown = fits ? n : Math.max(0, chosen.capacity - 1);
+    const { at: _at, ...layout } = chosen;
     return {
-      ...chosen,
+      ...layout,
       columns: Math.max(1, Math.min(chosen.columns, Math.max(1, fits ? n : chosen.columns))),
       shown,
       more: n - shown
