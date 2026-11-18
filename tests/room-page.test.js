@@ -702,6 +702,16 @@ test("a refresh updates tiles in place: nobody is drawn twice, and whoever left 
   assert.deepEqual(byClass(view.root, "rm-tile").map(function (t) { return t.getAttribute("data-id"); }), [ME, MAYA]);
 });
 
+test("the disc behind each animal is the avatar's own pale ground, as in the app", function () {
+  // Owner, 2026-11-18: "that background is part of the avatar!" The seven
+  // colours are the app's (src/avatarChoices.js `ground`), by the same digit.
+  assert.deepEqual(R.AVATAR_GROUNDS, { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db" });
+  var js = fs.readFileSync(path.join(ROOT, "room", "room.js"), "utf8");
+  assert.match(js, /disc\.style\.setProperty\("--rm-face-ground", ground\)/);
+  var css = fs.readFileSync(path.join(ROOT, "room", "room.css"), "utf8");
+  assert.match(css, /\.rm-face \{[^}]*background: var\(--rm-face-ground, #2f241b\);/);
+});
+
 test("avatar 0 is a default animal from the seed: one of the seven, the same every time, never a letter", function () {
   [1, 2, 3, 4, 5, 6, 7].forEach(function (id) {
     assert.equal(R.faceId(id, "anything"), id);

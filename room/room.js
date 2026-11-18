@@ -80,6 +80,10 @@
     6: "mak-avatar-6-jellyfish.png",
     7: "mak-avatar-7-mushroom.png"
   };
+  /* The pale disc behind each animal is PART of the avatar (the app's
+     src/avatarChoices.js `ground`; owner, 2026-11-18: "that background is
+     part of the avatar!"). Same seven colours, by the same digit. */
+  var AVATAR_GROUNDS = { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db" };
   var AVATAR_NAMES = { 1: "Turtle duck", 2: "Frog", 3: "Duck on water", 4: "Glider", 5: "Tree", 6: "Jellyfish", 7: "Mushroom" };
 
   var WORDS = {
@@ -542,6 +546,8 @@
 
     function face(avatar) {
       var disc = el("span", "rm-face");
+      var ground = AVATAR_GROUNDS[faceId(avatar, "")];
+      if (ground) disc.style.setProperty("--rm-face-ground", ground);
       var img = el("img");
       img.src = avatarSrc(avatar, base);
       img.alt = "";
@@ -1232,6 +1238,7 @@
       SEAT_KEY: SEAT_KEY,
       REMOVED_KEY: REMOVED_KEY,
       AVATAR_FILES: AVATAR_FILES,
+      AVATAR_GROUNDS: AVATAR_GROUNDS,
       WORDS: WORDS,
       REPORT_REASONS: REPORT_REASONS,
       apiOriginAllowed: apiOriginAllowed,

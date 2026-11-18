@@ -261,7 +261,8 @@ h1:focus, h2:focus { outline: none; }
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  background: #2f241b;
+  /* The avatar's own pale ground (room.js AVATAR_GROUNDS), as in the app. */
+  background: var(--rm-face-ground, #2f241b);
   box-shadow: 0 0 0 2px rgba(255, 226, 196, 0.22), 0 8px 18px -8px rgba(0, 0, 0, 0.8);
 }
 .rm-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
