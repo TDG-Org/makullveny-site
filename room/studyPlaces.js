@@ -479,6 +479,17 @@
     const span = Number.isFinite(ms) && ms > 0 ? (ms / 3600000) * 360 : 0;
     const arcSweep = Math.min(360, HALF(span));
     const up = o.mode === "up";
+    // THE END, HELD STILL: when the caller knows the minute and second the
+    // session ends (the room holds that steady, src/studyPlaceRoom.js
+    // paintEnds), the mark sits on THAT minute and the arc runs to it, so
+    // neither shimmers by half a degree as "what is left" wobbles.
+    const endMinutes = Number(o.endMinutes);
+    if (!up && span > 0 && Number.isFinite(endMinutes)) {
+      const endSeconds = Number.isFinite(Number(o.endSeconds)) ? Number(o.endSeconds) : 0;
+      const endMark = turn(HALF((endMinutes + endSeconds / 60) * 6));
+      const full = span >= 360;
+      return { hour, minute, arcStart: minute, arcSweep: full ? 360 : turn(endMark - minute), endMark, full };
+    }
     return {
       hour,
       minute,
