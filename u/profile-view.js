@@ -180,7 +180,7 @@
       avatarId: avatar,
       look: shapeLook(p.look)
     };
-    if (typeof p.bio === "string") out.bio = text(p.bio, 160);
+    if (typeof p.bio === "string") out.bio = text(p.bio, 300);
     if (isArray(p.classes)) out.classes = items(p.classes);
     if (isArray(p.events)) out.events = items(p.events);
     if (typeof p.achievements === "number" && isFinite(p.achievements)) out.achievements = Math.max(0, Math.min(1000, Math.floor(p.achievements)));
