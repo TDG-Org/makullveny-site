@@ -596,6 +596,7 @@
         return (
           '<div class="entry rv" style="--d:.' + (6 + i * 8) + 's">' +
           '<div class="entry-meta"><b>' + esc(entry.version) + "</b><span>" +
+          (entry.platform === "iphone" ? "iPhone &middot; " : "") +
           esc(when(entry.date)) + "</span></div><div>" +
           lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") +
           "</div></div>"
@@ -624,14 +625,22 @@
   (function () {
     var vEls = document.querySelectorAll("[data-latest-version]");
     var dEls = document.querySelectorAll("[data-latest-date]");
-    if (!vEls.length && !dEls.length) return;
+    var iEls = document.querySelectorAll("[data-latest-iphone]");
+    if (!vEls.length && !dEls.length && !iEls.length) return;
     var all = window.MAKULLVENY_UPDATES;
     if (!Array.isArray(all) || !all.length || !all[0]) return;
-    var latest = all[0];
-    if (latest.version) {
+    // The newest DESKTOP release: an iPhone entry (platform "iphone") keeps
+    // its own version numbers and is not what these footers mean.
+    var latest = all.filter(function (e) { return e && e.platform !== "iphone"; })[0];
+    var phone = all.filter(function (e) { return e && e.platform === "iphone"; })[0];
+    if (latest && latest.version) {
       [].forEach.call(vEls, function (el) { el.textContent = latest.version; });
     }
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(latest.date || ""));
+    if (phone && phone.version) {
+      [].forEach.call(iEls, function (el) { el.textContent = phone.version; });
+    }
+    // "Last update" is the newest release of either kind.
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(all[0].date || ""));
     if (m) {
       var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

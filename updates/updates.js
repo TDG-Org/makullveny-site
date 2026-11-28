@@ -24,13 +24,22 @@
       return;
     }
 
+    // "Current" is the newest DESKTOP release; an iPhone release (its own
+    // version numbers, on the App Store) wears an "iPhone" tag instead.
+    var current = -1;
+    for (var c = 0; c < entries.length; c += 1) {
+      if (entries[c] && entries[c].platform !== "iphone") { current = c; break; }
+    }
+
     entries.forEach(function (entry, index) {
-      var item = el("article", "update-entry" + (index === 0 ? " update-entry-current" : ""));
+      var phone = entry.platform === "iphone";
+      var item = el("article", "update-entry" + (index === current ? " update-entry-current" : "") + (phone ? " update-entry-iphone" : ""));
 
       var head = el("div", "update-entry-head");
       var badge = el("span", "update-version", "v" + entry.version);
       head.appendChild(badge);
-      if (index === 0) head.appendChild(el("span", "update-current-tag", "Current"));
+      if (phone) head.appendChild(el("span", "update-current-tag", "iPhone"));
+      if (index === current) head.appendChild(el("span", "update-current-tag", "Current"));
       if (entry.date) {
         var time = document.createElement("time");
         time.className = "update-date";

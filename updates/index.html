@@ -116,8 +116,8 @@
     .mast-inner h1 { font-size:62px; line-height:1.02; margin:20px 0 0; max-width:16ch; }
     .mast-inner h1 em { font-style:italic; color:#f2c98d; }
     .mast-lead { max-width:56ch; margin-top:20px; font:400 17px/1.7 var(--ui); color:rgba(247,234,214,.76); }
-    .mast-row { display:flex; align-items:center; gap:14px; margin-top:30px; }
-    .mast-stats { display:flex; gap:32px; margin-top:44px; padding-top:24px; border-top:1px solid var(--line-soft); max-width:620px; }
+    .mast-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:30px; }
+    .mast-stats { display:flex; flex-wrap:wrap; gap:18px 32px; margin-top:44px; padding-top:24px; border-top:1px solid var(--line-soft); max-width:620px; }
     .mast-stats div { display:flex; flex-direction:column; gap:5px; }
     .mast-stats b { font:600 22px/1 var(--display); }
     .mast-stats span { font:600 11px/1 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:rgba(200,177,137,.72); }
@@ -327,6 +327,7 @@
       <a href="../#selah">Selah</a>
       <a href="../themes/">Themes</a>
       <a class="here" aria-current="page" href="./">News</a>
+      <a href="../#iphone">iPhone</a>
       <a class="btn btn-ghost btn-sm" href="../account/#signin">Sign in</a>
       <a class="btn btn-primary btn-sm" href="../#download">Download</a>
     </nav>
@@ -344,11 +345,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Get the latest build
         </a>
+        <a class="btn btn-ghost" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">Download on the App Store</a>
         <a class="btn btn-ghost" href="https://github.com/TDG-Org/makullveny-releases/releases" target="_blank" rel="noreferrer">Releases on GitHub</a>
       </div>
       <div class="mast-stats rv rv-p" style="--d:.2s">
-        <div><b data-latest-version>2.201.3</b><span>Latest version</span></div>
-        <div><b data-latest-date>27 Oct 2026</b><span>Last update</span></div>
+        <div><b data-latest-version>2.328.4</b><span>Desktop version</span></div>
+        <div><b data-latest-iphone>2.331.0</b><span>iPhone version</span></div>
+        <div><b data-latest-date>19 Nov 2026</b><span>Last update</span></div>
         <div><b>Weekly-ish</b><span>Release rhythm</span></div>
       </div>
     </div>
@@ -391,7 +394,7 @@
     <div class="wrap">
       <p class="eyebrow">Ready when you are</p>
       <h2>Get the build these notes describe.</h2>
-      <p>Free, local-first, and available for Windows, macOS and Linux. No account needed to start writing.</p>
+      <p>Free, local-first, and on iPhone and on Windows, macOS and Linux. No account needed to start.</p>
       <a class="btn btn-primary" href="../#download" style="min-height:52px;padding:0 28px;font-size:15px">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Download Makullveny
@@ -401,7 +404,7 @@
 
   <footer>
     <span>Makullveny — a TDG project · v<span data-latest-version>2.201.3</span></span>
-    <div class="foot-links"><a href="../#download">Download</a><a href="../themes/">Themes</a><a href="./">News</a><a href="../#privacy">Privacy</a><a href="https://tdg-org.github.io/TDG-Site/#top" target="_blank" rel="noreferrer">TDG</a></div>
+    <div class="foot-links"><a href="../#download">Download</a><a href="../#iphone">iPhone</a><a href="../themes/">Themes</a><a href="./">News</a><a href="../#privacy">Privacy</a><a href="https://tdg-org.github.io/TDG-Site/#top" target="_blank" rel="noreferrer">TDG</a></div>
   </footer>
 </div>
 

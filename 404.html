@@ -33,6 +33,10 @@
       path, with or without its dash) moves to /t/#<CODE>; t/team.js checks
       the code against the app's alphabet before it is used anywhere.
 
+      A FRIEND'S INVITE (2026-11-28): /i/<CODE> moves to /i/#<CODE> the same
+      way (the app's parseInvite accepts both shapes); i/invite.js checks the
+      code against the app's alphabet before it is used anywhere.
+
       A TEAM PAGE AND A SCHOOL BOARD (2026-10-06): /team/<slug> and
       /school/<slug> move to /team/#<slug> and /school/#<slug>. The slug is
       still percent-encoded here (a name may hold any letter); team/page.js
@@ -49,6 +53,8 @@
         if (m) { window.location.replace("/u/#" + m[1].toLowerCase()); return; }
         m = /^\/t\/([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(path);
         if (m) { window.location.replace("/t/#" + m[1].replace("-", "").toUpperCase()); return; }
+        m = /^\/i\/([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(path);
+        if (m) { window.location.replace("/i/#" + m[1].replace("-", "").toUpperCase()); return; }
         m = /^\/(team|school)\/([^\/?#]{8,180})\/?$/.exec(path);
         if (m) window.location.replace("/" + m[1] + "/#" + m[2]);
       })();

@@ -4,8 +4,27 @@
   rendering code. Public-safe on purpose: no internal file names, no security
   detail, no cost or infrastructure numbers — just what changed for a student
   using the app. Newest first.
+
+  An entry with platform: "iphone" is an iPhone release (App Store). It is
+  listed by its date like every other entry, but the version the pages print
+  as the latest, and the "Current" tag, belong to the newest DESKTOP entry:
+  the iPhone and the desktop app keep their own version numbers.
 */
 window.MAKULLVENY_UPDATES = [
+  {
+    version: "2.331.0",
+    date: "2026-11-19",
+    platform: "iphone",
+    highlights: [
+      "Makullveny is on iPhone. It is free on the App Store, for iOS 15 and newer.",
+      "Today, Classes, Lock In, Selah and Friends, one tap apart. Bring your classes in with one link from Canvas, Blackboard, Google Classroom or whatever your school uses.",
+      "A Lock In keeps going with the app closed: its time and a Finish button stay on the Lock Screen and in the Dynamic Island. A gear beside Big timer changes the settings for this Lock In.",
+      "Five Home Screen widgets to pick from: Makullveny, Ready Desk, Classes, Friends and Selah (iOS 17 and newer).",
+      "Sign in with the same account as on your computer: your friends and Study Teams are there, and with the Cloud Backpack on, your class list and your Selah island come too.",
+      "Flashcards in Study Hall, the four free rooms, and the Theme Market, where Candle, Lantern and rooms are bought through the App Store."
+    ],
+    links: [{ label: "Get it on the App Store", href: "https://apps.apple.com/app/id6822058954" }]
+  },
   {
     version: "2.328.4",
     date: "2026-11-16",

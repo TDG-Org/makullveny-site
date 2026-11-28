@@ -70,6 +70,26 @@ only while the tab is visible; the one pinned address
 and the file's last test fails on one, even when a config is handed a key);
 and that `?demo=1` is the only thing that swaps the network out.
 
+### `iphone.test.js` — the iPhone app on the site
+
+One App Store address everywhere (`https://apps.apple.com/app/id6822058954`),
+the site's own "Download on the App Store" button with no Apple badge or logo
+and nothing fetched from Apple, Safari's `apple-itunes-app` banner on every
+page a student lands on, `download.js` telling an iPhone, an Android phone and
+a tablet apart (an iPhone's hero button becomes the App Store button; only the
+right note shows; a computer is unchanged), no "desktop software" line and no
+Android or iPad promise, the six iPhone captures with their size and alt text,
+and the release list keeping the iPhone's 2.331.0 apart from the desktop's
+2.328.4 (the pages print the desktop version as the latest).
+
+### `invite-page.test.js` — a friend's invite (`i/`)
+
+The app's invite-code alphabet and `makullveny://invite/<CODE>`, the code only
+ever from the fragment, a broken link showing no code, the App Store first and
+then a computer, the strict CSP of `t/`, `404.html` moving `/i/<CODE>`, and the
+page staying honest while invites are unreleased: no gift, no bench, no code
+box promised.
+
 ### `reader-hardening.test.js` — what was added when the viewer was tightened
 
 **The outbound-origin allowlist.** `apiOriginAllowed()` accepts only the one

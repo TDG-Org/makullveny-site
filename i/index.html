@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="apple-itunes-app" content="app-id=6822058954">
+    <!--
+      A FRIEND'S INVITE (i/, 2026-11-28). The app's friend invites
+      (src/friendInviteModel.js in the Makullveny repo, inviteUrl) make
+      https://www.makullveny.com/i/#<CODE>, and the app writes that address
+      into a shared message only once this page is live (its SITE_PAGE_LIVE).
+      The code lives in the fragment, so it never reaches a server log. This
+      page shows the code big, offers the app (the App Store first, then a
+      computer), and hands off to makullveny://invite/<CODE> for a student who
+      already has it.
+
+      HONEST FOR TODAY. Invites are not in a released build yet (the desktop
+      release v2.328.4 and the iPhone release 2.331.0 have no invite code), and
+      the bench gift needs a server switch that is not on. So this page never
+      promises the gift and never says the app will take the code: it says how
+      to get the app and how to add the friend either way. When invites ship,
+      the gift line can come in (decision entry
+      docs/decisions/friends/2026-11-27-invites-with-a-gift.md).
+
+      Same strict CSP as t/ and open/: no inline style or script, no network.
+    -->
+    <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <title>Makullveny — a friend invited you</title>
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./invite.css">
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="../assets/icons/apple-touch-icon.png" width="72" height="72" alt="">
+      <p class="kicker">Friend invite</p>
+      <h1 id="title">A friend invited you to Makullveny</h1>
+      <p class="code" id="code" hidden></p>
+      <p class="fine center" id="codenote" hidden>Your friend&#8217;s invite code</p>
+      <p class="lead" id="lead">Makullveny is a free study app: your classes and what is due, a Lock In to get it done, and your friends beside you.</p>
+      <div class="gets">
+        <a class="button" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">Download on the App Store</a>
+        <a class="button quiet" href="../#download">Get it for Windows, macOS or Linux</a>
+        <p class="fine">Free. iPhone with iOS 15 or newer, or a computer.</p>
+      </div>
+      <hr>
+      <p class="fine" id="how">Then make a free account and add your friend in Friends by their @username.</p>
+      <p class="fine" id="have">Already have Makullveny? <a id="open" href="makullveny://open">Open it</a>.</p>
+    </main>
+    <script src="./invite.js"></script>
+  </body>
+</html>
