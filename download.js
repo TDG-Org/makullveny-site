@@ -13,7 +13,9 @@
     - the direct URL of the file for the reader's own system
     - its name, its size, and the version they are about to get
     - which platform trail to open first
-    - and, on a phone, a word that this is desktop software
+    - and, on a phone or a tablet, the right word for it: an iPhone is sent
+      to the App Store first (the iPhone app went live on 2026-11-19); an
+      Android phone or a tablet is told, truthfully, what Makullveny runs on
 
   Every one of those is an ENHANCEMENT of markup that already said something
   true. A blocked script costs the reader the file name; it never costs them
@@ -29,6 +31,9 @@
   "use strict";
 
   var RELEASES_PAGE = "https://github.com/TDG-Org/makullveny-releases/releases";
+  /* The iPhone app's App Store page. The same address is written into every
+     App Store button in the HTML, so a blocked script loses nothing. */
+  var APP_STORE_URL = "https://apps.apple.com/app/id6822058954";
   var LATEST_API = "https://api.github.com/repos/TDG-Org/makullveny-releases/releases/latest";
   var REQUEST_TIMEOUT_MS = 9000;
 
@@ -156,11 +161,17 @@
     }
 
     if (hinted) {
-      if (/android|ios|iphone|ipad/.test(hinted)) {
-        return "mobile";
+      if (/android/.test(hinted)) {
+        return agentData.mobile === true ? "android" : "tablet";
+      }
+      if (/iphone|ios/.test(hinted)) {
+        return "iphone";
+      }
+      if (/ipad/.test(hinted)) {
+        return "tablet";
       }
       if (agentData.mobile === true) {
-        return "mobile";
+        return "tablet";
       }
       if (/win/.test(hinted)) {
         return "windows";
@@ -174,19 +185,27 @@
       return "unknown";
     }
 
-    if (agentData && agentData.mobile === true) {
-      return "mobile";
-    }
-
     if (!userAgent) {
-      return "unknown";
+      return agentData && agentData.mobile === true ? "tablet" : "unknown";
     }
-    if (/android|iphone|ipod|ipad/.test(userAgent)) {
-      return "mobile";
+    /* The iPhone app is for iPhone only (TARGETED_DEVICE_FAMILY = 1), so an
+       iPad is a tablet here, never an "iphone". */
+    if (/iphone|ipod/.test(userAgent)) {
+      return "iphone";
+    }
+    if (/ipad/.test(userAgent)) {
+      return "tablet";
+    }
+    /* Android phones say "Mobile"; Android tablets leave it out. */
+    if (/android/.test(userAgent)) {
+      return /mobile/.test(userAgent) ? "android" : "tablet";
+    }
+    if (agentData && agentData.mobile === true) {
+      return "tablet";
     }
     /* iPadOS reports a desktop Macintosh string; the touch points give it away. */
     if (/macintosh/.test(userAgent) && touchPoints > 1) {
-      return "mobile";
+      return "tablet";
     }
     if (/windows|win32|win64/.test(userAgent)) {
       return "windows";
@@ -384,13 +403,22 @@
 
   /*
     Open the trail that matches this computer. The markup ships with Windows
-    checked, which is a guess; this makes it an observation. A phone is told
-    plainly that Makullveny is desktop software rather than being handed a
-    file that cannot run there.
+    checked, which is a guess; this makes it an observation.
+
+    A phone or a tablet gets no trail opened for it. The section says on
+    which family the reader is (data-dl-family, for the styles), and shows
+    the one note written for it: an iPhone's says the App Store is the way
+    in (the iPhone card is already first in the section); an Android
+    phone's and a tablet's say what Makullveny runs on, and nothing more.
   */
+  var NOTE_FOR = { iphone: "iphone", android: "android", tablet: "tablet" };
+
   function openTrailFor(root, family) {
-    if (family === "mobile") {
-      var note = root.querySelector("[data-dl-mobile]");
+    if (root.setAttribute) {
+      root.setAttribute("data-dl-family", family);
+    }
+    if (NOTE_FOR[family]) {
+      var note = root.querySelector('[data-dl-mobile="' + NOTE_FOR[family] + '"]');
       if (note) {
         note.hidden = false;
       }
@@ -503,14 +531,18 @@
   /*
     The hero's Download button names the reader's own system. The markup
     ships a neutral label, so a blocked script or an unrecognised system
-    still reads correctly; a phone is pointed at a computer, since that is
-    what the section it lands on will tell them anyway.
+    still reads correctly. On an iPhone the big button IS the App Store
+    button (and the second App Store button beside it steps aside, so the
+    hero never offers the same thing twice); an Android phone or a tablet
+    is pointed at the download section, which says what Makullveny runs on.
   */
   var HERO_LABEL = {
     windows: "Download for Windows",
     macos: "Download for macOS",
     linux: "Download for Linux",
-    mobile: "Get it for your computer"
+    iphone: "Download on the App Store",
+    android: "Get it for your computer",
+    tablet: "Get it for your computer"
   };
 
   function labelHero(doc, family) {
@@ -518,6 +550,18 @@
     var text = HERO_LABEL[family];
     if (label && text) {
       label.textContent = text;
+    }
+    if (family !== "iphone") {
+      return;
+    }
+    var hero = doc.querySelector("[data-dl-hero]");
+    if (hero) {
+      hero.setAttribute("href", APP_STORE_URL);
+      hero.setAttribute("data-dl-hero-store", "");
+    }
+    var second = doc.querySelector("[data-dl-hero-appstore]");
+    if (second) {
+      second.hidden = true;
     }
   }
 
@@ -548,6 +592,8 @@
   if (typeof module === "object" && module && module.exports) {
     module.exports = {
       RELEASES_PAGE: RELEASES_PAGE,
+      APP_STORE_URL: APP_STORE_URL,
+      openTrailFor: openTrailFor,
       LATEST_API: LATEST_API,
       classifyAsset: classifyAsset,
       groupAssets: groupAssets,

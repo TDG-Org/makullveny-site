@@ -176,7 +176,7 @@
         return;
       }
       var img =
-        e.target.closest && e.target.closest(".win img, .ill img, .room img, .peek img");
+        e.target.closest && e.target.closest(".win img, .ill img, .room img, .peek img, .phone img");
       if (!img) return;
       // The rotator stacks all five slides on top of each other and only moves
       // opacity, so a click always lands on the last one in the DOM regardless
@@ -960,8 +960,9 @@
       // relating to downloading for mac, keep for windows"). The Mac build is
       // signed by Apple, so its button goes straight to the file.
       var stops = within ? [].slice.call(within.querySelectorAll("[data-dl-warn]")) : [];
-      var mobile = document.querySelector("[data-dl-mobile]");
-      var onPhone = mobile && !mobile.hidden;
+      // download.js shows one of the phone / tablet notes when the reader is
+      // on one; any of them showing means no Windows guide.
+      var onPhone = [].some.call(document.querySelectorAll("[data-dl-mobile]"), function (n) { return !n.hidden; });
       if (guide && figs && stops.length && !onPhone && plat === "win") {
         e.preventDefault();
         aimAt(hit);

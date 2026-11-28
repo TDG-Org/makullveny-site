@@ -3,17 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free for Windows, macOS and Linux.">
+    <meta name="description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free on iPhone, and for Windows, macOS and Linux.">
     <meta property="og:title" content="Your day, planned. Your hours, built.">
-    <meta property="og:description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free for Windows, macOS and Linux.">
+    <meta property="og:description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free on iPhone, and for Windows, macOS and Linux.">
     <meta name="twitter:title" content="Your day, planned. Your hours, built.">
-    <meta name="twitter:description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free for Windows, macOS and Linux.">
+    <meta name="twitter:description" content="Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free on iPhone, and for Windows, macOS and Linux.">
     <!-- The default headline is the page title; iOS still uses the app name
          below for its Home Screen tile. The full descriptor stays in the
          meta description, where a search result reads it. -->
     <title>Your day, planned. Your hours, built. | Makullveny</title>
     <meta name="apple-mobile-web-app-title" content="Makullveny">
     <meta name="application-name" content="Makullveny">
+    <!-- The iPhone app (App Store, since 2026-11-19): Safari on an iPhone
+         offers it in a small banner at the top of the page. -->
+    <meta name="apple-itunes-app" content="app-id=6822058954">
     <!-- assets/icons/ is the square, opaque family drawn by tools/make-icons.mjs.
          cabin-icon.png is a ROUND crop and is wrong for every install surface:
          iOS composites apple-touch-icon on BLACK before applying its own mask,
@@ -365,7 +368,7 @@
     h1 em { font-style:italic; color:#f4cd93; }
     h1.is-long { font-size:clamp(34px, 5.2vw, 64px); line-height:1.05; max-width:20ch; margin-left:auto; margin-right:auto; }
     .lead { max-width:58ch; margin:24px auto 0; font:400 18.5px/1.66 var(--ui); color:rgba(247,234,214,.78); }
-    .cta-row { display:flex; justify-content:center; align-items:center; gap:13px; margin-top:36px; }
+    .cta-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:13px; margin-top:36px; }
     .plats { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:20px; font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.68); }
     .plats i { width:3px; height:3px; border-radius:50%; background:rgba(200,177,137,.4); }
     /* Students locked in right now (2026-10-15, live-count.js): hidden until
@@ -933,6 +936,52 @@
     .share-tile .win img { aspect-ratio:4 / 3; object-fit:cover; object-position:top center; }
     .share-tile figcaption { margin-top:9px; font:600 11px/1 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:rgba(200,177,137,.66); }
 
+    /* ══ ON iPHONE ════════════════════════════════════════════════════ */
+    /* The iPhone app (App Store, 2026-11-19, built from the app's 0ee1dc0cb).
+       Its pictures are real Simulator captures of the iPhone app (the App
+       Store listing's raw captures), shown in a phone drawn here in CSS: no
+       device artwork. Starts and ends on #1a3430, the colour Friends ends on
+       and Extras starts on, so both joins stay seamless. */
+    .iphone { position:relative; overflow:hidden; padding:84px 0 92px;
+      background:linear-gradient(180deg,#1a3430 0%,#172b28 34%,#1a2f2b 70%,#1a3430 100%); }
+    .iphone::before { content:""; position:absolute; left:50%; top:4%; width:1400px; height:760px; transform:translateX(-50%); filter:blur(80px); opacity:.45;
+      background:radial-gradient(ellipse at 30% 50%, rgba(213,140,75,.18), transparent 62%), radial-gradient(ellipse at 75% 40%, rgba(141,185,173,.18), transparent 60%); pointer-events:none; }
+    .iphone-inner { position:relative; z-index:2; }
+    .iphone-head { text-align:center; margin:0 auto 40px; max-width:800px; }
+    .iphone-head h2 em { font-style:italic; color:#f0c88f; }
+    .iphone-head p { margin-inline:auto; }
+    .iphone-get { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 18px; margin-top:26px; }
+    .iphone-get .btn { min-height:54px; padding:0 26px; font-size:15.5px; }
+    .iphone-meta { font:600 12.5px/1.4 var(--ui); color:rgba(200,177,137,.78); }
+    .phones { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:22px; align-items:start; }
+    .phones li { margin:0; }
+    .phones li:nth-child(even) { margin-top:34px; }
+    .phone { position:relative; aspect-ratio:660 / 1434; border-radius:34px; padding:7px;
+      background:linear-gradient(160deg,#2c2620,#0c0a08 46%,#1b1713); box-shadow:0 34px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,236,203,.14), inset 0 0 0 1px rgba(0,0,0,.6); }
+    .phone img { display:block; width:100%; height:100%; border-radius:28px; cursor:zoom-in; }
+    /* the island, drawn: none of these captures has one of its own */
+    .phone::after { content:""; position:absolute; left:50%; top:calc(7px + 1.55%); width:30%; height:2.6%; transform:translateX(-50%);
+      border-radius:999px; background:#050403; pointer-events:none; }
+    .phones figcaption { margin-top:14px; font:400 12.5px/1.5 var(--ui); color:rgba(247,234,214,.66); }
+    .phones figcaption b { display:block; font:700 13.5px/1.3 var(--ui); color:var(--text); margin-bottom:3px; }
+    .iphone-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:44px; }
+    @media (max-width:1040px) {
+      .phones { grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 22px; }
+      .phones li:nth-child(even) { margin-top:0; }
+      .phones li:nth-child(3n+2) { margin-top:30px; }
+      .iphone-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:560px) {
+      .phones { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 16px; }
+      .phones li:nth-child(3n+2) { margin-top:0; }
+      .phones li:nth-child(even) { margin-top:26px; }
+      .phone { border-radius:26px; padding:5px; }
+      .phone img { border-radius:21px; }
+      .phone::after { top:calc(5px + 1.55%); }
+      .iphone-facts { grid-template-columns:minmax(0,1fr); }
+      .iphone-get .btn { width:100%; }
+    }
+
     /* ══ APPS & TOOLS, IN SHORT ═══════════════════════════════════════ */
     .apps-lite { position:relative; z-index:2; display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:54px; align-items:center; }
     .apps-lite-say h2 { font-size:44px; line-height:1.06; margin:12px 0 14px; }
@@ -1130,6 +1179,23 @@
     .dl-why b { display:block; font:700 14px/1.4 var(--ui); color:#f0c88f; margin-bottom:5px; }
     .dl-why p { font:400 13px/1.68 var(--ui); color:rgba(247,234,214,.68); }
 
+    /* the iPhone, first: one card, one button, no steps to follow */
+    .dl-iphone { display:flex; gap:16px; align-items:center; margin:26px auto 0; max-width:660px;
+      padding:18px 20px; border-radius:18px; border:1px solid rgba(141,185,173,.32);
+      background:linear-gradient(140deg, rgba(141,185,173,.12), rgba(24,30,24,.5)); }
+    .dl-iphone-ico { flex:none; width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
+      background:rgba(213,140,75,.18); border:1px solid rgba(255,220,170,.22); }
+    .dl-iphone-say { flex:1; min-width:0; text-align:left; }
+    .dl-iphone-say b { display:block; font:700 15px/1.4 var(--ui); color:#f0c88f; margin-bottom:4px; }
+    .dl-iphone-say p { font:400 13px/1.66 var(--ui); color:rgba(247,234,214,.72); }
+    .dl-iphone-say .dl-meta { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 14px; }
+    .dl-iphone-go { flex:none; min-height:50px; padding:0 20px; font-size:14.5px; }
+    @media (max-width:700px) {
+      .dl-iphone { flex-direction:column; align-items:stretch; text-align:left; }
+      .dl-iphone-ico { display:none; }
+      .dl-iphone-go { width:100%; }
+    }
+
     /* ── the picker ─────────────────────────────────────────────────────── */
     .dl-plat { position:relative; margin-top:24px; }
     .dl-plat > input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
@@ -1311,8 +1377,9 @@
     .dl-stop.is-full > .dl-note { grid-column:1 / -1; }
     .dl-stop code { font:500 11.5px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       color:#e8c79a; background:rgba(0,0,0,.34); padding:3px 7px; border-radius:6px; word-break:break-all; }
-    /* Makullveny is desktop software; a phone visitor is told so rather than
-       handed a file that cannot run. download.js reveals this. */
+    /* A phone or tablet visitor gets the one note written for it (an
+       iPhone: the App Store is all you need; Android or a tablet: what
+       Makullveny runs on). download.js reveals the one that fits. */
     .dl-mobile { display:flex; gap:12px; align-items:flex-start; margin:18px auto 0; max-width:660px;
       padding:14px 17px; border-radius:15px; border:1px solid var(--line-soft);
       background:rgba(255,245,225,.05); font:400 13px/1.66 var(--ui); color:rgba(247,234,214,.7); }
@@ -1665,6 +1732,7 @@
       <a href="#selah">Selah</a>
       <a href="#plan">Plan</a>
       <a href="#friends">Friends</a>
+      <a href="#iphone">iPhone</a>
       <a href="./features/">Features</a>
       <a href="./themes/">Themes</a>
       <a href="./updates/">News</a>
@@ -1701,7 +1769,7 @@
     </div>
 
     <div class="hero-inner">
-      <span class="badge rv" style="--d:.05s"><i></i> Free forever · Windows, macOS &amp; Linux · Account optional</span>
+      <span class="badge rv" style="--d:.05s"><i></i> Free forever · iPhone, Windows, macOS &amp; Linux · Account optional</span>
       <h1 class="rv" style="--d:.14s" data-hero-headline>Your day, planned. <em>Your hours, built.</em></h1>
       <p class="lead rv" style="--d:.24s">
         Connect Canvas once and Makullveny plans your day &mdash; which assignment to start, and when it fits. Every minute you lock in builds Selah, a little world that shows the work you actually did. And your friends are right there: who is out of class, when you are both free, and studying together.
@@ -1713,9 +1781,18 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span data-dl-hero-label>Download Makullveny</span>
         </a>
+        <!-- THE iPHONE (live on the App Store since 2026-11-19). The site's own
+             button and words, no Apple badge artwork. On an iPhone download.js
+             turns the big button above into this one and hides this. -->
+        <a class="btn btn-ghost btn-store" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer" data-dl-hero-appstore style="min-height:54px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+          <span>Download on the App Store</span>
+        </a>
         <a class="btn btn-ghost" href="./account/" style="min-height:54px">Make a free account</a>
       </div>
       <div class="plats rv" style="--d:.44s">
+        <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#c8b189" stroke-width="2"/><circle cx="12" cy="18" r="1.1" fill="#c8b189"/></svg>iPhone</span>
+        <i></i>
         <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:6px"><path d="M3.5 5.6 10 4.7v6.6H3.5V5.6ZM11.4 4.5 20.5 3.2v8.1h-9.1V4.5ZM3.5 12.7H10v6.6l-6.5-.9v-5.7ZM11.4 12.7h9.1v8.1l-9.1-1.3v-6.8Z" fill="#c8b189"/></svg>Windows</span>
         <i></i>
         <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-right:6px"><path d="M15.8 12.6c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.6.7 2.8.7c1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.3-.9-2.3-3.4ZM13.6 5.9c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.6 1 .1 2-.5 2.6-1.2Z" fill="#c8b189"/></svg>macOS</span>
@@ -2121,6 +2198,50 @@
     </div>
   </section>
 
+  <!-- ══════════ ON iPHONE ═════════════════════════════════════════ -->
+  <!-- The iPhone app, live on the App Store since 2026-11-19 (2.331.0).
+       Every claim here is in the build that went to the store (the app's
+       commit 0ee1dc0cb): the widgets and the Lock In Live Activity are in
+       ios/App/MakLockInWidget, what the phone leaves out is src/platform.js
+       HIDDEN_ON_IPHONE, and it targets iPhone only (no iPad). -->
+  <section class="iphone" id="iphone">
+    <div class="motes" aria-hidden="true">
+      <span class="mote" style="left:7%;top:18%;width:3px;height:3px;opacity:.4;animation-delay:-3s"></span>
+      <span class="mote cool" style="left:91%;top:28%;width:2px;height:2px;opacity:.4;animation-delay:-10s"></span>
+      <span class="mote" style="left:80%;top:84%;width:2px;height:2px;opacity:.3;animation-delay:-6s"></span>
+    </div>
+    <div class="wrap iphone-inner">
+      <div class="sec-head iphone-head">
+        <p class="eyebrow teal rv">On iPhone</p>
+        <h2 class="rv" style="--d:.08s">Makullveny is on iPhone now. <em>Your day comes with you.</em></h2>
+        <p class="rv" style="--d:.16s">The iPhone app is free on the App Store. It is made for the day itself: what is due and which one to start, a Lock In you can leave running with the phone face down, Selah, and your friends. Sign in with the same account you use on your computer and your friends and Study Teams are already there; with the Cloud Backpack on, your class list and your Selah island come too.</p>
+        <div class="iphone-get rv" style="--d:.22s">
+          <a class="btn btn-primary btn-store" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#241505" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="#241505" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#241505"/></svg>
+            Download on the App Store
+          </a>
+          <span class="iphone-meta">Free &middot; for iPhone &middot; iOS 15 or newer</span>
+        </div>
+      </div>
+
+      <ul class="phones">
+        <li class="rv rv-p" style="--d:.04s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Today</b>The one assignment worth starting, and whether it fits before your next class.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.1s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Classes</b>Bring them in with one link from your school&rsquo;s app, in three steps.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.16s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b>Put your phone down. The candle burns while you work.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.22s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Selah</b>Your island, on the phone: the library, your flowers and the shop.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.28s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Friends</b>Who is locked in right now, and a Join button to sit in with them.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.34s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b>What is next, your classes, your friends and Selah, on your Home Screen.</figcaption></figure></li>
+      </ul>
+
+      <div class="iphone-facts">
+        <div class="ffact rv rv-p" style="--d:.3s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#8db9ad" stroke-width="1.8"/><path d="M9.5 9.5h5M9.5 12.5h3" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>On your Lock Screen</b><span>A running Lock In stays on the Lock Screen and in the Dynamic Island with its time and a Finish button, so the app can stay closed (iOS 16.2 or newer).</span></div>
+        <div class="ffact rv rv-p" style="--d:.4s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/><rect x="3.5" y="13" width="17" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/></svg>Five widgets</b><span>Makullveny (your top pick, next class and streak), Ready Desk, Classes, Friends and Selah, in the sizes you choose (iOS 17 or newer).</span></div>
+        <div class="ffact rv rv-p" style="--d:.5s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4" stroke="#8db9ad" stroke-width="1.8"/><path d="M5.5 19.5c.8-3.3 3.3-5 6.5-5s5.7 1.7 6.5 5" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>One account</b><span>The same TDG account as the desktop app: friends, Study Teams and your profile are the same on both. No account is needed to start.</span></div>
+        <div class="ffact rv rv-p" style="--d:.6s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2" stroke="#8db9ad" stroke-width="1.8"/><path d="M9 20h6M12 16.5V20" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>Still on your computer</b><span>The Library Desk, the Import Desk and the desktop tools &mdash; File Workshop, the calculator, Typing Trials and the radio &mdash; stay in the desktop app.</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ══════════ APPS & TOOLS, IN SHORT ═════════════════════════════ -->
   <!-- The two long sections that lived here -- every app and every tool,
        each with its own pictures -- are their own page now (features/).
@@ -2276,11 +2397,35 @@
       <div class="dl-body">
       <div class="dl-head">
         <p class="eyebrow rv">Download</p>
-        <h2 class="rv" style="--d:.08s">Getting Makullveny onto your computer.</h2>
-        <p class="rv" style="--d:.16s">It is free, and it stays free. There are a few short steps
-          and one confusing moment in the middle &mdash; here is all of it, in order, with a
-          picture of every screen you will meet.</p>
+        <h2 class="rv" style="--d:.08s">Getting Makullveny onto your phone or your computer.</h2>
+        <p class="rv" style="--d:.16s">It is free, and it stays free. On an iPhone it is one tap in
+          the App Store. On a computer there are a few short steps and one confusing moment in the
+          middle &mdash; here is all of it, in order, with a picture of every screen you will meet.</p>
       </div>
+
+      <!-- THE iPHONE COMES FIRST. Plain HTML, so it reads with scripts blocked;
+           on an iPhone download.js also shows the note under it. -->
+      <div class="dl-iphone rv" style="--d:.2s">
+        <span class="dl-iphone-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#e8b273" stroke-width="1.7"/><path d="M10.4 5.6h3.2" stroke="#e8b273" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#f0c88f"/></svg></span>
+        <div class="dl-iphone-say">
+          <b>On an iPhone</b>
+          <p>Get Makullveny from the App Store. Nothing to unblock and no warning to get past: it installs like any other app, and you can sign in with the same account as on your computer.</p>
+          <p class="dl-meta"><span>Free</span><span>iPhone</span><span>iOS 15 or newer</span></p>
+        </div>
+        <a class="btn btn-primary dl-iphone-go" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#241505" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="#241505" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#241505"/></svg>
+          Download on the App Store
+        </a>
+      </div>
+      <p class="dl-mobile" data-dl-mobile="iphone" hidden><span aria-hidden="true">&#10024;</span>
+        <span>You are on an iPhone, so the App Store button above is all you need. The steps below
+        are for a computer, if you want Makullveny there too.</span></p>
+      <p class="dl-mobile" data-dl-mobile="android" hidden><span aria-hidden="true">&#128187;</span>
+        <span>There is no Android app. Makullveny is on iPhone and on Windows, macOS and Linux
+        computers &mdash; open this page on a computer when you are ready, and the steps below are waiting.</span></p>
+      <p class="dl-mobile" data-dl-mobile="tablet" hidden><span aria-hidden="true">&#128187;</span>
+        <span>Makullveny is made for iPhone and for Windows, macOS and Linux computers.
+        Open this page on one of those when you are ready, and the steps are waiting.</span></p>
 
       <div class="dl-why rv" style="--d:.22s">
         <span class="dl-why-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10.5V7.6a5 5 0 0 1 10 0v2.9" stroke="#e8b273" stroke-width="1.7" stroke-linecap="round"/><rect x="4.6" y="10.5" width="14.8" height="9.4" rx="2.2" stroke="#e8b273" stroke-width="1.7"/><path d="M12 14v2.6" stroke="#f0c88f" stroke-width="1.8" stroke-linecap="round"/></svg></span>
@@ -2290,12 +2435,6 @@
           <p data-mac-when="signed" style="margin-top:8px">On a Mac there is no warning to get past: the Mac app is signed and checked by Apple, so your Mac only asks the usual question about something you downloaded.</p>
         </div>
       </div>
-
-      <!-- Desktop software. download.js reveals this for a phone or tablet
-           rather than handing over a file that cannot run there. -->
-      <p class="dl-mobile" data-dl-mobile hidden><span aria-hidden="true">&#128187;</span>
-        <span>Makullveny is desktop software &mdash; it does not run on a phone or a tablet.
-        Open this page on a computer when you are ready, and the steps below are waiting.</span></p>
 
       <!-- THE PICKER IS RADIOS. A CSS sibling selector shows one trail, so a
            reader with scripts blocked can still switch systems; download.js
@@ -2710,7 +2849,7 @@
           </p>
         </div>
         <div class="rv rv-r" style="--d:.12s">
-          <div class="priv-row"><b>Notes stay local</b><p>Books, pages, drawings and study content are stored on your own computer unless you choose to export or move them.</p></div>
+          <div class="priv-row"><b>Notes stay local</b><p>Books, pages, drawings and study content are stored on your own computer or phone unless you choose to export or move them.</p></div>
           <div class="priv-row"><b>Private work stays private</b><p>This public page is only a project overview. It does not include the private app source or anyone's study data.</p></div>
           <div class="priv-row"><b>Accounts stay optional</b><p>You can write, draw, revise and convert without ever making one. An account only adds the optional extras — friends, cloud backup and sharing — and the app is complete without it.</p></div>
         </div>
@@ -2749,7 +2888,7 @@
     <div class="foot-bottom">
       <span>Makullveny &mdash; a TDG project &middot; Your notes stay on your machine.</span>
       <div class="foot-links">
-        <a href="#download">Download</a><a href="./features/">Features</a><a href="./themes/">Themes</a><a href="./updates/">News</a><a href="./account/#signin">Sign in</a><a href="#privacy">Privacy</a><a href="#report">Report a bug</a>
+        <a href="#download">Download</a><a href="#iphone">iPhone</a><a href="./features/">Features</a><a href="./themes/">Themes</a><a href="./updates/">News</a><a href="./account/#signin">Sign in</a><a href="#privacy">Privacy</a><a href="#report">Report a bug</a>
         <a href="https://tdg-org.github.io/TDG-Site/#top" target="_blank" rel="noreferrer">TDG</a>
       </div>
     </div>

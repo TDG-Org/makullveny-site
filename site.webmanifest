@@ -2,13 +2,16 @@
   "id": "./",
   "name": "Makullveny",
   "short_name": "Makullveny",
-  "description": "A calm, local-first desktop study assistant for students.",
+  "description": "A calm, local-first study app for students, on iPhone and on Windows, macOS and Linux.",
   "start_url": "./",
   "scope": "./",
   "display": "browser",
   "background_color": "#18251f",
   "theme_color": "#18251f",
   "categories": ["education", "productivity"],
+  "related_applications": [
+    { "platform": "itunes", "url": "https://apps.apple.com/app/id6822058954", "id": "6822058954" }
+  ],
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

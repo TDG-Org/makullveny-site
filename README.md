@@ -1,10 +1,11 @@
 # Makullveny Site
 
-The public site for **Makullveny**, a free, local-first desktop study app for
-students. Three pages, no build step, published from the repository root through
-GitHub Pages.
+The public site for **Makullveny**, a free, local-first study app for students:
+a desktop app for Windows, macOS and Linux, and an iPhone app on the App Store
+(https://apps.apple.com/app/id6822058954, live since 2026-11-19). No build step,
+published from the repository root through GitHub Pages.
 
-This repo deliberately does **not** contain the Makullveny desktop app source.
+This repo deliberately does **not** contain the Makullveny app source.
 It is the marketing site and nothing else, so everything here is safe to read.
 
 Expected URL once Pages has deployed:
@@ -15,7 +16,7 @@ Expected URL once Pages has deployed:
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The front page, in the order that matters: hero, Selah (the world your study time builds, and its flower Collection), Lock In, Canvas sync and the daily plan, Friends (who is out of class, free time, Study Teams, studying together, sharing classes), then the extras, the rooms, faith, download, and the three most recent releases |
+| `index.html` | The front page, in the order that matters: hero, Selah (the world your study time builds, and its flower Collection), Lock In, Canvas sync and the daily plan, Friends (who is out of class, free time, Study Teams, studying together, sharing classes), then the iPhone app (its own section, real iPhone captures in a phone drawn in CSS), the extras, the rooms, faith, download (the App Store first, then the desktop steps), and the three most recent releases |
 | `features/` | Every app and tool, with its pictures: Library Desk, Study Hall, Import Desk (and a photo into cards), Flashcards, File Workshop, Cloud Backpack, Typing Trials, Calculator and the radio |
 | `themes/` | The room-by-room browser (ten rooms; the six Candle rooms in the Theme Market's own captures) and the Illustrated bundle |
 | `account/` | Make a TDG account from the website -- the same account the app uses (see below) |
@@ -105,7 +106,18 @@ nothing here worth stealing.
 
 ## Downloads
 
-`download.js` fills four slots from the public releases feed — Windows
+**The iPhone app** is one button: the site's own "Download on the App Store"
+button (no Apple badge artwork) pointing at
+`https://apps.apple.com/app/id6822058954`, in the hero, in the iPhone section
+and first in the download section. Every page a student lands on carries
+`<meta name="apple-itunes-app" content="app-id=6822058954">` (Safari's banner).
+`download.js` tells an iPhone, an Android phone and a tablet apart: on an
+iPhone the hero's big button becomes the App Store button and a note says the
+App Store is all it needs; an Android phone or a tablet is told what
+Makullveny runs on, and nothing more (there is no Android app, and the iPhone
+app targets iPhone only). `tests/iphone.test.js` pins all of it.
+
+**The desktop app:** `download.js` fills four slots from the public releases feed — Windows
 installer, Windows portable, macOS and Linux — and picks the one matching the
 visitor's system for the big card at the top. It degrades to a link to the
 releases page when JavaScript is off or nothing has been published yet.

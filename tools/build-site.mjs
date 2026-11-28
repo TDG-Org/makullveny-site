@@ -35,7 +35,7 @@ const PAGES = [
     title: "Your day, planned. Your hours, built. | Makullveny",
     headline: "Your day, planned. Your hours, built.",
     desc:
-      "Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free for Windows, macOS and Linux.",
+      "Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free on iPhone, and for Windows, macOS and Linux.",
     preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"]
   },
   {
@@ -53,7 +53,7 @@ const PAGES = [
     up: "../",
     title: "Themes · Makullveny",
     desc:
-      "Every Makullveny room, one by one: four included with the free app, six in the Candle bundle from the in-app Theme Market, and the Illustrated collection that is on the way.",
+      "Every Makullveny room, one by one: four included with the free app, six in the Candle bundle from the in-app Theme Market, and seven hand-illustrated rooms in the Illustration bundle.",
     preload: []
   },
   {
@@ -94,6 +94,9 @@ function head(page) {
     <title>${page.title}</title>
     <meta name="apple-mobile-web-app-title" content="Makullveny">
     <meta name="application-name" content="Makullveny">
+    <!-- The iPhone app (App Store, since 2026-11-19): Safari on an iPhone
+         offers it in a small banner at the top of the page. -->
+    <meta name="apple-itunes-app" content="app-id=6822058954">
     <!-- assets/icons/ is the square, opaque family drawn by tools/make-icons.mjs.
          cabin-icon.png is a ROUND crop and is wrong for every install surface:
          iOS composites apple-touch-icon on BLACK before applying its own mask,
