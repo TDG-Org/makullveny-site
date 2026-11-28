@@ -226,3 +226,54 @@ test("every built page reads with scripts blocked: the lightbox overlay ships hi
     for (const box of boxes) assert.match(box, /\bhidden\b/, `${page}: ${box}`);
   }
 });
+
+// The hero's real buttons, read out of index.html, with download.js run over
+// them for a given user agent: which ones a visitor sees, and where they go.
+function heroFor(userAgent) {
+  const index = read("index.html");
+  const start = index.indexOf('<div class="cta-row');
+  const row = index.slice(start, index.indexOf("</div>", start));
+  const anchors = (row.match(/<a [\s\S]*?<\/a>/g) || []).map((markup) => {
+    const open = /<a ([^>]*)>/.exec(markup)[1];
+    const attrs = {};
+    for (const m of open.matchAll(/([a-z-]+)(?:="([^"]*)")?/g)) attrs[m[1]] = m[2] === undefined ? "" : m[2];
+    const label = { textContent: markup.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
+    return {
+      attrs, label, hidden: "hidden" in attrs,
+      setAttribute(name, value) { this.attrs[name] = String(value); },
+      getAttribute(name) { return this.attrs[name]; }
+    };
+  });
+  const doc = {
+    querySelector(sel) {
+      if (sel === "[data-dl-hero-label]") { const a = anchors.find((x) => "data-dl-hero" in x.attrs); return a ? a.label : null; }
+      const key = /^\[([a-z-]+)\]$/.exec(sel);
+      return key ? anchors.find((x) => key[1] in x.attrs) || null : null;
+    }
+  };
+  download.labelHero(doc, download.detectPlatform({ userAgent, maxTouchPoints: /iPhone|Android/.test(userAgent) ? 5 : 0 }));
+  return anchors.filter((a) => !a.hidden).map((a) => ({ text: a.label.textContent, href: a.attrs.href }));
+}
+
+test("on an iPhone the hero shows ONE App Store button (the primary one) and Make a free account", () => {
+  const seen = heroFor(UA.iphone);
+  assert.deepEqual(seen.map((a) => a.text), ["Download on the App Store", "Make a free account"]);
+  assert.equal(seen.filter((a) => a.href === STORE).length, 1);
+  assert.equal(seen[0].href, STORE);
+});
+
+test("on Android and on a computer the hero is as before: its download button, the App Store button, the account", () => {
+  for (const [ua, label] of [[UA.android, "Get it for your computer"], [UA.mac, "Download for macOS"], [UA.windows, "Download for Windows"], [UA.linux, "Download for Linux"]]) {
+    const seen = heroFor(ua);
+    assert.deepEqual(seen.map((a) => a.text), [label, "Download on the App Store", "Make a free account"], ua);
+    assert.equal(seen[0].href, "#download");
+  }
+});
+
+test("the top bar's Download reaches the download section, whose first button is the App Store", () => {
+  const index = read("index.html");
+  assert.match(index, /<a class="btn btn-primary btn-sm" href="#download">Download<\/a>/);
+  const dl = index.slice(index.indexOf('<section class="download" id="download">'));
+  const firstLink = /<a [^>]*href="([^"]+)"/.exec(dl)[1];
+  assert.equal(firstLink, STORE);
+});
