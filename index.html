@@ -944,7 +944,7 @@
        and Extras starts on, so both joins stay seamless. */
     .iphone { position:relative; overflow:hidden; padding:84px 0 92px;
       background:linear-gradient(180deg,#1a3430 0%,#172b28 34%,#1a2f2b 70%,#1a3430 100%); }
-    .iphone::before { content:""; position:absolute; left:50%; top:4%; width:1400px; height:760px; transform:translateX(-50%); filter:blur(80px); opacity:.45;
+    .iphone::before { content:""; position:absolute; left:50%; top:4%; width:1400px; height:62%; transform:translateX(-50%); filter:blur(80px); opacity:.45;
       background:radial-gradient(ellipse at 30% 50%, rgba(213,140,75,.18), transparent 62%), radial-gradient(ellipse at 75% 40%, rgba(141,185,173,.18), transparent 60%); pointer-events:none; }
     .iphone-inner { position:relative; z-index:2; }
     .iphone-head { text-align:center; margin:0 auto 40px; max-width:800px; }
@@ -1188,8 +1188,12 @@
     .dl-iphone-say { flex:1; min-width:0; text-align:left; }
     .dl-iphone-say b { display:block; font:700 15px/1.4 var(--ui); color:#f0c88f; margin-bottom:4px; }
     .dl-iphone-say p { font:400 13px/1.66 var(--ui); color:rgba(247,234,214,.72); }
-    .dl-iphone-say .dl-meta { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 14px; }
+    .dl-iphone-say .dl-iphone-meta { margin-top:6px; font:600 12.5px/1.5 var(--ui); color:rgba(200,177,137,.78); }
     .dl-iphone-go { flex:none; min-height:50px; padding:0 20px; font-size:14.5px; }
+    /* On an iPhone download.js hides the hero's second App Store button (the
+       big one has become it); .btn's display:inline-flex would outrank the
+       browser's own [hidden] rule. */
+    .btn[hidden] { display:none; }
     @media (max-width:700px) {
       .dl-iphone { flex-direction:column; align-items:stretch; text-align:left; }
       .dl-iphone-ico { display:none; }
@@ -2410,7 +2414,7 @@
         <div class="dl-iphone-say">
           <b>On an iPhone</b>
           <p>Get Makullveny from the App Store. Nothing to unblock and no warning to get past: it installs like any other app, and you can sign in with the same account as on your computer.</p>
-          <p class="dl-meta"><span>Free</span><span>iPhone</span><span>iOS 15 or newer</span></p>
+          <p class="dl-iphone-meta">Free &middot; iPhone &middot; iOS 15 or newer</p>
         </div>
         <a class="btn btn-primary dl-iphone-go" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#241505" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="#241505" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#241505"/></svg>
@@ -2858,7 +2862,7 @@
   </section>
 
   
-    <div class="lightbox" role="dialog" aria-label="Screenshot">
+    <div class="lightbox" hidden role="dialog" aria-label="Screenshot">
       <img src="" hidden alt="">
       <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
       <span class="lightbox-hint">Click anywhere to close</span>

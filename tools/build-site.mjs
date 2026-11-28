@@ -160,6 +160,10 @@ function build(page) {
   body = body.replace(/<sc-if value="\{\{ zooming \}\}"[^>]*>/g, "");
   body = body.replace(/<\/sc-if>/g, "");
   body = body.replace('src="{{ zoom }}"', 'src="" hidden');
+  // The overlay itself ships hidden too: site.js shows it on a click. Without
+  // this a page read with scripts blocked was covered edge to edge by an empty
+  // dark lightbox ("Click anywhere to close"), and nothing under it could be read.
+  body = body.replace(/<div class="lightbox"(?![^>]*\bhidden\b)/g, '<div class="lightbox" hidden');
   body = body.replace('alt="{{ zoomAlt }}"', 'alt=""');
   body = body.replace(/\s*onClick="\{\{[^}]*\}\}"/g, "");
   body = body.replace(/\{\{[^}]*\}\}/g, "");

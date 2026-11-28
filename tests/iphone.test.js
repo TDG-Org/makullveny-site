@@ -211,3 +211,18 @@ test("the release list keeps the iPhone's 2.331.0 apart from the desktop's versi
   assert.match(read("site.js"), /platform !== "iphone"/);
   assert.match(read("updates/updates.js"), /platform !== "iphone"/);
 });
+
+test("on an iPhone the hidden second App Store button really disappears (.btn would outrank [hidden])", () => {
+  const index = read("index.html");
+  assert.match(index, /\.btn\[hidden\] \{ display:none; \}/);
+  assert.match(index, /<a class="btn btn-ghost btn-store" [^>]*data-dl-hero-appstore/);
+});
+
+test("every built page reads with scripts blocked: the lightbox overlay ships hidden", () => {
+  for (const page of ["index.html", "features/index.html", "themes/index.html", "updates/index.html"]) {
+    const html = read(page);
+    const boxes = html.match(/<div class="lightbox"[^>]*>/g) || [];
+    assert.ok(boxes.length <= 1, page);
+    for (const box of boxes) assert.match(box, /\bhidden\b/, `${page}: ${box}`);
+  }
+});
