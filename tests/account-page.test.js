@@ -136,3 +136,23 @@ test("every local link and file on every page exists", function () {
   }
   assert.deepEqual(bad, []);
 });
+
+test("back to a Lock In room after signing in: only room/#<token>, only from this tab, only for half an hour", function () {
+  var back = require(path.join("..", "room", "return.js"));
+  var room = require(path.join("..", "room", "room.js"));
+  assert.equal(back.KEY, room.RETURN_KEY, "account/ and room/ agree on the key");
+  function store(value) { return { getItem: function () { return value === undefined ? null : JSON.stringify(value); } }; }
+  var token = "ab".repeat(16);
+  var now = 1764500000000;
+  assert.equal(back.roomReturn(store({ token: token, at: now - 60000 }), now), "room/#" + token);
+  assert.equal(back.roomReturn(store({ token: token, at: now - 31 * 60000 }), now), "", "too old");
+  assert.equal(back.roomReturn(store({ token: "../evil", at: now }), now), "", "only a token");
+  assert.equal(back.roomReturn(store({ token: token + "#x", at: now }), now), "");
+  assert.equal(back.roomReturn(store(undefined), now), "");
+  assert.equal(back.roomReturn(null, now), "");
+  var html = fs.readFileSync(path.join(ROOT, "account", "index.html"), "utf8");
+  assert.ok(html.indexOf('<script src="../room/return.js"></script>') > 0, "account/ loads it");
+  assert.ok(html.indexOf("../room/return.js") < html.indexOf("./account.js"), "before account.js");
+  var src = fs.readFileSync(path.join(ROOT, "account", "account.js"), "utf8");
+  assert.match(src, /if \(backToRoom\(\)\) return;\n\s*face\("me"\);/, "a sign-in goes back to the room before showing the signed-in card");
+});

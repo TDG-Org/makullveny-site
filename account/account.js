@@ -95,6 +95,30 @@
 
   function start() {
     var $ = function (id) { return document.getElementById(id); };
+    /* Back to a Lock In room after signing in (room/return.js says where;
+       this file keeps touching no storage). */
+    var base = (window.MakullvenyMe && window.MakullvenyMe.base) || "../";
+    function roomUrl() {
+      return window.MakullvenyRoomReturn ? window.MakullvenyRoomReturn.url() : "";
+    }
+    function backToRoom() {
+      var room = roomUrl();
+      if (!room) return false;
+      try { location.replace(base + room); return true; } catch (_error) { return false; }
+    }
+    /* Already signed in (another tab): no question to answer, straight back. */
+    if (window.MakullvenyMe && window.MakullvenyMe.get() && backToRoom()) return;
+    /* Changed their mind: one quiet way back to the room, above the card. */
+    (function () {
+      var room = roomUrl();
+      var card = document.querySelector(".ac-card");
+      if (!room || !card || !card.parentNode) return;
+      var back = document.createElement("a");
+      back.className = "ac-back-room";
+      back.href = base + room;
+      back.textContent = "← Back to the room";
+      card.parentNode.insertBefore(back, card);
+    })();
     var form = $("acForm");
     var submit = $("acSubmit");
     var status = $("acStatus");
@@ -239,6 +263,7 @@
         submit2.textContent = "Sign in";
         pass2.value = "";
         if (reply.data && reply.data.ok === true && reply.data.profile && window.MakullvenyMe.save(reply.data.profile)) {
+          if (backToRoom()) return;
           face("me");
           meBox.focus();
           return;

@@ -162,6 +162,9 @@ function fakeTimers() {
   t.waiting = function (ms) {
     return Object.keys(t.timeouts).filter(function (id) { return t.timeouts[id].ms === ms; });
   };
+  t.runIntervals = function () {
+    Object.keys(t.intervals).forEach(function (id) { if (t.intervals[id]) t.intervals[id].fn(); });
+  };
   t.run = function (ms) {
     t.waiting(ms).forEach(function (id) { var entry = t.timeouts[id]; delete t.timeouts[id]; entry.fn(); });
   };
@@ -218,6 +221,7 @@ function open(options) {
   var timers = fakeTimers();
   var storage = o.storage || memoryStorage();
   var clock = { now: o.now || T0 };
+  var navigated = [];
   var server = Object.assign({
     peek: function () { return peekBody(); },
     join: function () { return joinBody(); },
@@ -253,13 +257,26 @@ function open(options) {
     config: o.config || CONFIG,
     setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
     setInterval: timers.setInterval, clearInterval: timers.clearInterval,
-    viewport: function () { return { width: o.width || 1280, height: o.height || 800 }; }
+    viewport: function () { return { width: o.width || 1280, height: o.height || 800 }; },
+    random: function () { return 0; },
+    language: o.language || "en-US",
+    userAgent: o.userAgent || "",
+    me: function () { return o.me || null; },
+    navigate: function (href) { navigated.push(href); },
+    window: o.window || null
   });
   function named(name) { return calls.filter(function (c) { return c.name === name; }); }
-  return { doc: doc, root: root, calls: calls, named: named, timers: timers, storage: storage, clock: clock, page: page, server: server };
+  return { doc: doc, root: root, calls: calls, named: named, timers: timers, storage: storage, clock: clock, page: page, server: server, navigated: navigated };
+}
+
+/* The door first: "Join as a guest" opens the name step. */
+function guestDoor(view) {
+  if (byClass(view.root, "rm-input").length) return;
+  one(view.root, "rm-guest-door").click();
 }
 
 function typeName(view, value) {
+  guestDoor(view);
   var input = one(view.root, "rm-input");
   input.value = value;
   input.fire("input");
@@ -286,14 +303,15 @@ test("the token is 32-64 hex in the fragment, and nothing else is a link", funct
     "#\"><img src=x>"].forEach(function (hash) { assert.equal(R.tokenFromHash(hash), "", hash); });
 });
 
-test("the peek draws the place, the team and everyone already there, faces not letters", async function () {
+test("the door: the place, whose room, the timer, everyone there, and TWO doors and nothing else to decide", async function () {
   var view = open();
   await settle();
-  assert.equal(view.page.view(), "join");
+  assert.equal(view.page.view(), "door");
   assert.deepEqual(view.calls.map(function (c) { return c.name; }), ["peek"]);
   assert.deepEqual(view.calls[0].body, { verb: "peek", token: TOKEN });
   assert.equal(words(one(view.root, "rm-place")), "The Cabin");
-  assert.match(words(view.root), /Night Owls is studying here\./);
+  assert.match(words(view.root), /Night Owls is locking in here\./);
+  assert.equal(words(one(view.root, "rm-door-timer")), "25:00 left", "the room's own timer, on the server's clock");
   assert.match(words(view.root), /2 people studying now/);
   var people = byClass(view.root, "rm-person");
   assert.deepEqual(people.map(function (p) { return words(one(p, "rm-name")); }), ["maya_r", "Sofi"]);
@@ -304,19 +322,137 @@ test("the peek draws the place, the team and everyone already there, faces not l
     assert.equal(img.length, 1);
     assert.match(img[0].src, /^\.\/avatars\/mak-avatar-[1-7]-[a-z-]+\.png$/);
   });
+  // Two doors, ONE primary button, no form yet.
+  assert.equal(byClass(view.root, "rm-input").length, 0, "no name field on the door");
+  assert.equal(words(one(view.root, "rm-btn--big")), "Join as a guest");
+  assert.equal(words(one(view.root, "rm-account-door")), "I have a Makullveny account");
+  assert.equal(byClass(view.root, "rm-btn").length, 1, "one primary button");
+  assert.ok(fs.existsSync(path.join(ROOT, "account", "index.html")));
+  // Never "start a Lock In" here: that is the app's job.
+  assert.doesNotMatch(words(view.root), /start (?:a|your own) lock in/i);
+  assert.equal(view.doc.title, "The Cabin — a Study Place on Makullveny");
+  assert.equal(view.doc.title.indexOf(TOKEN), -1);
+  // The timer moves.
+  view.clock.now = T0 + 61000;
+  view.timers.runIntervals();
+  assert.equal(words(one(view.root, "rm-door-timer")), "23:59 left");
+});
+
+test("Join as a guest: a calm name already offered and a face already picked, so it is one more tap", async function () {
+  var view = open();
+  await settle();
+  one(view.root, "rm-guest-door").click();
+  assert.equal(view.page.view(), "join");
+  var input = one(view.root, "rm-input");
+  assert.equal(input.value, R.SUGGESTED_NAMES[0]);
+  assert.equal(input.maxLength, 16);
   assert.match(words(view.root), /What name do you want to go by\?/);
-  assert.equal(one(view.root, "rm-input").maxLength, 16);
-  assert.equal(words(one(view.root, "rm-btn--big")), "Join Lock In session");
   var picks = byClass(view.root, "rm-pick");
   assert.equal(picks.length, 7, "the seven faces");
   assert.deepEqual(picks.map(function (p) { return p.getAttribute("aria-checked"); }),
-    ["true", "false", "false", "false", "false", "false", "false"], "a radio group, the first chosen");
-  var signIn = all(view.root, function (n) { return n.tagName === "A" && words(n) === "Sign in"; });
-  assert.equal(signIn.length, 1);
-  assert.equal(signIn[0].href, "../account/#signin");
-  assert.ok(fs.existsSync(path.join(ROOT, "account", "index.html")));
-  assert.equal(view.doc.title, "The Cabin — a Study Place on Makullveny");
-  assert.equal(view.doc.title.indexOf(TOKEN), -1);
+    ["true", "false", "false", "false", "false", "false", "false"], "a radio group, one chosen");
+  assert.equal(words(one(view.root, "rm-door-timer")), "25:00 left", "the room stays in view");
+  one(view.root, "rm-btn--big").click();
+  await settle();
+  assert.equal(view.page.view(), "room");
+  assert.deepEqual(view.named("join")[0].body, { verb: "join", token: TOKEN, name: R.SUGGESTED_NAMES[0], avatar: 1 });
+  // Every name offered passes the app's own rule.
+  R.SUGGESTED_NAMES.forEach(function (name) { assert.equal(SP.guestName(name).ok, true, name); });
+});
+
+test("Back on the name step returns to the door", async function () {
+  var view = open();
+  await settle();
+  one(view.root, "rm-guest-door").click();
+  assert.equal(view.page.view(), "join");
+  one(view.root, "rm-back").click();
+  assert.equal(view.page.view(), "door");
+  assert.equal(view.calls.length, 1, "no second peek");
+});
+
+test("I have a Makullveny account: this site's own sign-in, the token kept in this tab only, never in an address", async function () {
+  var view = open();
+  await settle();
+  one(view.root, "rm-account-door").click();
+  assert.deepEqual(view.navigated, ["../account/#signin"]);
+  var kept = JSON.parse(view.storage.data[R.RETURN_KEY]);
+  assert.deepEqual(kept, { token: TOKEN, at: T0 });
+  assert.equal(view.navigated[0].indexOf(TOKEN), -1);
+  assert.deepEqual(R.readReturn(view.storage, T0 + 60000), { token: TOKEN, at: T0 });
+  assert.equal(R.readReturn(view.storage, T0 + 31 * 60000), null, "half an hour at most");
+});
+
+test("back from the sign-in, signed in: straight into the room as themselves, with no tap", async function () {
+  var storage = memoryStorage();
+  storage.setItem(R.RETURN_KEY, JSON.stringify({ token: TOKEN, at: T0 - 60000 }));
+  var view = open({ storage: storage, me: { username: "robin_k", displayName: "Robin Kim", avatarId: 4 } });
+  await settle();
+  assert.equal(view.page.view(), "room");
+  assert.deepEqual(view.named("join")[0].body, { verb: "join", token: TOKEN, name: "Robin", avatar: 4 });
+  assert.equal(storage.data[R.RETURN_KEY], undefined, "the way back is used once");
+});
+
+test("already signed in on this site: ONE button, Join as <name>, and a quiet way to be a guest instead", async function () {
+  var view = open({ me: { username: "robin_k", displayName: "Robin Kim", avatarId: 4 } });
+  await settle();
+  assert.equal(view.page.view(), "door");
+  assert.equal(byClass(view.root, "rm-account-door").length, 0, "no account question");
+  var mine = one(view.root, "rm-btn--big");
+  assert.equal(words(mine), "Join as Robin");
+  assert.equal(byClass(view.root, "rm-btn").length, 1);
+  mine.click();
+  await settle();
+  assert.equal(view.page.view(), "room");
+  assert.deepEqual(view.named("join")[0].body, { verb: "join", token: TOKEN, name: "Robin", avatar: 4 });
+
+  var other = open({ me: { username: "robin_k", displayName: "Robin Kim", avatarId: 4 } });
+  await settle();
+  one(other.root, "rm-guest-door").click();
+  assert.equal(other.page.view(), "join");
+});
+
+test("a signed-in name the rule refuses: they pick the room's name, their face kept", async function () {
+  assert.equal(R.nameForMe({ username: "", displayName: "A", avatarId: 2 }), "");
+  assert.equal(R.nameForMe({ username: "ok_name", displayName: "A", avatarId: 2 }), "ok_name");
+  assert.equal(R.nameForMe({ username: "", displayName: "Mary Ann", avatarId: 2 }), "Mary");
+  var view = open({ me: { username: "", displayName: "A", avatarId: 2 } });
+  await settle();
+  one(view.root, "rm-btn--big").click();
+  assert.equal(view.page.view(), "join");
+  assert.equal(view.calls.length, 1, "nothing sent yet");
+  var picked = byClass(view.root, "rm-pick").filter(function (p) { return p.getAttribute("aria-checked") === "true"; });
+  assert.equal(picked[0].getAttribute("data-avatar"), "2");
+});
+
+test("Spanish: a Spanish browser reads the door, the room and the end in Spanish", async function () {
+  assert.equal(R.langOf("es-MX"), "es");
+  assert.equal(R.langOf("es"), "es");
+  assert.equal(R.langOf("en-US"), "en");
+  assert.equal(R.langOf("est"), "en");
+  var view = open({ language: "es-ES" });
+  await settle();
+  assert.equal(words(one(view.root, "rm-place")), "La Cabaña");
+  assert.equal(words(one(view.root, "rm-btn--big")), "Unirme como invitado");
+  assert.equal(words(one(view.root, "rm-account-door")), "Tengo una cuenta de Makullveny");
+  assert.equal(words(one(view.root, "rm-door-timer")), "Quedan 25:00");
+  one(view.root, "rm-guest-door").click();
+  assert.equal(words(one(view.root, "rm-btn--big")), "Unirme al Lock In");
+  // Every Spanish line has its {holes} intact.
+  Object.keys(R.ES).forEach(function (en) {
+    var holes = (en.match(/\{[a-z]+\}/g) || []).sort().join();
+    assert.equal((R.ES[en].match(/\{[a-z]+\}/g) || []).sort().join(), holes, en);
+    assert.notEqual(R.ES[en], "", en);
+  });
+});
+
+test("the one door out: the App Store on an iPhone, the download on a computer", function () {
+  var iphone = R.appDoorFor("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148");
+  assert.deepEqual(iphone, { kind: "iphone", href: R.APP_STORE_URL, words: "Get it on the App Store" });
+  assert.equal(R.APP_STORE_URL, "https://apps.apple.com/app/id6822058954");
+  var mac = R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131 Safari/537.36");
+  assert.deepEqual(mac, { kind: "computer", href: "../#download", words: "Download Makullveny" });
+  assert.equal(R.appDoorFor("Mozilla/5.0 (Linux; Android 14) Mobile").kind, "computer");
+  assert.ok(/id="download"/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")), "the download section exists");
 });
 
 test("more people than the door lists become one '+N more here'", async function () {
@@ -329,6 +465,7 @@ test("a bad name is refused before any network call, with the rule's own message
   var view = open();
   await settle();
   var before = view.calls.length;
+  guestDoor(view);
   var hint = one(view.root, "rm-hint");
   var cases = [
     ["a", SP.GUEST_NAME_WHY.length],
@@ -446,7 +583,7 @@ test("locked, busy and offline each get their own words and a way to try again",
   down = false;
   one(offline.root, "rm-btn").click();
   await settle();
-  assert.equal(offline.page.view(), "join", "Try again reads the link again");
+  assert.equal(offline.page.view(), "door", "Try again reads the link again");
 
   var codes = { locked: /This room is locked right now\./, too_fast: /Lots of people are joining\. Try again in a moment\./,
     full: /This room is full right now\./, bad_name: /That name can’t be used here/ };
@@ -458,8 +595,14 @@ test("locked, busy and offline each get their own words and a way to try again",
     typeName(view, "Robin");
     one(view.root, "rm-btn--big").click();
     await settle();
-    assert.equal(view.page.view(), "join", code + " keeps the form");
     assert.match(words(view.root), codes[code], code);
+    if (code === "locked" || code === "full") {
+      // Its own honest screen, with a way to try again (2026-11-30).
+      assert.equal(view.page.view(), code, code + " is its own screen");
+      assert.equal(words(one(view.root, "rm-btn")), "Try again");
+      continue;
+    }
+    assert.equal(view.page.view(), "join", code + " keeps the form");
     assert.equal(one(view.root, "rm-btn--big").disabled, false, code + ": Join can be pressed again");
   }
   var gone = open({ server: { join: function () { return { ok: false, code: "gone" }; } } });
@@ -583,7 +726,7 @@ test("'removed' clears the seat and the form never comes back for that link", as
   // A different link in the same tab is its own room.
   var other = open({ storage: view.storage, hash: "#" + "cd".repeat(16) });
   await settle();
-  assert.equal(other.page.view(), "join");
+  assert.equal(other.page.view(), "door");
 });
 
 test("a reload keeps the seat: the room is read with the kept seat, not joined again", async function () {
@@ -597,7 +740,7 @@ test("a reload keeps the seat: the room is read with the kept seat, not joined a
   // A seat the server no longer knows goes back to the front door, quietly.
   var stale = open({ storage: first.storage, server: { state: function () { return { ok: false, code: "gone" }; } } });
   await settle();
-  assert.equal(stale.page.view(), "join");
+  assert.equal(stale.page.view(), "door");
   assert.equal(stale.storage.data[R.SEAT_KEY], undefined);
 });
 
@@ -612,13 +755,23 @@ test("Leave is one tap: the seat is given up and forgotten, and the door is offe
   assert.equal(Object.keys(view.timers.intervals).length, 0);
 });
 
-test("when the session ends: a calm card, one high-five for everyone, a soft way home", async function () {
-  var view = await joined({ server: { state: function () { return { ok: false, code: "ended" }; } } });
+test("when the session ends: 'You locked in N minutes with <team>' and ONE button, the app; the high-five a quiet tap", async function () {
+  var view = await joined({
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148",
+    server: { state: function () { return { ok: false, code: "ended" }; } }
+  });
+  view.clock.now = T0 + 25 * 60000 + 5000;
   await view.page.poll();
   assert.equal(view.page.view(), "ended");
-  assert.match(words(view.root), /Nice work\./);
+  assert.match(words(view.root), /You locked in 25 minutes with Night Owls\./);
   assert.equal(view.storage.data[R.SEAT_KEY], undefined);
-  var tap = one(view.root, "rm-btn--big");
+  assert.equal(view.storage.data[R.MINE_KEY], undefined, "nothing about this room is kept after it");
+  var buttons = byClass(view.root, "rm-btn");
+  assert.equal(buttons.length, 1, "ONE button");
+  assert.equal(words(buttons[0]), "Get it on the App Store");
+  assert.equal(buttons[0].href, R.APP_STORE_URL);
+  assert.doesNotMatch(words(view.root), /sign up|create an account|make a free account/i, "no sign-up wall");
+  var tap = one(view.root, "rm-five");
   assert.equal(words(tap), SP.HIGH_FIVE.emoji + " High-five everyone");
   tap.fire("click");
   tap.fire("click");
@@ -626,9 +779,23 @@ test("when the session ends: a calm card, one high-five for everyone, a soft way
   var sent = view.named("react");
   assert.equal(sent.length, 1, "one tap, one high-five");
   assert.deepEqual(sent[0].body, { verb: "react", seat: SEAT, secret: SECRET, kind: "highfive", to: null });
-  var home = one(view.root, "rm-soft");
-  assert.equal(words(home), "Get Makullveny");
-  assert.equal(home.href, "../");
+});
+
+test("the end after a refresh still knows the minutes and the team; on a computer the door is the download", async function () {
+  var first = await joined();
+  var again = open({ storage: first.storage, now: T0 + 12 * 60000, server: { state: function () { return { ok: false, code: "ended" }; } } });
+  await settle();
+  assert.equal(again.page.view(), "ended");
+  assert.match(words(again.root), /You locked in 12 minutes with Night Owls\./);
+  assert.equal(words(one(again.root, "rm-btn")), "Download Makullveny");
+});
+
+test("a dead link and a removed guest: one calm line to start your own in the app, no Start button here", async function () {
+  var gone = open({ server: { peek: function () { return { ok: false, code: "gone" }; } } });
+  await settle();
+  assert.equal(gone.page.view(), "gone");
+  assert.match(words(gone.root), /Ask whoever sent it for a new link\. Start your own in the app\./);
+  assert.equal(words(one(gone.root, "rm-ghost")), "Download Makullveny");
 });
 
 test("the timer: a countdown on the SERVER's clock, or a count-up from my own seat with 'No timer'", async function () {
@@ -850,7 +1017,11 @@ test("the page: no index, no referrer, no cookie, no analytics, the name in no a
   });
   assert.deepEqual(order.slice().sort(function (a, b) { return a - b; }), order, "teamNameCheck loads before studyPlaces, room.js last");
   assert.doesNotMatch(source, /document\.cookie|localStorage|gtag|analytics|sendBeacon|console\.|innerHTML|insertAdjacentHTML|eval\(/);
-  assert.doesNotMatch(source, /location\.(?:href|search)\s*=|history\.(?:push|replace)State/, "the token stays in the fragment");
+  assert.doesNotMatch(source, /location\.(?:href|search)\s*=|history\.replaceState/, "the token stays in the fragment");
+  // The name step's own history entry carries NO address (two arguments), so the token stays in the fragment.
+  (source.match(/pushState\([^)]*\)/g) || []).forEach(function (call) {
+    assert.equal(call.split(",").length, 2, "pushState with no URL: " + call);
+  });
   assert.deepEqual(R.VERBS, ["peek", "join", "state", "react", "leave", "report"]);
   var footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
   ["../privacy/", "../community-guidelines/", "../terms/"].forEach(function (href) {
@@ -889,7 +1060,7 @@ test("?demo=1 is the only thing that swaps the network for sample people", async
 
   var door = open({ search: "?demo=1", hash: "" });
   await settle();
-  assert.equal(door.page.view(), "join");
+  assert.equal(door.page.view(), "door");
   assert.equal(door.calls.length, 0, "the demo never touches the network");
   assert.match(words(door.root), /Demo: sample people/);
   typeName(door, "Robin");
