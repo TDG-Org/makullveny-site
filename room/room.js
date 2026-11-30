@@ -1600,9 +1600,18 @@
       if (step === "name" && lastPeek && !seat) showDoor(lastPeek);
     }
 
+    /* Signed in or out in another tab (a shared computer): the door is
+       redrawn, so it never offers "Join as <someone else>". */
+    function onMe(event) {
+      if (event && event.type === "storage" && event.key && event.key !== "makullveny.me.v1") return;
+      if (view === "door" && lastPeek) showDoor(lastPeek);
+    }
+
     if (win && typeof win.addEventListener === "function") {
       win.addEventListener("resize", onResize);
       win.addEventListener("popstate", onPop);
+      win.addEventListener("storage", onMe);
+      win.addEventListener("makullveny-signout", onMe);
     }
 
     var ready = boot();
@@ -1623,6 +1632,8 @@
         if (win && typeof win.removeEventListener === "function") {
           win.removeEventListener("resize", onResize);
           win.removeEventListener("popstate", onPop);
+          win.removeEventListener("storage", onMe);
+          win.removeEventListener("makullveny-signout", onMe);
         }
       }
     };

@@ -1123,3 +1123,18 @@ test("a script error while opening never leaves a blank or a stuck 'Opening…':
   R.start(es, { document: doc, language: "es-MX", mountWith: function () { throw new Error("boom"); } });
   assert.match(words(es), /Esta sala no pudo abrirse\. Recarga la página para intentarlo de nuevo\./);
 });
+
+test("signed out in another tab on a shared computer: the door stops saying 'Join as <their name>' at once", async function () {
+  var who = { username: "robin_k", displayName: "Robin Kim", avatarId: 4 };
+  var listeners = {};
+  var win = { addEventListener: function (t, f) { (listeners[t] = listeners[t] || []).push(f); }, removeEventListener: function () {} };
+  var view = open({ window: win, me: null });
+  // me() reads through o.me each call: start signed in, then sign out.
+  view = open({ window: win, me: who });
+  await settle();
+  assert.equal(words(one(view.root, "rm-btn--big")), "Join as Robin");
+  for (var key in who) delete who[key];
+  (listeners.storage || []).forEach(function (f) { f({ key: "makullveny.me.v1" }); });
+  assert.equal(words(one(view.root, "rm-btn--big")), "Join as a guest");
+  assert.equal(byClass(view.root, "rm-account-door").length, 1);
+});
