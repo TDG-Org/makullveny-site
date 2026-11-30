@@ -219,7 +219,8 @@
     "The Rainy Café": "El Café Lluvioso",
     "The Lantern Study": "El Estudio de los Faroles",
     "Pick the name this room sees.": "Elige el nombre que verá esta sala.",
-    "Back to the room": "Volver a la sala"
+    "Back to the room": "Volver a la sala",
+    "This room could not open. Refresh the page to try again.": "Esta sala no pudo abrirse. Recarga la página para intentarlo de nuevo."
   };
 
   function langOf(language) { return /^es(?:\b|[-_])/i.test(String(language || "")) ? "es" : "en"; }
@@ -1627,8 +1628,33 @@
     };
   }
 
-  if (hasWindow && typeof document !== "undefined" && document.getElementById && document.getElementById("room") && SP) {
-    mount(document.getElementById("room"), {});
+  /* start(): mount, and if anything throws while opening, one calm line in
+     place of a blank page or a stuck "Opening the room…" (2026-11-30). */
+  function start(root, deps) {
+    var d = deps || {};
+    try {
+      return (d.mountWith || mount)(root, d);
+    } catch (error) {
+      var doc = d.document || (hasWindow ? window.document : null);
+      var nav = hasWindow && window.navigator ? window.navigator : {};
+      var lang = langOf(d.language !== undefined ? d.language : nav.language);
+      if (doc && root) {
+        var card = doc.createElement("section");
+        card.className = "rm-card rm-card--solo";
+        var line = doc.createElement("p");
+        line.className = "rm-lead";
+        line.textContent = wordsFor(lang, "This room could not open. Refresh the page to try again.");
+        card.append(line);
+        root.textContent = "";
+        root.append(card);
+      }
+      return null;
+    }
+  }
+
+  if (hasWindow && typeof document !== "undefined" && document.getElementById && document.getElementById("room")) {
+    if (SP) start(document.getElementById("room"), {});
+    else start(document.getElementById("room"), { mountWith: function () { throw new Error("rules missing"); } });
     // A new link pasted over this one is a new room.
     window.addEventListener("hashchange", function () { window.location.reload(); });
   }
@@ -1671,7 +1697,8 @@
       readSeat: readSeat,
       wasRemoved: wasRemoved,
       demoApi: demoApi,
-      mount: mount
+      mount: mount,
+      start: start
     };
   }
 })();

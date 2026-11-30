@@ -1111,3 +1111,15 @@ test("a phone (402 px): two columns that fit, and a tall room keeps everyone in 
 test("across every test above, no request carried a key header or went to a second address", function () {
   assert.deepEqual(STRAY_REQUESTS, []);
 });
+
+test("a script error while opening never leaves a blank or a stuck 'Opening…': one calm line and a way to try again", function () {
+  var doc = fakeDocument();
+  var root = doc.createElement("main");
+  var page = R.start(root, { document: doc, mountWith: function () { throw new Error("boom"); } });
+  assert.equal(page, null);
+  assert.match(words(root), /This room could not open\. Refresh the page to try again\./);
+  assert.doesNotMatch(words(root), /boom|Error/);
+  var es = doc.createElement("main");
+  R.start(es, { document: doc, language: "es-MX", mountWith: function () { throw new Error("boom"); } });
+  assert.match(words(es), /Esta sala no pudo abrirse\. Recarga la página para intentarlo de nuevo\./);
+});
