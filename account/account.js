@@ -118,6 +118,9 @@
       back.href = base + room;
       back.textContent = "← Back to the room";
       card.parentNode.insertBefore(back, card);
+      /* On a phone the form sits under the welcome words: bring it up, so the
+         student coming from a room sees the sign-in at once. */
+      try { back.scrollIntoView({ block: "start" }); } catch (_error) { /* old browser */ }
     })();
     var form = $("acForm");
     var submit = $("acSubmit");
