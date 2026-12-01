@@ -32,7 +32,10 @@
 
   var USERNAME = /^[A-Za-z0-9_]{3,20}$/;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  var MIN_PASSWORD = 6;
+  // 8 for a NEW password since 2026-11-30 (the app's logic/passwordSafety.js
+  // and mak-web-signup's MIN_NEW_PASSWORD_LENGTH); signing in states no
+  // minimum, so an older 6-character password still works.
+  var MIN_PASSWORD = 8;
 
   function endpoint(apiUrl) {
     var parsed;
@@ -51,6 +54,12 @@
     short_password: "Use at least " + MIN_PASSWORD + " characters.",
     long_password: "That password is too long. 72 characters at most.",
     weak_password: "That password is too easy to guess. Try a longer one.",
+    // No bots, no spam accounts (2026-11-30): mak-web-signup checks a new
+    // password against public data leaks (only 5 characters of its SHA-1 leave
+    // the function) and a new name against look-alikes of us and bad words.
+    leaked_password: "That password has shown up in a data leak. Pick another one.",
+    username_not_allowed: "That username is saved for Makullveny or has a word we keep out. Try another one.",
+    name_not_allowed: "That name is saved for Makullveny or has a word we keep out. Try another one.",
     rate_limited: "Too many tries from here. Wait a few minutes and try again.",
     signup_closed: "New accounts are paused for a moment. Try again later, or sign up inside the app.",
     offline: "Could not reach TDG. Check your connection and try again.",
@@ -353,7 +362,8 @@
         }
         var code = reply.status === 0 ? "offline" : (reply.data && reply.data.error) || "server_error";
         say(messageFor(code), "error");
-        if (code === "username_taken" || code === "bad_username") fields.username.focus();
+        if (code === "username_taken" || code === "bad_username" || code === "username_not_allowed") fields.username.focus();
+        else if (code === "name_not_allowed") fields.displayName.focus();
         else if (code === "bad_email") fields.email.focus();
         else if (/password/.test(code)) fields.password.focus();
       });

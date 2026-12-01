@@ -46,12 +46,15 @@ test("validate: the app's own rules, in the order the form reads them", function
   assert.equal(A.validate(Object.assign({}, ok, { username: "a".repeat(21) })).field, "username");
   assert.equal(A.validate(Object.assign({}, ok, { email: "maya" })).field, "email");
   assert.equal(A.validate(Object.assign({}, ok, { password: "12345" })).field, "password");
+  // 8 for a new password since 2026-11-30: seven is short now.
+  assert.equal(A.validate(Object.assign({}, ok, { password: "1234567" })).field, "password");
   assert.equal(A.validate(Object.assign({}, ok, { password: "x".repeat(73) })).field, "password");
 });
 
 test("every error code the function sends has words, and an unknown one never shows raw", function () {
   for (var code of ["bad_email", "bad_username", "username_taken", "short_password", "long_password",
-    "weak_password", "rate_limited", "signup_closed", "offline", "server_error"]) {
+    "weak_password", "rate_limited", "signup_closed", "offline", "server_error",
+    "leaked_password", "username_not_allowed", "name_not_allowed"]) {
     assert.ok(A.messageFor(code).length > 10, code);
   }
   assert.equal(A.messageFor("<script>"), A.messageFor("server_error"));

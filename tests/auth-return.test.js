@@ -184,3 +184,10 @@ test("both passwords are checked before anything is sent", function () {
   assert.ok(js.indexOf("password.length < MIN", at) < send);
   assert.ok(js.indexOf("The two do not match", at) < send);
 });
+
+test("a new password is 8 characters and a leaked one has words (2026-11-30)", function () {
+  assert.match(js, /var MIN = 8;/);
+  assert.match(js, /leaked_password: "That password has shown up in a data leak\. Pick another one\."/);
+  var html = fs.readFileSync(path.join(__dirname, "..", "auth", "index.html"), "utf8");
+  assert.doesNotMatch(html, /minlength="6"/);
+});

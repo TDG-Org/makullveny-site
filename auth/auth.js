@@ -175,7 +175,7 @@
      goes anywhere else (connect-src names that origin alone). */
   function setUpNewPassword() {
     var ENDPOINT = "https://ddbksawvchsauiuiwvrl.supabase.co/functions/v1/mak-web-signup";
-    var MIN = 6;
+    var MIN = 8; // a NEW password: 8 since 2026-11-30, the same as account/
     var MAX = 72;
     var form = document.getElementById("newpass");
     var one = document.getElementById("pw1");
@@ -190,6 +190,7 @@
       link_expired: "That link has expired. Open Makullveny and ask for a new one.",
       same_password: "That is your current password. Choose a different one.",
       weak_password: "That password is too easy to guess. Try a longer one.",
+      leaked_password: "That password has shown up in a data leak. Pick another one.",
       short_password: "Use at least " + MIN + " characters.",
       long_password: "That is too long. " + MAX + " characters at most.",
       rate_limited: "Too many tries from here. Wait a few minutes and try again.",
