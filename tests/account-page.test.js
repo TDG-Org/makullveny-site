@@ -60,6 +60,10 @@ test("every error code the function sends has words, and an unknown one never sh
   assert.equal(A.messageFor("<script>"), A.messageFor("server_error"));
 });
 
+test("a leaked password reads the same words as the app and mak-web-signup (2026-11-30)", function () {
+  assert.equal(A.messageFor("leaked_password"), "That password has shown up in a data leak. Pick another one.");
+});
+
 /* account/me.js runs in a browser; this gives it just enough of one. */
 function loadMe() {
   var vm = require("node:vm");
