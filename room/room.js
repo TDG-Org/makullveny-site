@@ -121,6 +121,14 @@
   var RETURN_MAX_MS = 30 * 60000;
   var APP_STORE_URL = "https://apps.apple.com/app/id6822058954";
   var DOWNLOAD_URL = "../#download";
+  /* "Open in the Makullveny app" (2026-12-01): the app's own room link. The
+     app shows this room and waits for one tap (Makullveny's src/roomLink.js).
+     Tried ONLY when pressed: an automatic jump to a scheme the phone does not
+     know shows an error, and a web page cannot tell whether the app is there.
+     If the app has not come forward after APP_TRY_MS, one line points back at
+     the doors on this page. */
+  var APP_ROOM_BASE = "makullveny://room/";
+  var APP_TRY_MS = 1500;
   /* Calm names a guest is offered, so the name step is one tap too. Every one
      passes the app's own name rule (tests/room-page.test.js checks). */
   var SUGGESTED_NAMES = ["Maple", "Fern", "Juniper", "Willow", "Robin", "Wren", "Sparrow", "Clover", "Hazel", "Aspen", "Cedar", "River"];
@@ -167,6 +175,8 @@
     "Ask whoever sent it for a new link.": "Pide un enlace nuevo a quien te lo envió.",
     "Start your own in the app.": "Empieza el tuyo en la app.",
     "Get it on the App Store": "Descárgala en el App Store",
+    "Open in the Makullveny app": "Abrir en la app de Makullveny",
+    "Don’t have the app? Join right here.": "¿No tienes la app? Únete aquí mismo.",
     "Download Makullveny": "Descargar Makullveny",
     "Check your connection and try again.": "Revisa tu conexión e inténtalo de nuevo.",
     "Try again": "Intentar de nuevo",
@@ -239,6 +249,20 @@
     var ua = String(userAgent || "").toLowerCase();
     if (/iphone|ipod/.test(ua)) return { kind: "iphone", href: APP_STORE_URL, words: "Get it on the App Store" };
     return { kind: "computer", href: DOWNLOAD_URL, words: "Download Makullveny" };
+  }
+
+  /* An iPhone or an iPad: the only places "Open in the Makullveny app" is
+     offered (the app is on the App Store). iPadOS asks for the desktop site,
+     so a "Macintosh" with a touch screen is an iPad. */
+  function canOpenApp(userAgent, touchPoints) {
+    var ua = String(userAgent || "").toLowerCase();
+    if (/iphone|ipod|ipad/.test(ua)) return true;
+    return /macintosh/.test(ua) && Number(touchPoints) > 1;
+  }
+
+  /* The app's link for this room, or "" for anything that is not a token. */
+  function appRoomLink(token) {
+    return TOKEN_PATTERN.test(String(token || "")) ? APP_ROOM_BASE + token : "";
   }
 
   /* The room name a signed-in person goes by: their display name's first
@@ -692,6 +716,8 @@
     var nav = win && win.navigator ? win.navigator : {};
     var lang = langOf(d.language !== undefined ? d.language : nav.language);
     var userAgent = d.userAgent !== undefined ? d.userAgent : nav.userAgent;
+    var touchPoints = d.maxTouchPoints !== undefined ? d.maxTouchPoints : nav.maxTouchPoints;
+    var appTry = null;        // { timer, left } while "Open in the app" waits
     var rand = d.random || Math.random;
     /* Who is signed in on THIS website (account/me.js keeps three public
        facts in localStorage). Re-checked here: storage is just input. */
@@ -941,16 +967,52 @@
         var mine = button("rm-btn rm-btn--big rm-btn--me", null, function () { joinAsMe(peek); });
         mine.append(face(me.avatarId || 1), el("span", "", say("Join as {name}", { name: myName || me.displayName || me.username })));
         row.append(mine);
+        appDoorRow(row);
         card.append(row, el("p", "rm-fine", say("Signed in on this website. The room sees your name and picture.")),
           button("rm-linkbtn rm-guest-door", say("Not you? Join as a guest"), function () { openName(peek, null); }));
       } else {
         row.append(button("rm-btn rm-btn--big rm-guest-door", say("Join as a guest"), function () { openName(peek, null); }),
           button("rm-ghost rm-account-door", say("I have a Makullveny account"), goSignIn));
+        appDoorRow(row);
         card.append(row, el("p", "rm-fine", say("No account and no email needed.")));
       }
       box.append(hereBlock(peek), card);
       show("door", box);
       startDoorTick();
+    }
+
+    /* "Open in the Makullveny app", beside the doors, on an iPhone or iPad
+       only. It never says the app is installed; it only offers. */
+    function appDoorRow(row) {
+      var href = appRoomLink(token);
+      if (demo || !href || !canOpenApp(userAgent, touchPoints)) return;
+      var line = el("p", "rm-app-line", "");
+      line.hidden = true;
+      line.setAttribute("aria-live", "polite");
+      var door = button("rm-ghost rm-app-door", say("Open in the Makullveny app"), function () { tryApp(href, line); });
+      row.append(door, line);
+    }
+
+    /* HIS press, never by itself: hand the room to the app. The app coming
+       forward hides this page; if it is still in view after APP_TRY_MS, the
+       app did not open (not installed, or he said no), and one line says the
+       doors above work right here. No redirect, no loop, nothing in history. */
+    function tryApp(href, line) {
+      stopAppTry();
+      line.hidden = true;
+      line.textContent = "";
+      appTry = { left: false, timer: T.setTimeout(function () {
+        var tried = appTry;
+        appTry = null;
+        if (dead || !tried || tried.left || hidden() || view !== "door") return;
+        line.textContent = say("Don’t have the app? Join right here.");
+        line.hidden = false;
+      }, APP_TRY_MS) };
+      navigate(href);
+    }
+
+    function stopAppTry() {
+      if (appTry) { T.clearTimeout(appTry.timer); appTry = null; }
     }
 
     /* "I have a Makullveny account": this site's own sign-in, and straight
@@ -1570,6 +1632,7 @@
     // ---- the tab: read only while it is looked at ----
 
     function onVisibility() {
+      if (appTry && hidden()) appTry.left = true;
       if (view !== "room") return;
       if (hidden()) {
         if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
@@ -1580,6 +1643,9 @@
       drawClock();
       poll();
     }
+
+    // The page going away (the app took over) counts as the app opening.
+    function onPageHide() { if (appTry) appTry.left = true; }
 
     function onResize() {
       if (artPlace) setArt(artPlace);
@@ -1609,6 +1675,7 @@
 
     if (win && typeof win.addEventListener === "function") {
       win.addEventListener("resize", onResize);
+      win.addEventListener("pagehide", onPageHide);
       win.addEventListener("popstate", onPop);
       win.addEventListener("storage", onMe);
       win.addEventListener("makullveny-signout", onMe);
@@ -1623,6 +1690,7 @@
       tick: tick,
       destroy: function () {
         dead = true;
+        stopAppTry();
         stopRoom();
         if (doc && typeof doc.removeEventListener === "function") {
           doc.removeEventListener("visibilitychange", onVisibility);
@@ -1631,6 +1699,7 @@
         stopDoorTick();
         if (win && typeof win.removeEventListener === "function") {
           win.removeEventListener("resize", onResize);
+          win.removeEventListener("pagehide", onPageHide);
           win.removeEventListener("popstate", onPop);
           win.removeEventListener("storage", onMe);
           win.removeEventListener("makullveny-signout", onMe);
@@ -1689,6 +1758,9 @@
       langOf: langOf,
       wordsFor: wordsFor,
       appDoorFor: appDoorFor,
+      canOpenApp: canOpenApp,
+      appRoomLink: appRoomLink,
+      APP_TRY_MS: APP_TRY_MS,
       nameForMe: nameForMe,
       readReturn: readReturn,
       apiOriginAllowed: apiOriginAllowed,

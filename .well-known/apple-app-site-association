@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["R5G22BDRG9.com.makullveny.app"],
+        "components": [
+          {
+            "/": "/room/*",
+            "?": { "demo": "*" },
+            "exclude": true,
+            "comment": "The room page's demo (?demo=1) stays in the browser."
+          },
+          {
+            "/": "/room/*",
+            "comment": "A Lock In room link, https://www.makullveny.com/room/#<token>: the app shows that room and waits for one tap."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -79,9 +79,12 @@ const server = createServer((request, response) => {
     return;
   }
 
+  // The universal-links file has no extension (Apple's fixed address:
+  // /.well-known/apple-app-site-association) and is JSON.
+  const isAppSiteAssociation = filePath.endsWith(`${sep}.well-known${sep}apple-app-site-association`);
   response.writeHead(200, {
     "Cache-Control": "no-store",
-    "Content-Type": mimeTypes[extname(filePath).toLowerCase()] || "application/octet-stream"
+    "Content-Type": isAppSiteAssociation ? mimeTypes[".json"] : (mimeTypes[extname(filePath).toLowerCase()] || "application/octet-stream")
   });
   createReadStream(filePath).pipe(response);
 });

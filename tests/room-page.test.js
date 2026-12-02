@@ -261,6 +261,7 @@ function open(options) {
     random: function () { return 0; },
     language: o.language || "en-US",
     userAgent: o.userAgent || "",
+    maxTouchPoints: o.maxTouchPoints || 0,
     me: function () { return o.me || null; },
     navigate: function (href) { navigated.push(href); },
     window: o.window || null
@@ -1105,6 +1106,86 @@ test("a phone (402 px): two columns that fit, and a tall room keeps everyone in 
   assert.match(css, /\.rm-grid \{[^}]*overflow-y: auto/);
   assert.match(css, /body \{[^}]*overflow-x: hidden/);
   assert.match(css, /@media \(max-width: 759px\) \{[\s\S]*\.rm-timer \{ order: -1;/, "the timer sits on top");
+});
+
+// ---- "Open in the Makullveny app" (2026-12-01) ----
+
+var IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+var IPAD_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15";
+
+test("Open in the Makullveny app: offered beside the doors on an iPhone or iPad only, never on a computer", async function () {
+  assert.equal(R.canOpenApp(IPHONE_UA, 5), true);
+  assert.equal(R.canOpenApp(IPAD_UA, 5), true, "iPadOS asks for the desktop site; a touch Mac is an iPad");
+  assert.equal(R.canOpenApp(IPAD_UA, 0), false, "a real Mac");
+  assert.equal(R.canOpenApp("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 0), false);
+  assert.equal(R.canOpenApp("Mozilla/5.0 (Linux; Android 14) Mobile", 5), false);
+  assert.equal(R.appRoomLink(TOKEN), "makullveny://room/" + TOKEN);
+  assert.equal(R.appRoomLink("nope"), "");
+
+  var phone = open({ userAgent: IPHONE_UA, width: 402, height: 874 });
+  await settle();
+  var doors = one(phone.root, "rm-doors");
+  assert.equal(byClass(doors, "rm-app-door").length, 1, "in the doors' own row");
+  assert.equal(byClass(doors, "rm-guest-door").length, 1, "both doors still there");
+  assert.equal(byClass(doors, "rm-account-door").length, 1);
+  assert.equal(words(one(phone.root, "rm-app-door")), "Open in the Makullveny app");
+  assert.equal(byClass(phone.root, "rm-app-line").length, 0, "says nothing about the app until pressed (hidden)");
+  assert.deepEqual(phone.navigated, [], "NEVER by itself");
+
+  var ipad = open({ userAgent: IPAD_UA, maxTouchPoints: 5 });
+  await settle();
+  assert.equal(byClass(ipad.root, "rm-app-door").length, 1);
+  var signedIn = open({ userAgent: IPHONE_UA, me: { username: "robin_k", displayName: "Robin Kim", avatarId: 4 } });
+  await settle();
+  assert.equal(byClass(signedIn.root, "rm-app-door").length, 1, "beside Join as <name> too");
+
+  var computer = open({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" });
+  await settle();
+  assert.equal(byClass(computer.root, "rm-app-door").length, 0);
+});
+
+test("pressed: the app link for THIS room, once; if the app has not come forward in 1.5 s, one line points back at the doors", async function () {
+  var view = open({ userAgent: IPHONE_UA });
+  await settle();
+  var sent = view.calls.length;
+  one(view.root, "rm-app-door").click();
+  assert.deepEqual(view.navigated, ["makullveny://room/" + TOKEN]);
+  assert.equal(byClass(view.root, "rm-app-line").length, 0, "nothing said while it tries (hidden)");
+  view.timers.run(R.APP_TRY_MS);
+  var line = one(view.root, "rm-app-line");
+  assert.equal(line.hidden, false);
+  assert.equal(words(line), "Don’t have the app? Join right here.");
+  assert.equal(view.page.view(), "door", "the page is still here: no error page, no redirect");
+  assert.equal(view.calls.length, sent, "nothing sent to the room");
+  assert.equal(view.navigated.length, 1, "no loop: tried once per press");
+  // The doors still work right here.
+  one(view.root, "rm-guest-door").click();
+  assert.equal(byClass(view.root, "rm-input").length, 1);
+});
+
+test("pressed and the app came forward (the page was hidden): no line, nothing else happens", async function () {
+  var view = open({ userAgent: IPHONE_UA });
+  await settle();
+  one(view.root, "rm-app-door").click();
+  view.doc.visibilityState = "hidden";
+  view.doc.fire("visibilitychange");
+  view.doc.visibilityState = "visible";
+  view.doc.fire("visibilitychange");
+  view.timers.run(R.APP_TRY_MS);
+  assert.equal(byClass(view.root, "rm-app-line").length, 0, "hidden");
+  assert.deepEqual(view.navigated, ["makullveny://room/" + TOKEN]);
+});
+
+test("in Spanish too, and no app door on a dead link", async function () {
+  var es = open({ userAgent: IPHONE_UA, language: "es-MX" });
+  await settle();
+  assert.equal(words(one(es.root, "rm-app-door")), "Abrir en la app de Makullveny");
+  one(es.root, "rm-app-door").click();
+  es.timers.run(R.APP_TRY_MS);
+  assert.equal(words(one(es.root, "rm-app-line")), "¿No tienes la app? Únete aquí mismo.");
+  var gone = open({ userAgent: IPHONE_UA, server: { peek: function () { return { ok: false, code: "gone" }; } } });
+  await settle();
+  assert.equal(byClass(gone.root, "rm-app-door").length, 0);
 });
 
 // KEEP THIS TEST LAST: it reads what every test above sent.

@@ -267,6 +267,10 @@ h1:focus, h2:focus { outline: none; }
 .rm-btn--me { gap: 12px; padding: 0 22px 0 8px; }
 .rm-btn--me .rm-face { width: 42px; height: 42px; }
 .rm-guest-door.rm-linkbtn { justify-self: center; }
+/* "Open in the Makullveny app" (2026-12-01): an iPhone or iPad only, beside
+   the doors; the line under it shows only if the app did not come forward. */
+.rm-doors .rm-app-door { min-height: 54px; }
+.rm-app-line { margin: -4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; text-align: center; }
 .rm-back { display: inline-flex; align-items: center; margin: -6px 0 6px -6px; text-decoration: none; }
 .rm-five { display: block; margin: 14px auto 0; }
 .rm-here--compact .rm-kicker { display: none; }
