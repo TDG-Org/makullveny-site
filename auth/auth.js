@@ -156,17 +156,36 @@
   if (finishesHere) setUpNewPassword();
 
   /* Said only after the automatic attempt has had its chance, so nobody is
-     told to press a button that is about to become unnecessary. */
-  setTimeout(function () {
+     told to press a button that is about to become unnecessary. BOTH lines
+     are laid out from the start, in one grid cell (auth.css .fine-now /
+     .fine-later), and the timer only changes which one is seen: the card is
+     centred, so a longer line arriving late grew it and threw the button
+     32 px up under a pointer aiming at it (2026-12-07). */
+  (function () {
     var fine = document.getElementById("fine");
     if (!fine || finishesHere) return;
-    fine.textContent = (errorCode || errorText)
+    var now = document.createElement("span");
+    now.className = "fine-now";
+    now.textContent = fine.textContent;
+    var later = document.createElement("span");
+    later.className = "fine-later";
+    later.setAttribute("aria-hidden", "true");
+    later.textContent = (errorCode || errorText)
       ? copy.fine
       : "Still here? Your browser may be blocking the hand-off — press the " +
         "button above, or just switch to Makullveny yourself. It checks again " +
         "on its own every time it comes to the front, so you will be let in " +
         "either way. You can close this tab.";
-  }, 1600);
+    fine.textContent = "";
+    fine.appendChild(now);
+    fine.appendChild(later);
+    fine.classList.add("is-stacked");
+    setTimeout(function () {
+      fine.classList.add("is-later");
+      now.setAttribute("aria-hidden", "true");
+      later.removeAttribute("aria-hidden");
+    }, 1600);
+  })();
 
   /* THE NEW PASSWORD (2026-10-14). The token and the password go to ONE pinned
      origin -- the project's own mak-web-signup function, the door account/

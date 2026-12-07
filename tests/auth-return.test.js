@@ -191,3 +191,16 @@ test("a new password is 8 characters and a leaked one has words (2026-11-30)", f
   var html = fs.readFileSync(path.join(__dirname, "..", "auth", "index.html"), "utf8");
   assert.doesNotMatch(html, /minlength="6"/);
 });
+
+test("the late 'Still here?' line never moves the button (2026-12-07)", function () {
+  // The card is centred on the page. Swapping #fine's text for the longer
+  // line 1.6 s in grew the card and threw "Open Makullveny" 32 px up under a
+  // pointer already aiming at it. Both lines are laid out from the start in
+  // one grid cell; the timer only changes which one is seen.
+  assert.doesNotMatch(js, /setTimeout\(function \(\) \{[^}]*\.textContent\s*=/, "a timer must not rewrite text the button sits above");
+  assert.match(js, /fine-now/);
+  assert.match(js, /fine-later/);
+  assert.match(css, /\.fine\.is-stacked\s*>\s*span\s*\{[^}]*grid-area:\s*1\s*\/\s*1/);
+  assert.match(css, /\.fine\.is-later \.fine-now[^{]*\{[^}]*visibility:\s*hidden/);
+});
+

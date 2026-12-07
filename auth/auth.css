@@ -81,6 +81,14 @@ a.button:hover { filter: brightness(1.06); }
 a.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .fine { font-size: 0.86rem; margin-bottom: 0; }
+/* The late "Still here?" line and the first one share one cell, so the card
+   is its final size from the start and the button above never moves
+   (auth.js, 2026-12-07). */
+.fine.is-stacked { display: grid; }
+.fine.is-stacked > span { grid-area: 1 / 1; }
+.fine.is-stacked .fine-later,
+.fine.is-later .fine-now { visibility: hidden; }
+.fine.is-later .fine-later { visibility: visible; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
 
 /* THE ERROR FACE. Same card, same shape, one token swapped -- an expired link
