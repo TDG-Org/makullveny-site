@@ -40,7 +40,8 @@ const PAGES = [
     headline: "Makullveny: lock in, grow a little world, study with friends",
     desc:
       "Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.",
-    preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"]
+    preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"],
+    ld: true // the JSON-LD below (STRUCTURED)
   },
   {
     src: "design/FeaturesPage.dc.html",
@@ -83,6 +84,66 @@ const SHARE_IMAGE = {
   alt: "Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer"
 };
 
+// What the front page tells a search engine or an AI answer, as JSON-LD. Only
+// facts the page itself states: free, the App Store address, the systems it
+// runs on, who makes it. NEVER a rating, a review or a count it cannot prove.
+const APP_DESC =
+  "Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. Made by Christians, for everyone.";
+const STRUCTURED = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": ORIGIN + "/#org",
+      name: "TDG — The Disciples of God",
+      alternateName: "TDG",
+      url: "https://tdg-org.github.io/TDG-Site/",
+      logo: ORIGIN + "/assets/tdg-logo-mark.png",
+      email: "hello@makullveny.com"
+    },
+    {
+      "@type": "WebSite",
+      "@id": ORIGIN + "/#website",
+      url: ORIGIN + "/",
+      name: "Makullveny",
+      inLanguage: "en",
+      publisher: { "@id": ORIGIN + "/#org" }
+    },
+    {
+      "@type": "MobileApplication",
+      "@id": ORIGIN + "/#iphone-app",
+      name: "Makullveny",
+      description: APP_DESC,
+      operatingSystem: "iOS",
+      applicationCategory: "EducationalApplication",
+      url: "https://apps.apple.com/app/id6822058954",
+      installUrl: "https://apps.apple.com/app/id6822058954",
+      image: ORIGIN + "/assets/icons/icon-512.png",
+      screenshot: SHARE_IMAGE.src,
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": ORIGIN + "/#org" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": ORIGIN + "/#desktop-app",
+      name: "Makullveny for Windows, macOS and Linux",
+      description: APP_DESC,
+      operatingSystem: "Windows, macOS, Linux",
+      applicationCategory: "EducationalApplication",
+      url: ORIGIN + "/#download",
+      downloadUrl: "https://github.com/TDG-Org/makullveny-releases/releases/latest",
+      image: ORIGIN + "/assets/icons/icon-512.png",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": ORIGIN + "/#org" }
+    }
+  ]
+};
+// "<" written as \u003c, so no string in it can ever close the script early
+const jsonLd = (data) =>
+  `\n    <script type="application/ld+json">\n${JSON.stringify(data, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "    ")}\n    </script>`;
+
 // Cormorant Garamond 500 is the Home button's words — the TDG site's own face
 // and weight for them (bless.css), and nothing else on these pages uses it.
 const FONTS =
@@ -114,7 +175,7 @@ function head(page) {
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${page.headline || page.title}">
     <meta name="twitter:description" content="${page.desc}">
-    <meta name="twitter:image" content="${SHARE_IMAGE.src}">
+    <meta name="twitter:image" content="${SHARE_IMAGE.src}">${page.ld ? jsonLd(STRUCTURED) : ""}
     <!-- The default headline is the page title; iOS still uses the app name
          below for its Home Screen tile. The full descriptor stays in the
          meta description, where a search result reads it. -->
