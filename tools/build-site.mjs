@@ -32,11 +32,12 @@ const PAGES = [
     src: "design/Main.dc.html",
     out: "index.html",
     up: "./",
+    path: "/",
     // Search titles about 50-60 characters, descriptions about 140-160, in a
     // student's words, each page different (2026-12-07: what the app is now --
     // Lock In, a world that grows, friends). tests/seo.test.js holds the lengths.
     title: "Makullveny | Cozy focus timer and study app with friends",
-    headline: "Your day, planned. Your hours, built.",
+    headline: "Makullveny: lock in, grow a little world, study with friends",
     desc:
       "Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.",
     preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"]
@@ -45,6 +46,7 @@ const PAGES = [
     src: "design/FeaturesPage.dc.html",
     out: "features/index.html",
     up: "../",
+    path: "/features/",
     title: "Study tools: notes, flashcards, planner and more · Makullveny",
     desc:
       "The study tools inside Makullveny: notes and documents, Study Hall for your assignments and calendar, flashcards from a photo, a calculator and a lofi radio.",
@@ -54,6 +56,7 @@ const PAGES = [
     src: "design/ThemesPage.dc.html",
     out: "themes/index.html",
     up: "../",
+    path: "/themes/",
     title: "Cozy study room themes, free and paid · Makullveny",
     desc:
       "Cozy rooms for Makullveny, one by one: four free with the app, six in the Candle bundle and seven hand-illustrated rooms. See each room before you pick.",
@@ -63,12 +66,22 @@ const PAGES = [
     src: "design/NewsPage.dc.html",
     out: "updates/index.html",
     up: "../",
+    path: "/updates/",
     title: "What is new: every release, newest first · Makullveny",
     desc:
       "Every published Makullveny release, newest first, in plain words: what changed in the study app on iPhone and on Windows, macOS and Linux.",
     preload: []
   }
 ];
+
+// The one address search engines and share cards should use (CNAME; the bare
+// domain redirects here). The share picture is a real capture: Selah with the
+// focus timer, 1200x630, the size every share card expects.
+const ORIGIN = "https://www.makullveny.com";
+const SHARE_IMAGE = {
+  src: ORIGIN + "/assets/og-card.jpg",
+  alt: "Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer"
+};
 
 // Cormorant Garamond 500 is the Home button's words — the TDG site's own face
 // and weight for them (bless.css), and nothing else on these pages uses it.
@@ -87,11 +100,21 @@ function head(page) {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="${page.desc}">${page.headline ? `
-    <meta property="og:title" content="${page.headline}">
+    <meta name="description" content="${page.desc}">
+    <link rel="canonical" href="${ORIGIN}${page.path}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Makullveny">
+    <meta property="og:url" content="${ORIGIN}${page.path}">
+    <meta property="og:title" content="${page.headline || page.title}">
     <meta property="og:description" content="${page.desc}">
-    <meta name="twitter:title" content="${page.headline}">
-    <meta name="twitter:description" content="${page.desc}">` : ""}
+    <meta property="og:image" content="${SHARE_IMAGE.src}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${SHARE_IMAGE.alt}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${page.headline || page.title}">
+    <meta name="twitter:description" content="${page.desc}">
+    <meta name="twitter:image" content="${SHARE_IMAGE.src}">
     <!-- The default headline is the page title; iOS still uses the app name
          below for its Home Screen tile. The full descriptor stays in the
          meta description, where a search result reads it. -->

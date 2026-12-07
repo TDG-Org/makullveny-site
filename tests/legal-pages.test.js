@@ -24,7 +24,10 @@ test("every legal page exists, runs no script, and loads nothing from another ho
     var html = read(page);
     assert.match(html, /default-src 'none'; style-src 'self'/, page);
     assert.doesNotMatch(html, /<script/i, page + " has a script");
-    assert.doesNotMatch(html, /fonts\.googleapis|<link[^>]+href="https?:/i, page + " loads from another host");
+    // rel="canonical" names the page's own address for search engines and
+    // loads nothing, so it is the one absolute link allowed (2026-12-07).
+    assert.doesNotMatch(html, /fonts\.googleapis|<link(?![^>]*rel="canonical")[^>]+href="https?:/i, page + " loads from another host");
+    assert.match(html, new RegExp('<link rel="canonical" href="https://www\\.makullveny\\.com/' + page + '/">'), page + " canonical");
     assert.match(html, /href="\.\.\/legal\.css"/, page);
   });
 });

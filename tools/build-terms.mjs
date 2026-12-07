@@ -99,6 +99,17 @@ const page = `<!doctype html>
          build/eula-source.txt. Do not edit by hand: edit that file, then run
          the tool. The owner approves every word of the source. -->
     <meta name="description" content="The Makullveny agreement: what you may do with the app, what stays yours, paying, refunds, safety and contact.">
+    <link rel="canonical" href="https://www.makullveny.com/terms/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Makullveny">
+    <meta property="og:url" content="https://www.makullveny.com/terms/">
+    <meta property="og:title" content="Terms · Makullveny">
+    <meta property="og:description" content="The Makullveny agreement: what you may do with the app, what stays yours, paying, refunds, safety and contact.">
+    <meta property="og:image" content="https://www.makullveny.com/assets/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
+    <meta name="twitter:card" content="summary_large_image">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <meta name="referrer" content="no-referrer">
     <title>Terms · Makullveny</title>
