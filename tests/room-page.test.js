@@ -171,6 +171,20 @@ function fakeTimers() {
   return t;
 }
 
+/* The clock's next tick: one short timeout (under 1.1 s), set for the moment
+   the shown second changes. Intervals are not used for it any more. */
+function ticking(view) {
+  return Object.keys(view.timers.timeouts).filter(function (id) { return view.timers.timeouts[id].ms <= 1100; }).length
+    + Object.keys(view.timers.intervals).length;
+}
+
+function runTick(view) {
+  Object.keys(view.timers.timeouts).forEach(function (id) {
+    var entry = view.timers.timeouts[id];
+    if (entry && entry.ms <= 1100) { delete view.timers.timeouts[id]; entry.fn(); }
+  });
+}
+
 function settle() {
   return new Promise(function (resolve) { setImmediate(resolve); })
     .then(function () { return new Promise(function (resolve) { setImmediate(resolve); }); });
@@ -242,11 +256,14 @@ function open(options) {
     });
     calls.push({ url: String(url), name: name, body: body, init: init });
     var said;
+    // o.uplink: ms the request spends going (the clock moves on first).
+    if (o.uplink) clock.now += o.uplink;
     try { said = server[name](body); } catch (error) { return Promise.reject(error); }
     var refused = Boolean(said) && typeof said === "object" && typeof said.http === "number";
     var status = refused ? said.http : 200;
     var payload = refused ? said.body : said;
-    return Promise.resolve({ status: status, json: function () { return Promise.resolve(payload); } });
+    // o.downlink: ms the answer spends coming back (the clock moves on).
+    return Promise.resolve({ status: status, json: function () { if (o.downlink) clock.now += o.downlink; return Promise.resolve(payload); } });
   }
   var page = R.mount(root, {
     document: doc,
@@ -335,7 +352,7 @@ test("the door: the place, whose room, the timer, everyone there, and TWO doors 
   assert.equal(view.doc.title.indexOf(TOKEN), -1);
   // The timer moves.
   view.clock.now = T0 + 61000;
-  view.timers.runIntervals();
+  runTick(view);
   assert.equal(words(one(view.root, "rm-door-timer")), "23:59 left");
 });
 
@@ -753,7 +770,7 @@ test("Leave is one tap: the seat is given up and forgotten, and the door is offe
   assert.equal(view.storage.data[R.SEAT_KEY], undefined);
   assert.equal(view.page.view(), "left");
   assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "nothing is read after leaving");
-  assert.equal(Object.keys(view.timers.intervals).length, 0);
+  assert.equal(ticking(view), 0, "no clock ticks after leaving");
 });
 
 test("when the session ends: 'You locked in N minutes with <team>' and ONE button, the app; the high-five a quiet tap", async function () {
@@ -801,7 +818,9 @@ test("a dead link and a removed guest: one calm line to start your own in the ap
 
 test("the timer: a countdown on the SERVER's clock, or a count-up from my own seat with 'No timer'", async function () {
   assert.equal(R.clockText(25 * 60000, true), "25:00");
-  assert.equal(R.clockText(24 * 60000 + 59001, true), "25:00");
+  // DOWN, as the app's src/teamLockIn.js clockText does (2026-12-07): the
+  // browser and the app show the same second.
+  assert.equal(R.clockText(24 * 60000 + 59999, true), "24:59");
   assert.equal(R.clockText(61000, true), "1:01");
   assert.equal(R.clockText(3723000, true), "1:02:03");
   assert.equal(R.clockText(-5, true), "0:00");
@@ -837,17 +856,25 @@ test("the room is read every 10 seconds, only while the tab is looked at", async
 
   view.doc.visibilityState = "hidden";
   view.doc.fire("visibilitychange");
-  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "hidden: no read waiting");
-  assert.equal(Object.keys(view.timers.intervals).length, 0, "hidden: no ticking clock");
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "hidden: no 10 s read");
+  // Hidden (studying in another tab): ONE read a minute, so the server's
+  // "still here" (seen_at, 3 minutes) holds and the host keeps my tile
+  // (2026-12-07: a hidden tab used to vanish from the host's room).
+  assert.equal(R.HIDDEN_POLL_MS, 60000);
+  assert.equal(view.timers.waiting(R.HIDDEN_POLL_MS).length, 1, "hidden: one slow read waiting");
+  assert.equal(ticking(view), 0, "hidden: no ticking clock");
   await view.page.poll();
-  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "an answer that lands while hidden sets no next read");
+  assert.equal(view.timers.waiting(R.POLL_MS).length, 0, "an answer that lands while hidden sets no 10 s read");
+  assert.equal(view.timers.waiting(R.HIDDEN_POLL_MS).length, 1, "only the next slow one");
+  assert.equal(ticking(view), 0, "and starts no clock");
 
   view.doc.visibilityState = "visible";
   view.doc.fire("visibilitychange");
   await settle();
   assert.equal(view.named("state").length, 3, "seen again: read at once");
   assert.equal(view.timers.waiting(R.POLL_MS).length, 1);
-  assert.equal(Object.keys(view.timers.intervals).length, 1);
+  assert.equal(view.timers.waiting(R.HIDDEN_POLL_MS).length, 0);
+  assert.equal(ticking(view), 1);
 
   // A dropped connection keeps the room and keeps trying.
   view.server.state = function () { throw new TypeError("Failed to fetch"); };
@@ -1218,4 +1245,90 @@ test("signed out in another tab on a shared computer: the door stops saying 'Joi
   (listeners.storage || []).forEach(function (f) { f({ key: "makullveny.me.v1" }); });
   assert.equal(words(one(view.root, "rm-btn--big")), "Join as a guest");
   assert.equal(byClass(view.root, "rm-account-door").length, 1);
+});
+
+// ------------------------------------------- the guest link, walked (2026-12-07) ---
+/* Measured in a real browser beside the real app (Makullveny's
+   docs/decisions/friends/2026-12-07-the-guest-link-walked-end-to-end.md):
+   the page's timer read 1-3 s more than the app's; a hidden tab vanished
+   from the host's room after 3 minutes. A tab closed and opened again is a
+   new seat ON PURPOSE: keeping it would need localStorage, which this page
+   never uses (the "no cookie, no analytics" test below); the old tile
+   leaves the host's room within 3 minutes, and a browser's own "reopen
+   closed tab" brings this tab's seat back. */
+
+test("the clock: half the round trip, the shortest of the last five, and a device clock that jumps is followed at once", function () {
+  // The app's own rule (src/teamLockIn.js offsetFrom / bestOffset).
+  assert.deepEqual(R.offsetFrom(10000, 1000, 1800), { offset: 8600, rtt: 800 });
+  assert.equal(R.offsetFrom(10000, 1000, 1000 + R.MAX_RTT_MS + 1), null, "a reply slower than 5 s says nothing");
+  assert.equal(R.offsetFrom(NaN, 1000, 1800), null);
+  assert.equal(R.offsetFrom(10000, 1800, 1000), null);
+  var kept = [];
+  [{ offset: 500, rtt: 900 }, { offset: 420, rtt: 120 }, { offset: 470, rtt: 400 }].forEach(function (s) { kept = R.addSample(kept, s); });
+  assert.equal(R.bestOffset(kept), 420, "the shortest round trip wins");
+  for (var i = 0; i < 6; i += 1) kept = R.addSample(kept, { offset: 450, rtt: 300 });
+  assert.equal(kept.length, 5, "five kept");
+  // The device's clock was set 3 minutes back while the page was open: the
+  // newest answer disagrees with every kept one by far more than a round
+  // trip, so the old ones are dropped and the new one is the clock.
+  kept = R.addSample(kept, { offset: 180450, rtt: 700 });
+  assert.equal(R.bestOffset(kept), 180450);
+  assert.equal(kept.length, 1);
+  assert.equal(R.bestOffset([]), 0);
+});
+
+test("the shown second is the app's: rounded down, on the server's clock, network delay taken out", async function () {
+  // This device is a minute slow; each answer spends 0.4 s going and 0.4 s
+  // coming back. The server stamps 25:00.000 left; by the time the answer is
+  // here 0.4 s more have gone: the app shows 24:59, and so must this page.
+  var view = open({ now: T0 - 60400, uplink: 400, downlink: 400, server: {
+    peek: function () { return peekBody({ server_now: iso(T0) }); }
+  } });
+  await settle();
+  assert.equal(words(one(view.root, "rm-door-timer")), "24:59 left");
+});
+
+test("the clock ticks ON the second: its next tick is set for the moment the shown second changes", async function () {
+  var view = await joined({ server: {
+    peek: function () { return peekBody({ server_now: iso(T0 + 300) }); },
+    join: function () { return joinBody({ server_now: iso(T0 + 300) }); }
+  } });
+  assert.equal(words(one(view.root, "rm-clock")), "24:59", "24:59.7 left");
+  assert.equal(view.timers.waiting(700 + R.TICK_SLACK_MS).length, 1, "the next tick lands just after the second turns");
+  view.clock.now += 700 + R.TICK_SLACK_MS;
+  view.timers.run(700 + R.TICK_SLACK_MS);
+  assert.equal(words(one(view.root, "rm-clock")), "24:58");
+  assert.equal(view.timers.waiting(980 + R.TICK_SLACK_MS).length, 1, "and the one after, when 24:58 turns");
+  assert.equal(ticking(view), 1, "one clock, never two");
+  // The door's clock too.
+  var door = open({ server: { peek: function () { return peekBody({ server_now: iso(T0 + 250) }); } } });
+  await settle();
+  assert.equal(door.timers.waiting(750 + R.TICK_SLACK_MS).length, 1);
+});
+
+test("Spanish in the room too: (tú), 'acaba de entrar', '+N más aquí', and a failed cheer", async function () {
+  var view = await joined({ language: "es-ES", server: { react: function () { return { ok: false, code: "bad_input" }; } } });
+  var tiles = byClass(view.root, "rm-tile");
+  assert.equal(words(one(tiles[0], "rm-name")), "Robin (tú)");
+  assert.equal(words(one(tiles[0], "rm-time")), "acaba de entrar");
+  tiles[1].click();
+  byClass(view.root, "rm-react")[0].click();
+  await settle();
+  assert.equal(words(one(view.root, "rm-toast")), "No funcionó. Inténtalo de nuevo.");
+  var many = [];
+  for (var i = 0; i < 90; i += 1) many.push({ id: "g:" + ("00000000" + i).slice(-8) + "-bbbb-4bbb-8bbb-bbbbbbbbbbbb", name: "Guest" + i, avatar_id: 2, seed: "s" + i, guest: true, joined_at: iso(T0), left: false });
+  var crowd = await joined({ language: "es-ES", width: 402, height: 700, server: { join: function () { return joinBody({ people: many }); } } });
+  assert.match(words(one(crowd.root, "rm-tile--more")), /^\+\d+ más aquí$/);
+});
+
+test("a full room says when to try, once, and offers one Try again", async function () {
+  var view = open({ server: { join: function () { return { ok: false, code: "full" }; } } });
+  await settle();
+  typeName(view, "Robin");
+  one(view.root, "rm-btn--big").click();
+  await settle();
+  assert.equal(view.page.view(), "full");
+  assert.equal(words(one(view.root, "rm-lead")), "Try again in a little while.");
+  assert.equal((words(view.root).match(/Try again/g) || []).length, 2, "the line and the one button, never the button's words twice");
+  assert.equal(R.ES["Try again in a little while."], "Inténtalo de nuevo en un rato.");
 });

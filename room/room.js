@@ -59,6 +59,27 @@
   var VERBS = ["peek", "join", "state", "react", "leave", "report"];
 
   var POLL_MS = 10000;
+  /* HIDDEN (studying in another tab): one read a minute. The server counts a
+     guest "here" while their seat was read in the last 3 minutes
+     (mak_place_guests.seen_at); with no read at all, a guest who switched tabs
+     vanished from the host's room (measured 2026-12-07). A minute also stays
+     inside Chrome's throttling of hidden tabs (one wake a minute). */
+  var HIDDEN_POLL_MS = 60000;
+  /* THE SHARED CLOCK, THE APP'S RULE (src/teamLockIn.js offsetFrom,
+     bestOffset; 2026-12-07). Every answer carries the server's time; the
+     answer took about half its round trip to come back, so the server is
+     server_now + rtt/2 when it lands. The shortest round trip of the last
+     five is the least noisy. Measured before this: the page set the offset
+     to server_now - arrival, so it read up to a whole round trip late and
+     jumped at every read. */
+  var MAX_RTT_MS = 5000;
+  var SAMPLES_KEPT = 5;
+  /* A sample that disagrees with the kept clock by more than this (and more
+     than its own round trip) means THIS DEVICE's clock was moved: the kept
+     samples are dropped and the newest is the clock. */
+  var CLOCK_JUMP_MS = 2000;
+  /* The clock's tick lands this long after the shown second turns. */
+  var TICK_SLACK_MS = 20;
   var REQUEST_TIMEOUT_MS = 20000;
   var BUBBLE_MS = 2400;
   var SEAT_KEY = "makullveny.room.seat";
@@ -230,7 +251,10 @@
     "The Lantern Study": "El Estudio de los Faroles",
     "Pick the name this room sees.": "Elige el nombre que verá esta sala.",
     "Back to the room": "Volver a la sala",
-    "This room could not open. Refresh the page to try again.": "Esta sala no pudo abrirse. Recarga la página para intentarlo de nuevo."
+    "This room could not open. Refresh the page to try again.": "Esta sala no pudo abrirse. Recarga la página para intentarlo de nuevo.",
+    "{name} (you)": "{name} (tú)",
+    "just joined": "acaba de entrar",
+    "Try again in a little while.": "Inténtalo de nuevo en un rato."
   };
 
   function langOf(language) { return /^es(?:\b|[-_])/i.test(String(language || "")) ? "es" : "en"; }
@@ -427,13 +451,52 @@
 
   function pad(n) { return n < 10 ? "0" + n : String(n); }
 
-  // "24:37", "1:02:03". A countdown rounds up, so it reads 25:00 at the start.
+  /* "24:37", "1:02:03". Rounded DOWN, both ways, as the app's own clock
+     (src/teamLockIn.js clockText): at the same instant the browser and the
+     app show the same second (2026-12-07; it used to round a countdown up,
+     one second ahead of the app). */
   function clockText(ms, down) {
     var total = Math.max(0, Number(ms) || 0) / 1000;
-    var s = down ? Math.ceil(total) : Math.floor(total);
+    var s = Math.floor(total);
     var h = Math.floor(s / 3600);
     var m = Math.floor((s % 3600) / 60);
     return (h ? h + ":" + pad(m) : String(m)) + ":" + pad(s % 60);
+  }
+
+  /* One answer's view of the server clock (the app's offsetFrom): how far
+     ahead of this device the server is, taking out half the round trip. */
+  function offsetFrom(serverNowMs, sentAt, receivedAt) {
+    var server = Number(serverNowMs);
+    var sent = Number(sentAt);
+    var got = Number(receivedAt);
+    if (!Number.isFinite(server) || !server || !Number.isFinite(sent) || !Number.isFinite(got) || got < sent) return null;
+    var rtt = got - sent;
+    if (rtt > MAX_RTT_MS) return null;
+    return { offset: Math.round(server + rtt / 2 - got), rtt: rtt };
+  }
+
+  function bestOffset(samples) {
+    var list = Array.isArray(samples) ? samples.filter(function (s) { return s && Number.isFinite(s.offset); }) : [];
+    if (!list.length) return 0;
+    return list.reduce(function (best, s) { return s.rtt < best.rtt ? s : best; }, list[0]).offset;
+  }
+
+  /* The kept samples, newest last. A device clock that was moved shows up
+     as a sample far from the kept clock: start again from it. */
+  function addSample(samples, sample) {
+    var list = (Array.isArray(samples) ? samples : []).filter(function (s) { return s && Number.isFinite(s.offset); });
+    if (!sample || !Number.isFinite(sample.offset)) return list;
+    if (list.length && Math.abs(sample.offset - bestOffset(list)) > Math.max(CLOCK_JUMP_MS, sample.rtt)) return [sample];
+    list.push(sample);
+    return list.slice(-SAMPLES_KEPT);
+  }
+
+  /* How long until a clock showing `ms` (down: left, up: gone) shows a new
+     second, plus the slack so the new second has surely turned. */
+  function msToNextSecond(ms, down) {
+    var n = Math.max(0, Number(ms) || 0);
+    var part = down ? n % 1000 : 1000 - (n % 1000);
+    return (part > 0 ? part : 1000) + TICK_SLACK_MS;
   }
 
   /* The right-hand timer. Not endless: the countdown to ends_at on the
@@ -685,9 +748,21 @@
       setInterval: d.setInterval || function (fn, ms) { return setInterval(fn, ms); },
       clearInterval: d.clearInterval || function (id) { clearInterval(id); }
     };
-    var call = demo
+    var rawCall = demo
       ? demoApi({ now: now, search: loc.search })
       : createApi({ fetch: d.fetch || (win && typeof win.fetch === "function" ? win.fetch.bind(win) : null), config: config });
+    var samples = [];
+    /* Every answer that carries the server's time is one more sample of the
+       shared clock (a join's is inside its `state`). */
+    function call(verb, fields) {
+      var sent = now();
+      return rawCall(verb, fields).then(function (answer) {
+        var said = answer && answer.ok ? (answer.server_now || (answer.state && answer.state.server_now)) : "";
+        var sample = said ? offsetFrom(stamp(said), sent, now()) : null;
+        if (sample) { samples = addSample(samples, sample); offset = bestOffset(samples); }
+        return answer;
+      });
+    }
 
     var view = "loading";
     var token = "";
@@ -888,7 +963,7 @@
     }
 
     function showFull() {
-      showCard("full", say(WORDS.full), say("Try again"), [button("rm-btn", say("Try again"), boot)]);
+      showCard("full", say(WORDS.full), say("Try again in a little while."), [button("rm-btn", say("Try again"), boot)]);
     }
 
     // ---- before joining: the door, then (a guest) a name ----
@@ -940,16 +1015,23 @@
       doorClock.node.textContent = say("{time} left", { time: clockText(p.endsAt - serverNow(), true) });
     }
 
+    /* The door's clock ticks ON the second too: each tick is set for the
+       moment the shown second turns (no 1 s interval drifting behind it). */
     function startDoorTick() {
-      if (doorTimer != null || dead) return;
-      doorTimer = T.setInterval(function () {
-        if ((view !== "door" && view !== "join") || hidden()) return;
+      if (doorTimer != null || dead || !doorClock) return;
+      var p = doorClock.peek;
+      if (p.endless || !p.endsAt) return;
+      doorTimer = T.setTimeout(function () {
+        doorTimer = null;
+        if ((view !== "door" && view !== "join") || dead) return;
+        if (hidden()) return;
         drawDoorClock();
-      }, 1000);
+        startDoorTick();
+      }, msToNextSecond(p.endsAt - serverNow(), true));
     }
 
     function stopDoorTick() {
-      if (doorTimer != null) { T.clearInterval(doorTimer); doorTimer = null; }
+      if (doorTimer != null) { T.clearTimeout(doorTimer); doorTimer = null; }
       doorClock = null;
     }
 
@@ -1219,22 +1301,36 @@
 
     function stopRoom() {
       if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
-      if (tickTimer != null) { T.clearInterval(tickTimer); tickTimer = null; }
+      if (tickTimer != null) { T.clearTimeout(tickTimer); tickTimer = null; }
       room = null;
       tiles = {};
       lastOrder = "";
       sheetFor = "";
     }
 
+    /* The next read: in 10 s while the tab is looked at, in a minute while
+       it is hidden (so the host keeps my tile; see HIDDEN_POLL_MS). */
     function schedule() {
       if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
-      if (view !== "room" || hidden() || dead) return;
-      pollTimer = T.setTimeout(function () { pollTimer = null; poll(); }, POLL_MS);
+      if (view !== "room" || dead) return;
+      pollTimer = T.setTimeout(function () { pollTimer = null; poll(); }, hidden() ? HIDDEN_POLL_MS : POLL_MS);
     }
 
+    /* ONE clock tick waiting, set for the moment the shown second turns on
+       the server's clock. Nothing ticks while the tab is hidden. */
     function startTick() {
-      if (tickTimer != null || view !== "room" || hidden() || dead) return;
-      tickTimer = T.setInterval(tick, 1000);
+      if (tickTimer != null || view !== "room" || hidden() || dead || !state) return;
+      var ms = state.endless ? serverNow() - stamp(state.me.joinedAt) : state.endsAt - serverNow();
+      tickTimer = T.setTimeout(function () {
+        tickTimer = null;
+        tick();
+        startTick();
+      }, msToNextSecond(ms, !state.endless));
+    }
+
+    function restartTick() {
+      if (tickTimer != null) { T.clearTimeout(tickTimer); tickTimer = null; }
+      startTick();
     }
 
     function seatBody(extra) {
@@ -1293,10 +1389,11 @@
     }
 
     function updateTile(tile, p) {
-      var words = p.me ? p.name + " (you)" : p.name;
+      var words = p.me ? say("{name} (you)", { name: p.name }) : p.name;
       if (tile.shownName !== words) { tile.name.textContent = words; tile.shownName = words; }
       tile.tag.hidden = !p.guest;
       var time = SP.sessionTimeText(p.joinedAt, serverNow());
+      if (time === "just joined") time = say(time);
       if (tile.shownTime !== time) { tile.time.textContent = time; tile.shownTime = time; }
     }
 
@@ -1328,7 +1425,7 @@
         lastOrder = order;
         shown.forEach(function (p) { room.grid.append(tiles[p.id].node); });
         room.more.hidden = layout.more <= 0;
-        room.more.textContent = layout.more > 0 ? "+" + layout.more + " more here" : "";
+        room.more.textContent = layout.more > 0 ? say("+{n} more here", { n: layout.more }) : "";
         room.grid.append(room.more);
       }
       room.count.textContent = countLine(people.length);
@@ -1364,7 +1461,6 @@
     function applyState(raw) {
       var shaped = shapeState(raw);
       if (!shaped) { showGone(); return; }
-      if (shaped.serverNow) offset = shaped.serverNow - now();
       state = shaped;
       keepMine(state);
       if (!state.endless && state.endsAt - serverNow() > 0) askedAtZero = false;
@@ -1377,6 +1473,8 @@
       }
       drawPeople();
       drawClock();
+      // The clock may have moved (a better sample): the next tick follows it.
+      if (room && tickTimer != null) restartTick();
       // What was already in the air when I walked in is not replayed.
       var fresh = SP.freshReactions(state.reactions, seen);
       if (!firstState) fresh.forEach(bubble);
@@ -1494,7 +1592,7 @@
       else if (answer.code === "gone") showGone();
       else if (answer.code === "too_fast") toast(say("One at a time. Try again in a moment."));
       else if (answer.code === "offline") toast(say(WORDS.offline));
-      else toast(WORDS.wrong);
+      else toast(say(WORDS.wrong));
       return false;
     }
 
@@ -1595,7 +1693,6 @@
         if (answer.code === "too_fast") { showBusy(); return; }
         var shaped = answer.ok ? shapePeek(answer) : null;
         if (!shaped) { showGone(); return; }
-        if (shaped.serverNow) offset = shaped.serverNow - now();
         if (shaped.locked) { showLocked(shaped); return; }
         // Back from "I have a Makullveny account", signed in: straight in.
         var back = readReturn(storage, now());
@@ -1633,10 +1730,11 @@
 
     function onVisibility() {
       if (appTry && hidden()) appTry.left = true;
+      if ((view === "door" || view === "join") && !hidden()) { drawDoorClock(); startDoorTick(); return; }
       if (view !== "room") return;
       if (hidden()) {
-        if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
-        if (tickTimer != null) { T.clearInterval(tickTimer); tickTimer = null; }
+        if (tickTimer != null) { T.clearTimeout(tickTimer); tickTimer = null; }
+        schedule();
         return;
       }
       startTick();
@@ -1744,6 +1842,13 @@
       ALLOWED_API_ORIGINS: ALLOWED_API_ORIGINS,
       VERBS: VERBS,
       POLL_MS: POLL_MS,
+      HIDDEN_POLL_MS: HIDDEN_POLL_MS,
+      MAX_RTT_MS: MAX_RTT_MS,
+      TICK_SLACK_MS: TICK_SLACK_MS,
+      offsetFrom: offsetFrom,
+      addSample: addSample,
+      bestOffset: bestOffset,
+      msToNextSecond: msToNextSecond,
       SEAT_KEY: SEAT_KEY,
       REMOVED_KEY: REMOVED_KEY,
       AVATAR_FILES: AVATAR_FILES,
