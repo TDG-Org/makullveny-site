@@ -32,36 +32,40 @@ const PAGES = [
     src: "design/Main.dc.html",
     out: "index.html",
     up: "./",
-    title: "Your day, planned. Your hours, built. | Makullveny",
+    // Search titles about 50-60 characters, descriptions about 140-160, in a
+    // student's words, each page different (2026-12-07: what the app is now --
+    // Lock In, a world that grows, friends). tests/seo.test.js holds the lengths.
+    title: "Makullveny | Cozy focus timer and study app with friends",
     headline: "Your day, planned. Your hours, built.",
     desc:
-      "Connect Canvas once and Makullveny plans your day: which assignment to start, and when it fits. Every Lock In builds Selah, a little world that shows the work you actually did, and your friends are right there: who is out of class, when you are both free, and studying together. Free on iPhone, and for Windows, macOS and Linux.",
+      "Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.",
     preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"]
   },
   {
     src: "design/FeaturesPage.dc.html",
     out: "features/index.html",
     up: "../",
-    title: "Apps & tools · Makullveny",
+    title: "Study tools: notes, flashcards, planner and more · Makullveny",
     desc:
-      "Everything Makullveny opens: the Library Desk for notes, Study Hall for your board, assignments and calendar, the Import Desk that turns a syllabus or a photo into cards, File Workshop, Flashcards, Typing Trials, a calculator and a lofi radio.",
+      "The study tools inside Makullveny: notes and documents, Study Hall for your assignments and calendar, flashcards from a photo, a calculator and a lofi radio.",
     preload: []
   },
   {
     src: "design/ThemesPage.dc.html",
     out: "themes/index.html",
     up: "../",
-    title: "Themes · Makullveny",
+    title: "Cozy study room themes, free and paid · Makullveny",
     desc:
-      "Every Makullveny room, one by one: four included with the free app, six in the Candle bundle from the in-app Theme Market, and seven hand-illustrated rooms in the Illustration bundle.",
+      "Cozy rooms for Makullveny, one by one: four free with the app, six in the Candle bundle and seven hand-illustrated rooms. See each room before you pick.",
     preload: []
   },
   {
     src: "design/NewsPage.dc.html",
     out: "updates/index.html",
     up: "../",
-    title: "Updates · Makullveny",
-    desc: "Every published Makullveny release, newest first, in plain words.",
+    title: "What is new: every release, newest first · Makullveny",
+    desc:
+      "Every published Makullveny release, newest first, in plain words: what changed in the study app on iPhone and on Windows, macOS and Linux.",
     preload: []
   }
 ];
