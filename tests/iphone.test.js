@@ -128,12 +128,31 @@ test("on an iPhone the hero's big button is the App Store button, and the second
   assert.equal(doc.nodes.second.hidden, true);
 });
 
-test("on a computer, an Android phone or a tablet the hero keeps its own link and the App Store button stays", () => {
+test("on a computer the hero lands on the computer's own steps; an Android phone or a tablet keeps the section's top; the App Store button stays", () => {
   for (const family of ["windows", "macos", "linux", "android", "tablet", "unknown"]) {
     const doc = fakeDoc();
     download.labelHero(doc, family);
-    assert.equal(doc.nodes.hero.attrs.href, "#download", family);
+    const computer = ["windows", "macos", "linux"].includes(family);
+    assert.equal(doc.nodes.hero.attrs.href, computer ? "#download-computer" : "#download", family);
     assert.equal(doc.nodes.second.hidden, false, family);
+  }
+  // The place it lands is the system picker, below the iPhone card.
+  const page = read("index.html");
+  const dl = page.slice(page.indexOf('id="download"'));
+  assert.match(dl, /<div class="dl-plat" id="download-computer">/);
+  assert.ok(dl.indexOf("data-dl-iphone") < dl.indexOf('id="download-computer"'));
+});
+
+test("the iPhone card ships open (no scripts, an iPhone) and folds to one row on a computer only", () => {
+  assert.match(read("index.html"), /<details class="dl-iphone rv"[^>]* data-dl-iphone open>/);
+  for (const family of ["windows", "macos", "linux", "iphone", "android", "tablet", "unknown"]) {
+    const card = { open: true };
+    const root = {
+      setAttribute() {},
+      querySelector(sel) { return sel === "[data-dl-iphone]" ? card : null; }
+    };
+    download.openTrailFor(root, family);
+    assert.equal(card.open, !["windows", "macos", "linux"].includes(family), family);
   }
 });
 
@@ -266,7 +285,7 @@ test("on Android and on a computer the hero is as before: its download button, t
   for (const [ua, label] of [[UA.android, "Get it for your computer"], [UA.mac, "Download for macOS"], [UA.windows, "Download for Windows"], [UA.linux, "Download for Linux"]]) {
     const seen = heroFor(ua);
     assert.deepEqual(seen.map((a) => a.text), [label, "Download on the App Store", "Make a free account"], ua);
-    assert.equal(seen[0].href, "#download");
+    assert.equal(seen[0].href, ua === UA.android ? "#download" : "#download-computer");
   }
 });
 

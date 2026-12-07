@@ -38,6 +38,7 @@ here:
 
 ```bash
 node tools/build-site.mjs      # design/*.dc.html  ->  index.html, features/, themes/, updates/
+node tools/refresh-known-release.mjs   # after a release: the direct file download.js knows by heart
 ```
 
 **Its output is committed, and that is on purpose.** GitHub Pages serves this

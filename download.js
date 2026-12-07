@@ -37,6 +37,31 @@
   var LATEST_API = "https://api.github.com/repos/TDG-Org/makullveny-releases/releases/latest";
   var REQUEST_TIMEOUT_MS = 9000;
 
+  /*
+    THE LAST RELEASE THIS PAGE KNOWS, WRITTEN DOWN (owner, 2026-12-07: "it
+    takes them to github ... make it easy"). The buttons used to become a
+    direct file only after api.github.com answered, and that feed allows 60
+    reads an hour per network: on a campus Wi-Fi it is often spent, the read
+    fails, and the button stayed a link to the releases PAGE. So the page
+    starts from this table (a direct file, at once, with no network), and the
+    live feed only moves it forward when a newer release answers.
+
+    Refresh it after a release: node tools/refresh-known-release.mjs
+    (it rewrites what is between the two markers, nothing else).
+  */
+  /* KNOWN-RELEASE:BEGIN */
+  var KNOWN_RELEASE = {
+    tag_name: "v2.328.4",
+    published_at: "2026-11-16T11:28:42Z",
+    assets: [
+      { name: "Makullveny-2.328.4-arm64.dmg", size: 515977312, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4-arm64.dmg" },
+      { name: "Makullveny-2.328.4.AppImage", size: 503666916, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.AppImage" },
+      { name: "Makullveny-2.328.4.exe", size: 487445846, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.exe" },
+      { name: "Makullveny-Setup-2.328.4.exe", size: 487956777, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-Setup-2.328.4.exe" }
+    ]
+  };
+  /* KNOWN-RELEASE:END */
+
   /* Middle dot, built from its code point so this file stays plain ASCII. */
   var META_SEPARATOR = " " + String.fromCharCode(183) + " ";
 
@@ -430,6 +455,13 @@
       return;
     }
 
+    /* On a computer the iPhone card folds to one row, so the computer's own
+       steps are what the reader meets (owner, 2026-12-07). It ships open. */
+    var phoneCard = root.querySelector("[data-dl-iphone]");
+    if (phoneCard) {
+      phoneCard.open = false;
+    }
+
     var radio = root.querySelector('[data-dl-plat="' + key + '"]');
     if (radio && !radio.checked) {
       radio.checked = true;
@@ -451,6 +483,24 @@
 
   /* ----------------------------------------------------------------- flow */
 
+  /* "v2.328.4" -> [2, 328, 4]; anything unreadable -> null (never "older"). */
+  function versionParts(tag) {
+    var match = /^v?(\d+)\.(\d+)\.(\d+)/i.exec(typeof tag === "string" ? tag.trim() : "");
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+  }
+
+  function olderThan(a, b) {
+    if (!a || !b) {
+      return false;
+    }
+    for (var i = 0; i < 3; i += 1) {
+      if (a[i] !== b[i]) {
+        return a[i] < b[i];
+      }
+    }
+    return false;
+  }
+
   function start(options) {
     var settings = options || {};
     var root = settings.root;
@@ -461,6 +511,13 @@
 
     var family = detectPlatform(settings.nav);
     openTrailFor(root, family);
+
+    /* A direct file from the first moment: the release this page knows. The
+       feed below replaces it only with a NEWER one. */
+    var knownVersion = versionParts(KNOWN_RELEASE.tag_name);
+    if (typeof root.querySelectorAll === "function") {
+      applyRelease(root, KNOWN_RELEASE, groupAssets(KNOWN_RELEASE.assets));
+    }
 
     var fetchImpl = settings.fetchImpl;
     if (typeof fetchImpl !== "function") {
@@ -502,6 +559,12 @@
           return null;
         }
         if (response.status === 404) {
+          /* No release in the feed. While this page knows one, its direct
+             file stays; only a page that knows none says so. */
+          if (knownVersion) {
+            giveUp();
+            return null;
+          }
           finish(function () {
             applyNoRelease(root);
           });
@@ -518,6 +581,12 @@
           return;
         }
         if (!data || typeof data !== "object") {
+          giveUp();
+          return;
+        }
+        /* An older answer (a cached feed, a release taken back) never moves
+           the buttons backwards from the release this page knows. */
+        if (olderThan(versionParts(data.tag_name), knownVersion)) {
           giveUp();
           return;
         }
@@ -551,10 +620,15 @@
     if (label && text) {
       label.textContent = text;
     }
+    var hero = doc.querySelector("[data-dl-hero]");
     if (family !== "iphone") {
+      /* A computer's Download lands on the computer's own steps, never on
+         the iPhone card above them (owner, 2026-12-07). */
+      if (hero && TRAIL_FOR[family]) {
+        hero.setAttribute("href", "#download-computer");
+      }
       return;
     }
-    var hero = doc.querySelector("[data-dl-hero]");
     if (hero) {
       hero.setAttribute("href", APP_STORE_URL);
       hero.setAttribute("data-dl-hero-store", "");
@@ -595,6 +669,7 @@
       APP_STORE_URL: APP_STORE_URL,
       openTrailFor: openTrailFor,
       LATEST_API: LATEST_API,
+      KNOWN_RELEASE: KNOWN_RELEASE,
       classifyAsset: classifyAsset,
       groupAssets: groupAssets,
       resolveSlot: resolveSlot,

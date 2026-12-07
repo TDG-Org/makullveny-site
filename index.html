@@ -1180,13 +1180,28 @@
     .dl-why p { font:400 13px/1.68 var(--ui); color:rgba(247,234,214,.68); }
 
     /* the iPhone, first: one card, one button, no steps to follow */
-    .dl-iphone { display:flex; gap:16px; align-items:center; margin:26px auto 0; max-width:660px;
+    /* A FOLD (owner, 2026-12-07): on a computer the hero's Download lands on
+       the computer's own steps and this card is one slim row; download.js
+       closes it there. It ships open, so an iPhone, and a reader with scripts
+       blocked, still sees the words and the button. */
+    .dl-iphone { display:block; margin:26px auto 0; max-width:660px;
       padding:18px 20px; border-radius:18px; border:1px solid rgba(141,185,173,.32);
       background:linear-gradient(140deg, rgba(141,185,173,.12), rgba(24,30,24,.5)); }
+    .dl-iphone:not([open]) { padding:10px 16px; }
+    .dl-iphone-sum { display:flex; gap:12px; align-items:center; min-height:44px; cursor:pointer; list-style:none; text-align:left; border-radius:12px; }
+    .dl-iphone-sum::-webkit-details-marker { display:none; }
+    .dl-iphone-sum:focus-visible { outline:2px solid #f0c88f; outline-offset:4px; }
+    .dl-iphone-sum b { font:700 15px/1.4 var(--ui); color:#f0c88f; }
+    .dl-iphone-hint { flex:1; min-width:0; font:400 13px/1.5 var(--ui); color:rgba(247,234,214,.66); }
+    .dl-iphone[open] .dl-iphone-hint { visibility:hidden; }
+    .dl-iphone-chev { flex:none; transition:transform .2s ease; }
+    .dl-iphone[open] .dl-iphone-chev { transform:rotate(180deg); }
+    .dl-iphone:not([open]) .dl-iphone-ico { width:34px; height:34px; border-radius:10px; }
+    .dl-iphone-body { display:flex; gap:16px; align-items:center; margin-top:10px; }
+    #download-computer { scroll-margin-top:96px; }
     .dl-iphone-ico { flex:none; width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
       background:rgba(213,140,75,.18); border:1px solid rgba(255,220,170,.22); }
     .dl-iphone-say { flex:1; min-width:0; text-align:left; }
-    .dl-iphone-say b { display:block; font:700 15px/1.4 var(--ui); color:#f0c88f; margin-bottom:4px; }
     .dl-iphone-say p { font:400 13px/1.66 var(--ui); color:rgba(247,234,214,.72); }
     .dl-iphone-say .dl-iphone-meta { margin-top:6px; font:600 12.5px/1.5 var(--ui); color:rgba(200,177,137,.78); }
     .dl-iphone-go { flex:none; min-height:50px; padding:0 20px; font-size:14.5px; }
@@ -1195,7 +1210,7 @@
        browser's own [hidden] rule. */
     .btn[hidden] { display:none; }
     @media (max-width:700px) {
-      .dl-iphone { flex-direction:column; align-items:stretch; text-align:left; }
+      .dl-iphone-body { flex-direction:column; align-items:stretch; text-align:left; }
       .dl-iphone-ico { display:none; }
       .dl-iphone-go { width:100%; }
     }
@@ -2409,10 +2424,15 @@
 
       <!-- THE iPHONE COMES FIRST. Plain HTML, so it reads with scripts blocked;
            on an iPhone download.js also shows the note under it. -->
-      <div class="dl-iphone rv" style="--d:.2s">
+      <details class="dl-iphone rv" style="--d:.2s" data-dl-iphone open>
+        <summary class="dl-iphone-sum">
         <span class="dl-iphone-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#e8b273" stroke-width="1.7"/><path d="M10.4 5.6h3.2" stroke="#e8b273" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#f0c88f"/></svg></span>
+        <b>On an iPhone</b>
+        <span class="dl-iphone-hint">It is in the App Store. Open for the link.</span>
+        <svg class="dl-iphone-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="#e8b273" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="dl-iphone-body">
         <div class="dl-iphone-say">
-          <b>On an iPhone</b>
           <p>Get Makullveny from the App Store. Nothing to unblock and no warning to get past: it installs like any other app, and you can sign in with the same account as on your computer.</p>
           <p class="dl-iphone-meta">Free &middot; iPhone &middot; iOS 15 or newer</p>
         </div>
@@ -2420,7 +2440,8 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#241505" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="#241505" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#241505"/></svg>
           Download on the App Store
         </a>
-      </div>
+        </div>
+      </details>
       <p class="dl-mobile" data-dl-mobile="iphone" hidden><span aria-hidden="true">&#10024;</span>
         <span>You are on an iPhone, so the App Store button above is all you need. The steps below
         are for a computer, if you want Makullveny there too.</span></p>
@@ -2443,7 +2464,7 @@
       <!-- THE PICKER IS RADIOS. A CSS sibling selector shows one trail, so a
            reader with scripts blocked can still switch systems; download.js
            only moves the checked one to match, and fills in the file name. -->
-      <div class="dl-plat">
+      <div class="dl-plat" id="download-computer">
       <input type="radio" name="dlplat" id="dlp-win" data-dl-plat="win" checked>
       <input type="radio" name="dlplat" id="dlp-mac" data-dl-plat="mac">
       <input type="radio" name="dlplat" id="dlp-lin" data-dl-plat="lin">
