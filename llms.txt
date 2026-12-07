@@ -1,0 +1,26 @@
+# Makullveny
+
+> Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. It is free on the iPhone (App Store) and for Windows, macOS and Linux. Made by Christians, for everyone.
+
+- **Lock In**: a focus timer with a goal (20 to 90 minutes, 25 recommended). The app keeps the time, so you see your real study hours.
+- **Selah**: every finished Lock In grows a flower to place in your own little world, which grows as you study.
+- **Friends and Study Teams**: see who is out of class and who is free, lock in together on one timer, and a Together flower grows too.
+- **Your day**: classes, what is due, and when it fits, with an optional Canvas connection.
+- **Accounts**: optional. An account adds friends, Study Teams and a profile link. You must be 13 or older.
+- **Price**: the app is free. Some themes and extras are paid inside the app.
+- **Faith**: made by Christians; the app opens on a Bible verse, and anyone can use it.
+
+## Pages
+
+- [Home](https://www.makullveny.com/): what the app is, with real pictures, and the downloads
+- [iPhone app on the App Store](https://apps.apple.com/app/id6822058954)
+- [Apps and tools](https://www.makullveny.com/features/): notes, Study Hall, flashcards, a calculator and the lofi radio
+- [Themes](https://www.makullveny.com/themes/): the cozy rooms, free and paid
+- [Updates](https://www.makullveny.com/updates/): every release, newest first
+
+## Help and policies
+
+- [Support](https://www.makullveny.com/support/): how to reach a real person, and quick answers
+- [Privacy](https://www.makullveny.com/privacy/)
+- [Terms](https://www.makullveny.com/terms/)
+- [Community Guidelines](https://www.makullveny.com/community-guidelines/)

@@ -1,0 +1,14 @@
+# Makullveny's website. Every page is welcome in search and in AI answers.
+# The private links (a shared page, a profile, a room, an invite) are not
+# blocked here on purpose: each carries <meta name="robots" content="noindex">,
+# and a crawler has to be able to read the page to see that.
+# design/, tools/ and tests/ are the site's own source files, served only
+# because GitHub Pages serves the whole repository; design/ holds full copies
+# of the pages, so it stays out of search.
+User-agent: *
+Allow: /
+Disallow: /design/
+Disallow: /tools/
+Disallow: /tests/
+
+Sitemap: https://www.makullveny.com/sitemap.xml

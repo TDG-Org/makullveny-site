@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every public page, and only those. A private link (read/, u/, profile/,
+     room/, i/, t/, team/, g/, school/, open/, auth/, checkout/) is noindex and
+     never listed. tests/seo.test.js checks this list against the pages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.makullveny.com/</loc></url>
+  <url><loc>https://www.makullveny.com/features/</loc></url>
+  <url><loc>https://www.makullveny.com/themes/</loc></url>
+  <url><loc>https://www.makullveny.com/updates/</loc></url>
+  <url><loc>https://www.makullveny.com/account/</loc></url>
+  <url><loc>https://www.makullveny.com/support/</loc></url>
+  <url><loc>https://www.makullveny.com/privacy/</loc></url>
+  <url><loc>https://www.makullveny.com/terms/</loc></url>
+  <url><loc>https://www.makullveny.com/community-guidelines/</loc></url>
+</urlset>
