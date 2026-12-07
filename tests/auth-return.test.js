@@ -172,7 +172,7 @@ test("the new password goes to the one pinned function, as set_password, with no
 });
 
 test("a recovery link is not handed off on its own; the app stays one press away", function () {
-  assert.match(js, /if \(raw && !expired && !finishesHere\)/);
+  assert.match(js, /var handsOff = raw && !expired && !finishesHere;\s*if \(handsOff\)/);
   assert.match(js, /Set it in the app instead/);
   // After saving, the session is over, so the app is opened with nothing.
   assert.match(js, /button\.href = APP_LINK;/);
@@ -204,3 +204,10 @@ test("the late 'Still here?' line never moves the button (2026-12-07)", function
   assert.match(css, /\.fine\.is-later \.fine-now[^{]*\{[^}]*visibility:\s*hidden/);
 });
 
+test("'Still here? ... blocking the hand-off' is said only after a hand-off was tried (2026-12-07)", function () {
+  // A bare /auth/ ("Nothing to finish here") and an expired link try nothing,
+  // so blaming the browser for a hand-off that never happened is untrue.
+  assert.match(js, /var handsOff = raw && !expired && !finishesHere;/);
+  assert.match(js, /if \(handsOff\) \{\s*try \{ location\.href = target;/);
+  assert.match(js, /if \(!fine \|\| !handsOff\) return;/);
+});

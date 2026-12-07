@@ -150,7 +150,8 @@
   /* A RECOVERY LINK IS FINISHED ON THIS PAGE, so it is not handed off on
      its own: the form is the main path and the button the other way. */
   var finishesHere = type === "recovery" && hasSession && !(errorCode || errorText);
-  if (raw && !expired && !finishesHere) {
+  var handsOff = raw && !expired && !finishesHere;
+  if (handsOff) {
     try { location.href = target; } catch (_error) { /* the button is the answer */ }
   }
   if (finishesHere) setUpNewPassword();
@@ -163,7 +164,8 @@
      32 px up under a pointer aiming at it (2026-12-07). */
   (function () {
     var fine = document.getElementById("fine");
-    if (!fine || finishesHere) return;
+    // nothing was handed off (a bare page, an expired link): no "Still here?"
+    if (!fine || !handsOff) return;
     var now = document.createElement("span");
     now.className = "fine-now";
     now.textContent = fine.textContent;
