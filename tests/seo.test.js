@@ -200,3 +200,11 @@ test("llms.txt says what the app is and links the public pages", function () {
     assert.ok(txt.includes(ORIGIN + p), p);
   });
 });
+
+test("the built pages are exactly what design/ and tools/build-site.mjs make (a fix made only in the HTML would be wiped)", function () {
+  var run = require("node:child_process").spawnSync(process.execPath, [path.join(root, "tools/build-site.mjs"), "--check"], {
+    cwd: root,
+    encoding: "utf8"
+  });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+});

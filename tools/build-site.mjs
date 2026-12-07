@@ -20,7 +20,7 @@
 // the DCLogic class provided is re-implemented once, in site.js, for a plain
 // browser.
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -291,12 +291,26 @@ function build(page) {
     "  </body>\n</html>\n";
 
   const dest = join(ROOT, page.out);
+  // --check writes nothing: it says whether the committed page is exactly what
+  // the build makes, so an edit made only in the built HTML (which the next
+  // run would wipe) is caught by tests/seo.test.js.
+  if (CHECK) {
+    const same = existsSync(dest) && readFileSync(dest, "utf8") === html;
+    return { out: page.out, bytes: html.length, same };
+  }
   mkdirSync(dirname(dest), { recursive: true });
   writeFileSync(dest, html);
-  return { out: page.out, bytes: html.length };
+  return { out: page.out, bytes: html.length, same: true };
 }
 
+const CHECK = process.argv.includes("--check");
+let stale = 0;
 for (const page of PAGES) {
   const r = build(page);
-  console.log(`${r.out.padEnd(20)} ${(r.bytes / 1024).toFixed(1)} KB`);
+  if (!r.same) stale++;
+  console.log(`${r.out.padEnd(20)} ${(r.bytes / 1024).toFixed(1)} KB${CHECK ? (r.same ? "  in step" : "  DIFFERS from its source") : ""}`);
+}
+if (CHECK && stale) {
+  console.error(`${stale} built page(s) differ from design/: edit the artboard or this tool, then run node tools/build-site.mjs`);
+  process.exit(1);
 }
