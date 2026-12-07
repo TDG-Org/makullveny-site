@@ -23,8 +23,23 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// With scripts off download.js never runs, so the page as built carries the
+// direct file of the release download.js knows (KNOWN_RELEASE) on every
+// per-system button and alternate link -- never the GitHub releases page
+// (2026-12-07). tools/refresh-known-release.mjs rebuilds after it moves it.
+const download = createRequire(import.meta.url)(join(ROOT, "download.js"));
+function directDownloads(html) {
+  const groups = download.groupAssets(download.KNOWN_RELEASE.assets);
+  return html.replace(/<a\b[^>]*\bdata-dl-(?:slot|alt)="([^"]+)"[^>]*>/g, (tag, slot) => {
+    const asset = download.resolveSlot(groups, slot);
+    if (!asset) return tag; // leave the releases page as the markup shipped it
+    return tag.replace(/\bhref="[^"]*"/, `href="${asset.url}"`).replace(/\s+target="_blank"/, "");
+  });
+}
 
 // title, meta description, and how deep the page sits from the repository root
 const PAGES = [
@@ -267,6 +282,8 @@ function build(page) {
     /url\((["']?)([a-z0-9._-]+\.(?:jpg|webp|png))\1\)/g,
     `url($1${page.up}assets/site/$2$1)`
   );
+
+  if (page.out === "index.html") body = directDownloads(body);
 
   const html =
     head(page) +

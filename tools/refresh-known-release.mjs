@@ -2,7 +2,8 @@
 // public releases feed, so every Download button is a direct file even when
 // the reader's network cannot reach that feed.
 //
-// Run BY HAND after a release, then commit download.js:
+// Run BY HAND after a release, then commit download.js and index.html (it
+// rebuilds the front page, whose buttons carry the same files with scripts off):
 //
 //   node tools/refresh-known-release.mjs
 //
@@ -13,6 +14,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "download.js");
@@ -59,6 +61,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`download.js already knows ${release.tag_name}.`);
   } else {
     writeFileSync(FILE, after);
-    console.log(`download.js now knows ${release.tag_name}. Run the tests, then commit it.`);
+    // The built front page carries the same files for visitors with scripts
+    // off (tools/build-site.mjs), so it is rebuilt with them.
+    execFileSync(process.execPath, [join(ROOT, "tools", "build-site.mjs")], { stdio: "inherit" });
+    console.log(`download.js and index.html now know ${release.tag_name}. Run the tests, then commit both.`);
   }
 }

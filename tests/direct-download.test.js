@@ -90,3 +90,22 @@ test("the refresh tool rewrites only the known release, and what is written now 
   assert.equal(moved.split("KNOWN-RELEASE:BEGIN")[0], source.split("KNOWN-RELEASE:BEGIN")[0]);
   assert.equal(moved.split("KNOWN-RELEASE:END")[1], source.split("KNOWN-RELEASE:END")[1]);
 });
+
+// With scripts OFF (a blocker, a strict school browser) download.js never runs,
+// so the built page itself must carry the direct file: every per-system button
+// and the portable link were still the GitHub releases PAGE (2026-12-07, the
+// little-bug sweep: tools/walk-site.mjs --modes off).
+test("with scripts off, the page as built already links each system's button to its own file", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const groups = download.groupAssets(download.KNOWN_RELEASE.assets);
+  const links = [...html.matchAll(/<a\b[^>]*\bdata-dl-(?:slot|alt)="([^"]+)"[^>]*>/g)];
+  assert.ok(links.length >= 4, "the download cards are on the page");
+  for (const [tag, slot] of links) {
+    const href = (tag.match(/\bhref="([^"]+)"/) || [])[1];
+    const asset = download.resolveSlot(groups, slot);
+    assert.ok(asset, `the known release has a file for ${slot}`);
+    assert.equal(href, asset.url, `${slot} links its own file`);
+    assert.match(href, DIRECT);
+    assert.doesNotMatch(tag, /target="_blank"/, `${slot}: a file downloads in place, no new tab`);
+  }
+});
