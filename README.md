@@ -28,6 +28,21 @@ Expected URL once Pages has deployed:
 | `i/` | A friend's invite, `/i/#<CODE>` (the app's `src/friendInviteModel.js` `inviteUrl`; `/i/<CODE>` is moved there by `404.html`): the code big, the App Store first, then a computer, and `makullveny://invite/<CODE>` for someone who has the app. Invites are not in a released build yet, so it promises no gift and no code box; the app writes this address into a message only once its `SITE_PAGE_LIVE` is flipped |
 | `room/` | A Study Place's guest door, `/room/#<token>`: someone with no account picks a name and one of seven faces and sits in a Study Team's session. No free text after joining. `?demo=1` shows it with sample people (`&view=room`, `&view=end`, `&place=<key>`, `&endless=1`, `&people=<n>`). `room/studyPlaces.js` and `room/teamNameCheck.js` are byte-for-byte copies of the app's `src/` files. It posts `{ verb, ... }` to ONE keyless edge function, `mak-room` (`verify_jwt` off, like `mak-share` for `read/`; the app repo's `supabase/functions/mak-room`), and never sends an `apikey` or `Authorization` header: `room/config.js` holds that address and no key. **Not live until `mak-room` is deployed** (until then the page says "This room is not open any more.") On an iPhone or iPad the door also offers **Open in the Makullveny app** (`makullveny://room/<token>`, tried only when pressed; after 1.5 s with the page still in view one line says "Don't have the app? Join right here."). `.well-known/apple-app-site-association` claims `/room/*` for the app's universal links, which do nothing until the app ships the Associated Domains entitlement (`tests/app-site-association.test.js`) |
 
+## Search and share cards
+
+Every public page (the nine in `sitemap.xml`) has its own title, description
+and canonical address on `https://www.makullveny.com`, one `<h1>`, and the
+same share card: `assets/og-card.jpg`, a real 1200x630 capture of Selah with
+the focus timer. The four built pages get theirs from `tools/build-site.mjs`
+(which also writes the front page's JSON-LD: TDG, the website, the iPhone app
+and the desktop app, from facts the page states and never a rating or a
+review), `terms/` from `tools/build-terms.mjs`, and the rest are written by
+hand. `robots.txt` welcomes everything but the site's own `design/`,
+`tools/` and `tests/`; every private link (`room/`, `read/`, `u/`,
+`profile/`, the invites) is `noindex` instead of blocked, so a crawler can
+read that. `llms.txt` is the plain summary for AI answers. A new public page
+goes in the sitemap and in `tests/seo.test.js`, which checks all of it.
+
 ## How the three pages are made
 
 The pages were designed on a Claude Design canvas, and their sources are the
