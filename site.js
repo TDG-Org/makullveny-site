@@ -805,6 +805,38 @@
       }
     }
 
+    // THE POINTER WITHOUT THE DIALOG (owner, 2026-12-07: "we use to have
+    // something like that but im not sure where it went"). Only the Windows
+    // dialog raised the pointer, and since 2026-10-30 a Mac or Linux press goes
+    // straight to the file with no dialog -- so those readers never saw it, and
+    // a download that starts as one small icon in the toolbar looked like
+    // nothing happened. A press that starts a FILE (never the releases page,
+    // never a phone) now raises the same pointer on its own: it leaves after
+    // WHERE_MS, on Escape, or on the next press anywhere else.
+    var WHERE_MS = 12000;
+    var whereTimer = 0;
+    var whereAlone = false;
+    function startsFile(link) {
+      if (!link || link.hasAttribute("target")) return false;
+      return /\.(?:dmg|exe|msi|appimage|deb|zip)(?:[?#]|$)/i.test(link.getAttribute("href") || "");
+    }
+    function dropPointer() {
+      clearTimeout(whereTimer);
+      if (whereAlone) showWhere(false);
+      whereAlone = false;
+    }
+    function pointAtDownload() {
+      if (!where) return;
+      clearTimeout(whereTimer);
+      showWhere(false); // a second press replays the arrival
+      showWhere(true);
+      whereAlone = true;
+      whereTimer = setTimeout(dropPointer, WHERE_MS);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") dropPointer();
+    });
+
     // On a short or narrow screen the pointer's card lands on the dialog's top
     // right corner, over its close button. Only then, the dialog steps down
     // below the card -- a move of its own, not a jump -- and back on reopening.
@@ -879,6 +911,7 @@
         li.appendChild(copy);
       });
       warnStop = stops[0];
+      dropPointer(); // the dialog owns the pointer from here
       setStage(false);
       if (typeof guide.showModal === "function") guide.showModal();
       else guide.setAttribute("open", "");
@@ -961,7 +994,16 @@
 
     document.addEventListener("click", function (e) {
       var hit = e.target.closest && e.target.closest("[data-dl-get]");
-      if (!hit) return;
+      // download.js shows one of the phone / tablet notes when the reader is
+      // on one: a phone gets no file, so no pointer and no Windows guide.
+      var phone = [].some.call(document.querySelectorAll("[data-dl-mobile]"), function (n) { return !n.hidden; });
+      if (!hit) {
+        // The other ways to a file: "Portable build" and its siblings.
+        var alt = e.target.closest && e.target.closest("[data-dl-alt]");
+        if (alt && !phone && startsFile(alt)) pointAtDownload();
+        else if (!guide || !guide.open) dropPointer();
+        return;
+      }
       var here = hit.closest(".dl-stop");
       var within = hit.closest(".dl-trail");
       var plat = within && within.getAttribute("data-plat");
@@ -969,15 +1011,15 @@
       // relating to downloading for mac, keep for windows"). The Mac build is
       // signed by Apple, so its button goes straight to the file.
       var stops = within ? [].slice.call(within.querySelectorAll("[data-dl-warn]")) : [];
-      // download.js shows one of the phone / tablet notes when the reader is
-      // on one; any of them showing means no Windows guide.
-      var onPhone = [].some.call(document.querySelectorAll("[data-dl-mobile]"), function (n) { return !n.hidden; });
+      var onPhone = phone;
       if (guide && figs && stops.length && !onPhone && plat === "win") {
         e.preventDefault();
         aimAt(hit);
         openGuide(plat, stops);
         return;
       }
+      if (!onPhone && startsFile(hit)) pointAtDownload();
+      else dropPointer();
       goTo(here && here.nextElementSibling);
     });
   })();

@@ -1420,7 +1420,19 @@
     .dl-where-card span b { display:inline; font:inherit; font-weight:700; color:#f0c88f; margin:0; }
     .dl-where-ico { display:inline-grid; place-items:center; width:22px; height:22px; margin:0 1px; vertical-align:-6px;
       border-radius:6px; background:rgba(255,245,225,.12); border:1px solid rgba(255,236,203,.25); color:#f7ead6; font-style:normal; }
-    @media (prefers-reduced-motion:reduce) { .dl-where-arrow, .dl-where-card { animation:none; } }
+    /* The arrow DRAWS itself toward the toolbar, its head lands, then a ring
+       keeps pinging at the tip while the whole arrow bobs (owner, 2026-12-07:
+       "a cool animated arrow"). Every part rests visible, so with reduced
+       motion it is simply a still arrow. */
+    .dl-where-arrow { overflow:visible; }
+    .dl-where-line, .dl-where-head { stroke-dasharray:1; stroke-dashoffset:0; }
+    .dl-where-line { animation:dl-where-draw .55s cubic-bezier(.3,.7,.2,1) .12s backwards; }
+    .dl-where-head { animation:dl-where-draw .28s cubic-bezier(.3,.7,.2,1) .6s backwards; }
+    @keyframes dl-where-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+    .dl-where-ping { opacity:0; transform-box:fill-box; transform-origin:center;
+      animation:dl-where-ping 1.6s cubic-bezier(.2,.6,.3,1) .9s infinite; }
+    @keyframes dl-where-ping { 0% { opacity:.9; transform:scale(.5); } 70%,100% { opacity:0; transform:scale(2.3); } }
+    @media (prefers-reduced-motion:reduce) { .dl-where-arrow, .dl-where-card, .dl-where-line, .dl-where-head, .dl-where-ping { animation:none; } }
     .dl-guide-x { position:absolute; top:14px; right:14px; width:38px; height:38px; padding:0; border-radius:50%; cursor:pointer;
       display:grid; place-items:center; border:1px solid var(--line-soft); background:rgba(255,245,225,.06); color:rgba(247,234,214,.8); }
     .dl-guide-x:hover { background:rgba(255,245,225,.12); }
@@ -2846,7 +2858,7 @@
          right of the viewport is directly under the browser's toolbar. site.js words
          the line for the browser it can recognise. -->
     <div class="dl-where" popover="manual" data-dl-where hidden>
-      <svg class="dl-where-arrow" width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true"><path d="M14 84C18 62 47 36 64 11" stroke="#ff9a3c" stroke-width="6" stroke-linecap="round"/><path d="M43 16 66 8 66 32" stroke="#ff9a3c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="dl-where-arrow" width="88" height="88" viewBox="0 0 88 88" fill="none" aria-hidden="true"><circle class="dl-where-ping" cx="65" cy="9" r="9" stroke="#ffc58a" stroke-width="2.5"/><path class="dl-where-line" pathLength="1" d="M14 84C18 62 47 36 64 11" stroke="#ff9a3c" stroke-width="6" stroke-linecap="round"/><path class="dl-where-head" pathLength="1" d="M43 16 66 8 66 32" stroke="#ff9a3c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="dl-where-card" role="status">
         <b>Your download is up here</b>
         <span data-dl-where-say>Open it from here when it&#8217;s done.</span>
