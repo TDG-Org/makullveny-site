@@ -153,7 +153,7 @@
      names -- the page colour that survived in five files.
 
      Index 0 is null because 0 is NOT an avatar: it is "this writer never chose
-     one", which is a real state with its own rendering (the initial letter). */
+     one", which is a real state with its own rendering (the dove). */
   var AVATAR_ART = [
     null,
     "mak-avatar-1-turtle-duck.png",
@@ -162,8 +162,13 @@
     "mak-avatar-4-glider.png",
     "mak-avatar-5-tree.png",
     "mak-avatar-6-jellyfish.png",
-    "mak-avatar-7-mushroom.png"
+    "mak-avatar-7-mushroom.png",
+    "mak-avatar-8-dove.png"
   ];
+  /* The dove is what a writer who never chose is drawn as (owner,
+     2026-12-08), the same as in the app. A site without the file uncovers
+     the letter (below), never a broken image. */
+  var DEFAULT_AVATAR_ID = 8;
 
   /* ── WHY SOMEBODY REPORTS A PAGE ──────────────────────────────────────────
      Short, concrete, and every one of them is something a moderator can act
@@ -711,7 +716,7 @@
       if (state.byline) {
         var author = make("div", "pbs-author");
         var avatar = make("span", "pbs-avatar");
-        var art = state.avatarId ? AVATAR_ART[state.avatarId] : null;
+        var art = AVATAR_ART[state.avatarId || DEFAULT_AVATAR_ID] || null;
         if (art && avatarBase) {
           /* The letter is drawn FIRST and the image sits on top of it, so a
              missing file uncovers the letter instead of showing a broken-image

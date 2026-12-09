@@ -900,30 +900,25 @@ test("a refresh updates tiles in place: nobody is drawn twice, and whoever left 
 test("the disc behind each animal is the avatar's own pale ground, as in the app", function () {
   // Owner, 2026-11-18: "that background is part of the avatar!" The seven
   // colours are the app's (src/avatarChoices.js `ground`), by the same digit.
-  assert.deepEqual(R.AVATAR_GROUNDS, { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db" });
+  assert.deepEqual(R.AVATAR_GROUNDS, { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db", 8: "#dcd2f2" });
   var js = fs.readFileSync(path.join(ROOT, "room", "room.js"), "utf8");
   assert.match(js, /disc\.style\.setProperty\("--rm-face-ground", ground\)/);
   var css = fs.readFileSync(path.join(ROOT, "room", "room.css"), "utf8");
   assert.match(css, /\.rm-face \{[^}]*background: var\(--rm-face-ground, #2f241b\);/);
 });
 
-test("avatar 0 is a default animal from the seed: one of the seven, the same every time, never a letter", function () {
+test("avatar 0 is the dove (the app's default face since 2026-12-08), the same for every seed, never a letter", function () {
   [1, 2, 3, 4, 5, 6, 7].forEach(function (id) {
     assert.equal(R.faceId(id, "anything"), id);
     assert.ok(fs.existsSync(path.join(ROOT, "room", "avatars", R.AVATAR_FILES[id])), R.AVATAR_FILES[id]);
   });
+  assert.ok(fs.existsSync(path.join(ROOT, "room", "avatars", R.AVATAR_FILES[8])), R.AVATAR_FILES[8]);
+  assert.equal(R.AVATAR_GROUNDS[8], "#dcd2f2");
   var seeds = ["makullveny", "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "", null, "Zed"];
   seeds.forEach(function (seed) {
-    var id = R.faceId(0, seed);
-    assert.ok(id >= 1 && id <= 7, String(seed));
-    assert.equal(R.faceId(0, seed), id);
-    assert.equal(R.faceId(99, seed), id, "an id this page has no picture for is the default too");
+    assert.equal(R.faceId(0, seed), 8, String(seed));
+    assert.equal(R.faceId(99, seed), 8, "an id this page has no picture for is the default too");
   });
-  // The app's own rule (src/avatarChoices.js defaultAvatarId, FNV-1a): pinned by hand.
-  assert.equal(R.faceId(0, "makullveny"), R.faceId(0, " MAKULLVENY "));
-  var spread = {};
-  for (var i = 0; i < 70; i += 1) spread[R.faceId(0, "seed-" + i)] = true;
-  assert.equal(Object.keys(spread).length, 7, "all seven animals are reachable");
   assert.doesNotMatch(source, /charAt\(0\)/, "no initial is ever drawn");
 });
 

@@ -99,13 +99,14 @@
     4: "mak-avatar-4-glider.png",
     5: "mak-avatar-5-tree.png",
     6: "mak-avatar-6-jellyfish.png",
-    7: "mak-avatar-7-mushroom.png"
+    7: "mak-avatar-7-mushroom.png",
+    8: "mak-avatar-8-dove.png"
   };
   /* The pale disc behind each animal is PART of the avatar (the app's
      src/avatarChoices.js `ground`; owner, 2026-11-18: "that background is
      part of the avatar!"). Same seven colours, by the same digit. */
-  var AVATAR_GROUNDS = { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db" };
-  var AVATAR_NAMES = { 1: "Turtle duck", 2: "Frog", 3: "Duck on water", 4: "Glider", 5: "Tree", 6: "Jellyfish", 7: "Mushroom" };
+  var AVATAR_GROUNDS = { 1: "#dcefdc", 2: "#dff0d8", 3: "#cfe3f4", 4: "#e3eef8", 5: "#e6f0dc", 6: "#f6dcec", 7: "#f8e7db", 8: "#dcd2f2" };
+  var AVATAR_NAMES = { 1: "Turtle duck", 2: "Frog", 3: "Duck on water", 4: "Glider", 5: "Tree", 6: "Jellyfish", 7: "Mushroom", 8: "Dove" };
 
   var WORDS = {
     gone: "This room is not open any more.",
@@ -355,18 +356,15 @@
   }
 
   /* avatar_id 1..7 is that face. Anything else (0 = "never picked") still
-     HAS a face: one of the seven from the seed, by the app's own rule
-     (src/avatarChoices.js defaultAvatarId, FNV-1a). Never a letter. */
+     HAS a face: the dove (8), the app's own rule since 2026-12-08 (owner:
+     "make dove (bird) default avatar"; src/avatarChoices.js defaultAvatarId).
+     The dove is drawn, never stored or offered as a pick. Never a letter.
+     The seed is kept so no caller changes. */
+  var DEFAULT_FACE = 8;
   function faceId(avatarId, seed) {
     var n = Math.floor(Number(avatarId));
     if (n >= 1 && n <= 7) return n;
-    var key = String(seed == null ? "" : seed).trim().toLowerCase() || "makullveny";
-    var hash = 2166136261;
-    for (var i = 0; i < key.length; i += 1) {
-      hash ^= key.charCodeAt(i);
-      hash = Math.imul(hash, 16777619) >>> 0;
-    }
-    return (hash % 7) + 1;
+    return DEFAULT_FACE;
   }
 
   function avatarSrc(id, base) {
