@@ -435,9 +435,17 @@
 
   // Never "0 studying", never a room of one: three or more, a known place,
   // not locked. Fullest first.
-  function publicSessions(rows) {
+  // `nowMs` (2026-12-07, "who is studying now" never outlives the session): a
+  // row whose shared end has passed is not shown, however recent the read.
+  // An endless room has no end and stays.
+  function publicSessions(rows, nowMs) {
+    const at = Number(nowMs);
+    const ended = (r) => {
+      const end = Date.parse(r.endsAt || "");
+      return Number.isFinite(at) && Number.isFinite(end) && r.endless !== true && end <= at;
+    };
     return (Array.isArray(rows) ? rows : [])
-      .filter((r) => isPlainObject(r) && r.lockInId && placeKey(r.place) && r.locked !== true && Number(r.count) >= PUBLIC_MIN_PEOPLE)
+      .filter((r) => isPlainObject(r) && r.lockInId && placeKey(r.place) && r.locked !== true && Number(r.count) >= PUBLIC_MIN_PEOPLE && !ended(r))
       .map((r, index) => ({ r, index }))
       .sort((a, b) => Number(b.r.count) - Number(a.r.count) || a.index - b.index)
       .map((entry) => entry.r);
