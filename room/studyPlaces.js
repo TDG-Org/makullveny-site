@@ -71,16 +71,25 @@
     })
   });
 
-  function place(key, name, inName, theme, line) {
-    return Object.freeze({ key, name, inName, theme, line, free: true });
+  function place(key, name, inName, theme, line, emoji) {
+    return Object.freeze({ key, name, inName, theme, line, emoji, free: true });
   }
 
+  /* EACH ROOM'S EMOJI (owner, 2026-12-11: "show a train emoji with that
+   * button, and have matching emojis for each inside theme too, for their
+   * titles"). Kept HERE, with the name, so no second table can drift. It
+   * goes before the room's name wherever the name is a title or a way back,
+   * always as its own aria-hidden span (emojiNode below): a screen reader
+   * hears the name once and no emoji. Unicode 6 or older only, so nothing
+   * draws as an empty box on Windows 10 or an older iPhone
+   * (tests/studyPlaceEmoji.test.js). The Cabin is a house in its garden: the
+   * hut (U+1F6D6) is Unicode 13 and Windows 10 has no picture for it. */
   const PLACES = Object.freeze([
-    place("cabin", "The Cabin", "the Cabin", "cozy-cabin", "By the fire, snow at the window"),
-    place("reading-room", "The Reading Room", "the Reading Room", "woodland-library", "Tall shelves, green lamps, rain on the glass"),
-    place("night-train", "The Night Train", "the Night Train", "night-train", "A window seat, lights passing in the dark"),
-    place("rainy-cafe", "The Rainy Café", "the Rainy Café", "rainy-cafe", "A long table, warm cups, rain outside"),
-    place("lantern-study", "The Lantern Study", "the Lantern Study", "lantern-study", "Paper lanterns and a quiet night garden")
+    place("cabin", "The Cabin", "the Cabin", "cozy-cabin", "By the fire, snow at the window", "\u{1F3E1}"),
+    place("reading-room", "The Reading Room", "the Reading Room", "woodland-library", "Tall shelves, green lamps, rain on the glass", "\u{1F4DA}"),
+    place("night-train", "The Night Train", "the Night Train", "night-train", "A window seat, lights passing in the dark", "\u{1F682}"),
+    place("rainy-cafe", "The Rainy Café", "the Rainy Café", "rainy-cafe", "A long table, warm cups, rain outside", "\u2615"),
+    place("lantern-study", "The Lantern Study", "the Lantern Study", "lantern-study", "Paper lanterns and a quiet night garden", "\u{1F3EE}")
   ]);
   const KEYS = Object.freeze(PLACES.map((p) => p.key));
   const DEFAULT_PLACE = "cabin";
@@ -109,6 +118,41 @@
     const key = placeKey(value);
     if (!key) return "";
     return options && options.portrait === true ? ART[key].portrait : ART[key].landscape;
+  }
+
+  // The room's emoji ("" for no room).
+  function emojiFor(value) {
+    const where = placeFor(value);
+    return where ? where.emoji : "";
+  }
+
+  /* The emoji as a node to put before the name: an aria-hidden span, so the
+   * name is all a screen reader says. `doc` is the caller's document (this
+   * file never reaches for one); null when there is no room or no doc. */
+  function emojiNode(doc, value) {
+    const emoji = emojiFor(value);
+    if (!emoji || !doc || typeof doc.createElement !== "function") return null;
+    const span = doc.createElement("span");
+    span.className = "mk-place-emoji";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = emoji;
+    return span;
+  }
+
+  /* A label that is the room's name or a way back to it: the emoji, then the
+   * words. Writes only when what it says changed (a beat repaints the pill
+   * every few seconds), and returns the node. */
+  function labelWithEmoji(doc, node, value, words) {
+    if (!node) return node;
+    const text = String(words == null ? "" : words);
+    const emoji = emojiFor(value);
+    const said = `${emoji}|${text}`;
+    if (node.dataset && node.dataset.placeLabel === said && node.textContent === (emoji ? `${emoji} ${text}` : text)) return node;
+    const span = emojiNode(doc, value);
+    if (span && doc && typeof doc.createTextNode === "function") node.replaceChildren(span, doc.createTextNode(` ${text}`));
+    else node.textContent = text;
+    if (node.dataset) node.dataset.placeLabel = said;
+    return node;
   }
 
   function cardFor(value) {
@@ -561,6 +605,9 @@
     freshReactions,
     localDay,
     pingFor,
+    emojiFor,
+    emojiNode,
+    labelWithEmoji,
     PUBLIC_MIN_PEOPLE,
     publicSessions,
     OPENING_MAX,
