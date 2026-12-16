@@ -283,6 +283,40 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
 .gd-traps { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
 .gd-sub { margin: 22px 0 10px; font: 700 13px/1.4 var(--ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-muted); }
 .gd-terms { display: grid; gap: 8px; margin-bottom: 18px; }
+/* "Explain it simpler": the plain words in place of the book's */
+.gd-switch {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 8px; padding: 0 4px;
+  border: 0; background: transparent; color: var(--paper-ink); font: 700 14px/1.2 var(--ui); cursor: pointer;
+}
+.gd-switch-track {
+  position: relative; flex: 0 0 auto; width: 44px; height: 26px; border-radius: 999px;
+  background: var(--paper-line); border: 1px solid var(--paper-muted); transition: background-color 0.2s ease;
+}
+.gd-switch-track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--paper-ink); transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.gd-switch[aria-checked="true"] .gd-switch-track { background: var(--paper-accent); border-color: var(--paper-accent); }
+.gd-switch[aria-checked="true"] .gd-switch-track::after { transform: translateX(18px); background: #fffaf1; }
+.gd-switch:hover .gd-switch-track { border-color: var(--paper-accent); }
+/* a part's ideas in order: down the page on a phone, across on a computer */
+.gd-timeline-box { margin: 0 0 20px; }
+.gd-timeline-box .gd-sub { margin-top: 0; }
+.gd-timeline { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.gd-tl-step { position: relative; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; }
+.gd-tl-step::before {
+  content: ""; position: absolute; left: 14px; top: 30px; bottom: -14px; width: 2px;
+  background: color-mix(in srgb, var(--slot, var(--slot-0)) 55%, var(--paper));
+}
+.gd-tl-step:last-child::before { display: none; }
+.gd-tl-dot {
+  position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--slot, var(--slot-0)); background: color-mix(in srgb, var(--slot, var(--slot-0)) 18%, var(--paper));
+  color: var(--paper-ink); font: 700 13px/1 var(--ui);
+}
+.gd-tl-words { display: grid; gap: 2px; padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
+.gd-tl-title { font-weight: 600; font-size: 17px; line-height: 1.35; }
+.gd-tl-line { font-size: 15px; line-height: 1.45; color: var(--paper-muted); }
 .gd-term { border: 1px solid var(--paper-line); border-radius: 12px; background: #fffaf1; }
 .gd-term-head {
   list-style: none; cursor: pointer; min-height: 48px; padding: 10px 40px 10px 14px; position: relative;
@@ -432,6 +466,9 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
 
 /* ── a computer ─────────────────────────────────────────────────────── */
 @media (min-width: 760px) {
+  .gd-timeline { grid-auto-flow: column; grid-auto-columns: minmax(130px, 1fr); gap: 0; overflow-x: auto; padding-bottom: 6px; }
+  .gd-tl-step { grid-template-columns: 1fr; align-content: start; row-gap: 6px; padding-right: 12px; }
+  .gd-tl-step::before { left: 30px; right: 0; top: 14px; bottom: auto; width: auto; height: 2px; }
   .gd-cover-wrap { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 40px; padding-top: 22px; }
   .gd-cover { width: 260px; }
   .gd-cover-side { justify-items: start; text-align: left; }

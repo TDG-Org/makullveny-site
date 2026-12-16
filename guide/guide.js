@@ -94,7 +94,7 @@
     var concepts = objs(g.concepts, 600).map(function (c) {
       return {
         id: id(c.id), unitId: inUnit(c.unitId), term: str(c.term, 120),
-        definition: str(c.definition, 600), details: str(c.details, 1500),
+        definition: str(c.definition, 600), plain: str(c.plain, 500), details: str(c.details, 1500),
         examples: strs(c.examples, 300, 8), refs: strs(c.refs, 120, 12)
       };
     }).filter(function (c) { return c.term; });
@@ -152,11 +152,22 @@
       };
     });
 
+    // A part's ideas in order (2026-12-16): what the app's Learn draws as a line
+    // of numbered steps. One with no part, or under two steps, has no order.
+    var timelines = objs(g.timelines, 24).map(function (t) {
+      return {
+        unitId: inUnit(t.unitId), name: str(t.name, 120),
+        steps: objs(t.steps, 12).map(function (s) {
+          return { title: str(s.title, 160), line: str(s.line, 300) };
+        }).filter(function (s) { return s.title; })
+      };
+    }).filter(function (t) { return t.unitId && t.steps.length >= 2; });
+
     return {
       title: str(g.title, 120) || "Study Guide",
       className: str(g.className, 120),
       units: units, concepts: concepts, cards: cards, quiz: quiz,
-      contrasts: contrasts, memorize: memorize, lessons: lessons
+      contrasts: contrasts, memorize: memorize, lessons: lessons, timelines: timelines
     };
   }
 
@@ -400,7 +411,7 @@
 
   // ── tabs ─────────────────────────────────────────────────────────────
   var TABS = [
-    { key: "learn", label: "Learn", has: function (g) { return g.units.length && (Object.keys(g.lessons).length || g.concepts.length); } },
+    { key: "learn", label: "Learn", has: function (g) { return g.units.length && (Object.keys(g.lessons).length || g.concepts.length || g.timelines.length); } },
     { key: "cards", label: "Cards", has: function (g) { return g.cards.length; } },
     { key: "quiz", label: "Quiz", has: function (g) { return g.quiz.length; } },
     { key: "mixups", label: "Mix-ups", has: function (g) { return g.contrasts.length; } },
@@ -461,6 +472,44 @@
   }
 
   // ── Learn ────────────────────────────────────────────────────────────
+  // "Explain it simpler": one choice for every guide opened in this browser.
+  var SIMPLER_KEY = "makullveny.guide.simpler";
+  var simpler = (function () {
+    try { return window.localStorage.getItem(SIMPLER_KEY) === "1"; } catch (_e) { return false; }
+  })();
+  function simplerSwitch() {
+    var b = button("gd-switch", null, function () {
+      simpler = !simpler;
+      try { window.localStorage.setItem(SIMPLER_KEY, simpler ? "1" : "0"); } catch (_e) { /* kept for this visit */ }
+      paintView();
+      var next = document.querySelector(".gd-switch");
+      if (next) next.focus({ preventScroll: true });
+    });
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", String(simpler));
+    b.appendChild(el("span", "gd-switch-track"));
+    b.appendChild(el("span", "", "Explain it simpler"));
+    return b;
+  }
+  function timelineBlock(t, unit) {
+    var box = el("section", "gd-timeline-box");
+    box.appendChild(el("h4", "gd-sub", t.name || "In order"));
+    var ol = el("ol", "gd-timeline");
+    ol.setAttribute("data-slot", String(unit.color));
+    t.steps.forEach(function (s, i) {
+      var li = el("li", "gd-tl-step");
+      var dot = el("span", "gd-tl-dot", String(i + 1));
+      dot.setAttribute("aria-hidden", "true");
+      li.appendChild(dot);
+      var words = el("span", "gd-tl-words");
+      words.appendChild(el("span", "gd-tl-title", s.title));
+      if (s.line) words.appendChild(el("span", "gd-tl-line", s.line));
+      li.appendChild(words);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    return box;
+  }
   function viewLearn(view) {
     var g = state.guide;
     if (!state.unit || !g.units.some(function (u) { return u.id === state.unit; })) state.unit = g.units[0].id;
@@ -475,6 +524,7 @@
     page.appendChild(head);
     if (lesson && lesson.bigPicture) page.appendChild(el("p", "gd-lead", lesson.bigPicture));
     else if (unit.purpose) page.appendChild(el("p", "gd-lead", unit.purpose));
+    g.timelines.forEach(function (t) { if (t.unitId === unit.id) page.appendChild(timelineBlock(t, unit)); });
     if (lesson && lesson.steps.length) {
       var ol = el("ol", "gd-steps");
       lesson.steps.forEach(function (s) {
@@ -504,12 +554,15 @@
     var words = g.concepts.filter(function (c) { return c.unitId === unit.id; });
     if (words.length) {
       page.appendChild(el("h4", "gd-sub", "Key words"));
+      // Only a guide that carries plain words has the switch.
+      if (g.concepts.some(function (c) { return c.plain; })) page.appendChild(simplerSwitch());
       var dl = el("div", "gd-terms");
       words.forEach(function (c) {
         var d = el("details", "gd-term");
         var s = el("summary", "gd-term-head");
         s.appendChild(el("span", "gd-term-word", c.term));
-        if (c.definition) s.appendChild(el("span", "gd-term-def", c.definition));
+        var meaning = simpler && c.plain ? c.plain : c.definition;
+        if (meaning) s.appendChild(el("span", "gd-term-def", meaning));
         d.appendChild(s);
         var more = el("div", "gd-term-more");
         if (c.details) more.appendChild(el("p", "", c.details));

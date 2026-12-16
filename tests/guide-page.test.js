@@ -63,7 +63,7 @@ test("shapeGuide keeps a hostile guide as plain text and drops what it does not 
   });
   assert.equal(g.title, "<script>alert(1)</script>", "kept as text; the page only ever sets textContent");
   assert.equal(g.className, "Biology");
-  assert.deepEqual(Object.keys(g).sort(), ["cards", "className", "concepts", "contrasts", "lessons", "memorize", "quiz", "title", "units"]);
+  assert.deepEqual(Object.keys(g).sort(), ["cards", "className", "concepts", "contrasts", "lessons", "memorize", "quiz", "timelines", "title", "units"]);
   assert.equal(g.units.length, 1);
   assert.equal(g.units[0].id, "u1img", "an id is letters and digits only");
   assert.equal(g.units[0].color, 0, "an unknown colour slot falls back");
@@ -87,6 +87,23 @@ test("shapeGuide caps sizes, and a junk answer is an empty guide, never a throw"
     assert.equal(empty.title, "Study Guide");
     assert.equal(empty.cards.length, 0);
   });
+});
+
+test("plain words and timelines (2026-12-16): shown as words, capped, and only for a real part", function () {
+  var g = G.shapeGuide({
+    units: [{ id: "u1", title: "Ruth" }],
+    concepts: [{ id: "c1", unitId: "u1", term: "Moab", definition: "A land", plain: "<b>The place they moved to</b>" }, { term: "Old one", definition: "No plain words" }],
+    timelines: [
+      { unitId: "u1", name: "The road", steps: [{ title: "Famine", line: "No bread" }, { title: "Moab" }, { line: "no title" }, "junk"] },
+      { unitId: "nowhere", name: "Lost", steps: [{ title: "A" }, { title: "B" }] },
+      { unitId: "u1", name: "One step", steps: [{ title: "A" }] }
+    ]
+  });
+  assert.equal(g.concepts[0].plain, "<b>The place they moved to</b>");
+  assert.equal(g.concepts[1].plain, "");
+  assert.equal(g.timelines.length, 1);
+  assert.deepEqual(g.timelines[0].steps, [{ title: "Famine", line: "No bread" }, { title: "Moab", line: "" }]);
+  assert.deepEqual(G.shapeGuide({}).timelines, []);
 });
 
 test("memorize tiers are whole numbers 0..3; anything else hides nothing", function () {
@@ -190,6 +207,7 @@ test("the demo guide is the Story of Ruth sample, already stripped by the server
   assert.equal(g.cards.length, 28);
   assert.equal(g.quiz.length, 24);
   assert.equal(g.memorize.length, 1);
+  assert.ok(g.timelines.length >= 1, "the sample's timeline is in the demo");
   assert.doesNotMatch(JSON.stringify(d), /"(sources|progress|userId|user_id|email|savedFrom|classId|dueAt|url)"/);
   assert.deepEqual(Object.keys(d).sort(), ["author", "guide", "ok", "updatedAt"]);
 });
