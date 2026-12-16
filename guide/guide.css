@@ -451,8 +451,10 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
 @media (max-width: 520px) {
   .gd-cover { width: min(232px, 62vw); }
   .gd-cover-wrap { gap: 18px; }
-  .gd-tabs { display: grid; grid-template-columns: repeat(var(--tabs, 5), 1fr); gap: 4px; padding: 6px; margin: 0 -6px; }
-  .gd-tab { padding: 0 2px; font-size: 13px; }
+  /* Each tab as wide as its own word plus the same air: equal columns left
+     "Memorize" touching its edges. */
+  .gd-tabs { display: flex; gap: 4px; padding: 6px; margin: 0 -6px; }
+  .gd-tab { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
   .gd-top { grid-template-columns: 1fr auto; }
   .gd-brand { display: none; }
   .gd-person-name { max-width: 13ch; }
