@@ -37,6 +37,10 @@
       way (the app's parseInvite accepts both shapes); i/invite.js checks the
       code against the app's alphabet before it is used anywhere.
 
+      A SHARED STUDY GUIDE (2026-12-16): /guide/<token> moves to
+      /guide/#<token>. The token is 43 base64url characters and its case
+      matters, so it is moved exactly as it is.
+
       A TEAM PAGE AND A SCHOOL BOARD (2026-10-06): /team/<slug> and
       /school/<slug> move to /team/#<slug> and /school/#<slug>. The slug is
       still percent-encoded here (a name may hold any letter); team/page.js
@@ -55,6 +59,8 @@
         if (m) { window.location.replace("/t/#" + m[1].replace("-", "").toUpperCase()); return; }
         m = /^\/i\/([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(path);
         if (m) { window.location.replace("/i/#" + m[1].replace("-", "").toUpperCase()); return; }
+        m = /^\/guide\/([A-Za-z0-9_-]{43})\/?$/.exec(path);
+        if (m) { window.location.replace("/guide/#" + m[1]); return; }
         m = /^\/(team|school)\/([^\/?#]{8,180})\/?$/.exec(path);
         if (m) window.location.replace("/" + m[1] + "/#" + m[2]);
       })();

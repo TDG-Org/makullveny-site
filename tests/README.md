@@ -47,6 +47,17 @@ the five-week month, one not-found sentence, and that `404.html` moves an old
 `/g/<token>` link (the app's shape before 2026-09-30) to `/g/#<token>` and
 nothing else — run through the 404's real inline script.
 
+### `guide-page.test.js` — a shared Study Guide (`guide/`)
+
+A Study Guide link, `https://www.makullveny.com/guide/#<token>`, made in the
+app. Pins the 43-character token, the app deep link, the one pinned origin,
+`shapeGuide` keeping a hostile guide as plain text and dropping every key it
+does not draw, the size caps, an author's username refused (never cleaned)
+when it is not a username, one wording for a stopped or hidden link, a
+progress key that never holds the token, steady quiz order, no HTML from a
+string in `guide.js`, the strict CSP and `noindex`, the `404.html` route and
+the stripped demo guide.
+
 ### `room-page.test.js` — a Study Place's guest door (`room/`)
 
 `https://www.makullveny.com/room/#<token>`, the link a Study Team member
