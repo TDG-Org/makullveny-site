@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-itunes-app" content="app-id=6822058954">
+    <!--
+      A SHARED STUDY GUIDE (guide/, 2026-12-16). Made in Makullveny and shared
+      as https://www.makullveny.com/guide/#<token>; 404.html moves
+      /guide/<token> here. guide.js says how it works and why.
+
+      SAME RULES AS read/, u/ and account/: NO KEY OF ANY KIND. The page posts
+      to two functions at the ONE pinned origin (mak-guide to open, save and
+      report; mak-web-signup to sign in), with no apikey and no Authorization
+      header. A shared guide is a stranger's text: the CSP allows no inline
+      script or style, no image from anywhere but this site, no frame and no
+      form action, and guide.js never parses any of it as HTML.
+    -->
+    <title>A Study Guide on Makullveny</title>
+    <meta name="description" content="A Study Guide made in Makullveny: learn it, flip the cards, take the quiz. Free, in your browser.">
+    <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Makullveny">
+    <meta property="og:title" content="A Study Guide on Makullveny">
+    <meta property="og:description" content="Learn it, flip the cards, take the quiz. Free, in your browser.">
+    <meta property="og:image" content="https://www.makullveny.com/assets/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../account/me.css">
+    <link rel="stylesheet" href="./guide.css">
+  </head>
+  <body>
+    <header class="gd-top">
+      <div class="gd-top-side" id="gdAuthor"></div>
+      <a class="gd-brand" href="../" aria-label="Makullveny"><img src="../assets/site/mark.webp" alt="" width="26" height="26"><span>Makullveny</span></a>
+      <div class="gd-top-side gd-top-right" id="gdViewer"></div>
+    </header>
+
+    <main class="gd-main">
+      <section class="gd-loading" id="gdLoading" aria-live="polite">
+        <div class="gd-book-ghost" aria-hidden="true"></div>
+        <p>Opening the guide…</p>
+      </section>
+
+      <section class="gd-problem" id="gdProblem" hidden aria-live="polite">
+        <div class="gd-problem-card">
+          <img src="../assets/icons/apple-touch-icon.png" width="64" height="64" alt="">
+          <h1 id="gdProblemTitle"></h1>
+          <p id="gdProblemLine"></p>
+          <button class="gd-btn gd-btn-primary" id="gdRetry" type="button" hidden>Try again</button>
+          <a class="gd-btn gd-btn-quiet" href="../">What is Makullveny?</a>
+        </div>
+      </section>
+
+      <div id="gdGuide" hidden>
+        <section class="gd-cover-wrap" aria-labelledby="gdTitle">
+          <div class="gd-cover">
+            <div class="gd-spine" aria-hidden="true"></div>
+            <div class="gd-cover-face">
+              <p class="gd-cover-kicker">Study Guide</p>
+              <h1 class="gd-title" id="gdTitle"></h1>
+              <p class="gd-subject" id="gdSubject" hidden></p>
+              <p class="gd-cover-by" id="gdCoverBy"></p>
+            </div>
+            <p class="gd-cover-marks" id="gdCoverMarks" aria-hidden="true" hidden></p>
+          </div>
+          <div class="gd-cover-side">
+            <div class="gd-side-head" aria-hidden="true">
+              <p class="gd-side-title" id="gdSideTitle"></p>
+              <p class="gd-side-meta" id="gdSideMeta"></p>
+            </div>
+            <p class="gd-counts" id="gdCounts"></p>
+            <div class="gd-save-row" id="gdSaveRow"></div>
+            <p class="gd-free">Free to study right here. What you do stays in this browser.</p>
+          </div>
+        </section>
+
+        <section class="gd-inside" id="gdInsideWrap" aria-labelledby="gdInsideTitle">
+          <h2 class="gd-h2" id="gdInsideTitle">What is inside</h2>
+          <ol class="gd-parts" id="gdInside"></ol>
+        </section>
+
+        <section class="gd-study" id="gdStudy" aria-label="Study">
+          <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Ways to study"></div>
+          <div class="gd-view" id="gdView" role="tabpanel"></div>
+        </section>
+
+        <footer class="gd-foot">
+          <p>Made with <a href="../">Makullveny</a>, a free study app for iPhone and computers.</p>
+          <div id="gdReport"></div>
+        </footer>
+      </div>
+    </main>
+
+    <dialog class="gd-sheet" id="gdSheet" aria-labelledby="gdSheetTitle">
+      <form class="gd-sheet-form" id="gdSheetForm" novalidate>
+        <button class="gd-sheet-close" id="gdSheetClose" type="button" aria-label="Close">×</button>
+        <h2 id="gdSheetTitle">Sign in</h2>
+        <p class="gd-sheet-line" id="gdSheetLine"></p>
+        <fieldset class="gd-reasons" id="gdReasonRow" hidden>
+          <legend>What is wrong?</legend>
+          <div id="gdReasons"></div>
+        </fieldset>
+        <label class="gd-field" id="gdNoteRow" hidden>
+          <span>Anything to add? (optional)</span>
+          <textarea id="gdNote" maxlength="600" rows="3"></textarea>
+        </label>
+        <label class="gd-field" id="gdIdentRow">
+          <span>Username or email</span>
+          <input id="gdIdent" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="320">
+        </label>
+        <label class="gd-field">
+          <span>Password</span>
+          <input id="gdPass" type="password" autocomplete="current-password" maxlength="72">
+        </label>
+        <p class="gd-sheet-msg" id="gdSheetMsg" role="status" hidden></p>
+        <button class="gd-btn gd-btn-primary gd-sheet-submit" id="gdSheetSubmit" type="submit">Sign in</button>
+        <p class="gd-sheet-fine" id="gdNoAccount">No account yet? <a href="../account/" target="_blank" rel="noreferrer" data-me-keep>Make a free one</a>, then come back here.</p>
+      </form>
+    </dialog>
+
+    <script src="../account/me.js"></script>
+    <script src="./guide.js"></script>
+  </body>
+</html>
