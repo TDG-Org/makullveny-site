@@ -11,6 +11,10 @@
   // light blue background with puffy pink and lighter blue cloud shape balls,
   // like a wall paper almost".
   //
+  // COPIED BYTE FOR BYTE to the website as guide/cover-art.js (makullveny-site),
+  // so a shared guide's page draws the same cover. Change both together:
+  // tests/coverArtSiteParity.test.js notices a drift.
+  //
   // THE ONE OWNER of what a cover IS and how it is drawn. DOM-free and
   // dual-exported: the app's three surfaces, logic/preferences.js (a book's
   // `coverArt`), src/courses.js (a class's `coverArt`), src/studyGuideModel.js
