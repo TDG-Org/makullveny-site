@@ -210,12 +210,19 @@
       return got;
     } catch (e) { return ""; }
   }
-  // The guide's own author never counts: a signed-in visitor whose username
-  // is the author's is not sent. (A Private profile shows no username, so
-  // then the page cannot tell, and that one browser counts once.)
-  function isAuthor(who, author) {
-    return !!(who && who.username && author && author.username && who.username === author.username);
+  // The guide's own author never counts. Signed in here with the author's
+  // username: not counted. A Private profile hides the author's username, so
+  // a signed-in visitor might BE the author; asking the server "is this me?"
+  // would tell anyone with the link who wrote it, so they are not counted
+  // either. Nobody signed in: counted with the read itself (the site keeps no
+  // session, so a signed-out author cannot be told from a stranger; their one
+  // browser counts once, ever).
+  function mayCount(who, author) {
+    if (!who || !who.username) return true;
+    if (!author || !author.username) return false;
+    return who.username !== author.username;
   }
+
 
   function shapeAuthor(raw) {
     var a = raw && typeof raw === "object" ? raw : {};
@@ -300,7 +307,7 @@
     MAX_RESPONSE_CHARS: MAX_RESPONSE_CHARS, tokenFromHash: tokenFromHash, deepLink: deepLink,
     shapeGuide: shapeGuide, shapeAuthor: shapeAuthor, openProblem: openProblem, OPEN_WORDS: OPEN_WORDS,
     actWords: actWords, progressKey: progressKey, quizOptions: quizOptions, maskLine: maskLine, sentence: sentence,
-    viewCount: viewCount, viewsLine: viewsLine, isAuthor: isAuthor
+    viewCount: viewCount, viewsLine: viewsLine, mayCount: mayCount
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -1052,7 +1059,7 @@
     post(GUIDE_URL, ask).then(function (r) {
       if (r.status === 200 && r.body && r.body.ok === true && r.body.guide && typeof r.body.guide === "object") {
         show(r.body);
-        if (viewer && !ask.viewer && !isAuthor(who, state.author)) {
+        if (viewer && !ask.viewer && mayCount(who, state.author)) {
           post(GUIDE_URL, { token: token, viewer: viewer }).then(function (again) {
             if (again.status === 200 && again.body && again.body.ok === true) { state.views = viewCount(again.body.views); paintViews(); }
           }, function () {});

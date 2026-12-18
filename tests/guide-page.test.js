@@ -234,10 +234,15 @@ test("views (2026-12-18): a whole number, shown from 3 up, never who; the author
   assert.equal(G.viewsLine(-4), "");
   assert.equal(G.viewsLine(3.5), "");
   assert.equal(G.viewsLine("<b>9</b>"), "");
-  assert.equal(G.isAuthor({ username: "maya_r" }, { username: "maya_r" }), true);
-  assert.equal(G.isAuthor({ username: "sam" }, { username: "maya_r" }), false);
-  assert.equal(G.isAuthor(null, { username: "maya_r" }), false);
-  assert.equal(G.isAuthor({ username: "maya_r" }, { username: "" }), false);
+  // mayCount(who signed in here, the author as the read showed them)
+  assert.equal(G.mayCount({ username: "maya_r" }, { username: "maya_r" }), false, "the author never counts");
+  assert.equal(G.mayCount({ username: "sam" }, { username: "maya_r" }), true);
+  assert.equal(G.mayCount(null, { username: "maya_r" }), true, "nobody signed in: counted with the read");
+  // A Private profile hides the author's username. A signed-in visitor then
+  // might BE the author, and asking the server would tell a stranger who
+  // wrote it, so the page does not count them (head's review, 2026-12-18).
+  assert.equal(G.mayCount({ username: "maya_r" }, { username: "" }), false, "the author behind a Private profile never counts");
+  assert.equal(G.mayCount({ username: "" }, { username: "" }), true, "a signed-out visitor still counts");
   var js = read("guide/guide.js");
   assert.match(js, /ask\.viewer = viewer/);
   assert.match(js, /parseFromString\(.*"image\/svg\+xml"\)/, "the art is parsed as SVG, never as HTML");
