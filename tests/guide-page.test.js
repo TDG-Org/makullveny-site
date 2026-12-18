@@ -63,7 +63,7 @@ test("shapeGuide keeps a hostile guide as plain text and drops what it does not 
   });
   assert.equal(g.title, "<script>alert(1)</script>", "kept as text; the page only ever sets textContent");
   assert.equal(g.className, "Biology");
-  assert.deepEqual(Object.keys(g).sort(), ["cards", "className", "concepts", "contrasts", "lessons", "memorize", "quiz", "timelines", "title", "units"]);
+  assert.deepEqual(Object.keys(g).sort(), ["art", "cards", "className", "concepts", "contrasts", "lessons", "memorize", "quiz", "timelines", "title", "units"]);
   assert.equal(g.units.length, 1);
   assert.equal(g.units[0].id, "u1img", "an id is letters and digits only");
   assert.equal(g.units[0].color, 0, "an unknown colour slot falls back");
@@ -210,4 +210,35 @@ test("the demo guide is the Story of Ruth sample, already stripped by the server
   assert.ok(g.timelines.length >= 1, "the sample's timeline is in the demo");
   assert.doesNotMatch(JSON.stringify(d), /"(sources|progress|userId|user_id|email|savedFrom|classId|dueAt|url)"/);
   assert.deepEqual(Object.keys(d).sort(), ["author", "guide", "ok", "updatedAt"]);
+});
+
+test("the cover's art (2026-12-18): only a checked kind + colour or design key; anything else draws the old cover", function () {
+  var g = G.shapeGuide({ title: "x", cover: { color: 2, art: { kind: "stripes", color: "#A98BD6", href: "javascript:x" } } });
+  assert.deepEqual(g.art, { kind: "stripes", color: "#a98bd6" });
+  assert.deepEqual(G.shapeGuide({ cover: { art: { kind: "theme", design: "cozy-cabin" } } }).art, { kind: "theme", design: "cozy-cabin" });
+  assert.equal(G.shapeGuide({ cover: { art: { kind: "theme", design: "../x" } } }).art, null);
+  assert.equal(G.shapeGuide({ cover: { art: { kind: "solid", color: "red" } } }).art, null);
+  assert.equal(G.shapeGuide({ cover: null }).art, null);
+  assert.equal(G.shapeGuide({}).art, null);
+  var html = read("guide/index.html");
+  assert.ok(html.indexOf('src="./cover-art.js"') > -1 && html.indexOf('src="./cover-art.js"') < html.indexOf('src="./guide.js"'), "cover-art.js loads first");
+  var art = read("guide/cover-art.js");
+  assert.doesNotMatch(art.replace(/\/\/[^\n]*/g, ""), /style="|data:|url\((?!#)|href=/, "no inline style, no data or remote picture: the strict page allows neither");
+});
+
+test("views (2026-12-18): a whole number, shown from 3 up, never who; the author never counts", function () {
+  assert.equal(G.viewsLine(0), "");
+  assert.equal(G.viewsLine(2), "");
+  assert.equal(G.viewsLine(3), "\uD83D\uDC41 Opened by 3 people");
+  assert.equal(G.viewsLine("12"), "\uD83D\uDC41 Opened by 12 people");
+  assert.equal(G.viewsLine(-4), "");
+  assert.equal(G.viewsLine(3.5), "");
+  assert.equal(G.viewsLine("<b>9</b>"), "");
+  assert.equal(G.isAuthor({ username: "maya_r" }, { username: "maya_r" }), true);
+  assert.equal(G.isAuthor({ username: "sam" }, { username: "maya_r" }), false);
+  assert.equal(G.isAuthor(null, { username: "maya_r" }), false);
+  assert.equal(G.isAuthor({ username: "maya_r" }, { username: "" }), false);
+  var js = read("guide/guide.js");
+  assert.match(js, /ask\.viewer = viewer/);
+  assert.match(js, /parseFromString\(.*"image\/svg\+xml"\)/, "the art is parsed as SVG, never as HTML");
 });

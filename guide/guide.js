@@ -167,8 +167,54 @@
       title: str(g.title, 120) || "Study Guide",
       className: str(g.className, 120),
       units: units, concepts: concepts, cards: cards, quiz: quiz,
-      contrasts: contrasts, memorize: memorize, lessons: lessons, timelines: timelines
+      contrasts: contrasts, memorize: memorize, lessons: lessons, timelines: timelines,
+      art: shapeArt(g.cover)
     };
+  }
+
+  // ── the cover's art (2026-12-18) ─────────────────────────────────────
+  // cover-art.js is the app's src/coverArt.js copied BYTE FOR BYTE (the app
+  // repo's tests/coverArtSiteParity.test.js notices a drift). Its normalize()
+  // keeps only {kind, colour hex} or {kind: "theme", design key}; anything
+  // else is null and the page draws its old brown cover, as before.
+  function artApi() {
+    if (typeof window !== "undefined" && window.MakullvenyCoverArt) return window.MakullvenyCoverArt;
+    if (typeof require === "function") { try { return require("./cover-art.js"); } catch (e) { return null; } }
+    return null;
+  }
+  function shapeArt(cover) {
+    var api = artApi();
+    if (!api || !cover || typeof cover !== "object" || Array.isArray(cover)) return null;
+    return api.normalize(cover.art);
+  }
+  // How many different people opened it: a whole number, shown from 3 up.
+  function viewCount(value) {
+    var n = Number(value);
+    return n > 0 && Math.floor(n) === n && n < 1e9 ? n : 0;
+  }
+  function viewsLine(n) {
+    return viewCount(n) >= 3 ? "\uD83D\uDC41 Opened by " + viewCount(n) + " people" : "";
+  }
+  // This browser's own random id for counting a reader once. Never sent with
+  // anything that names the reader; the server stores only a hash of it.
+  var VIEWER_KEY = "makullveny:guide-viewer";
+  function viewerId() {
+    try {
+      var got = window.localStorage.getItem(VIEWER_KEY) || "";
+      if (/^[A-Za-z0-9_-]{22}$/.test(got)) return got;
+      var bytes = new Uint8Array(22);
+      window.crypto.getRandomValues(bytes);
+      var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+      got = Array.prototype.map.call(bytes, function (b) { return abc[b & 63]; }).join("");
+      window.localStorage.setItem(VIEWER_KEY, got);
+      return got;
+    } catch (e) { return ""; }
+  }
+  // The guide's own author never counts: a signed-in visitor whose username
+  // is the author's is not sent. (A Private profile shows no username, so
+  // then the page cannot tell, and that one browser counts once.)
+  function isAuthor(who, author) {
+    return !!(who && who.username && author && author.username && who.username === author.username);
   }
 
   function shapeAuthor(raw) {
@@ -253,7 +299,8 @@
     TOKEN: TOKEN, GUIDE_URL: GUIDE_URL, SIGNIN_URL: SIGNIN_URL, API_ORIGIN: API_ORIGIN, DEEP_LINK_BASE: DEEP_LINK_BASE,
     MAX_RESPONSE_CHARS: MAX_RESPONSE_CHARS, tokenFromHash: tokenFromHash, deepLink: deepLink,
     shapeGuide: shapeGuide, shapeAuthor: shapeAuthor, openProblem: openProblem, OPEN_WORDS: OPEN_WORDS,
-    actWords: actWords, progressKey: progressKey, quizOptions: quizOptions, maskLine: maskLine, sentence: sentence
+    actWords: actWords, progressKey: progressKey, quizOptions: quizOptions, maskLine: maskLine, sentence: sentence,
+    viewCount: viewCount, viewsLine: viewsLine, isAuthor: isAuthor
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -277,7 +324,7 @@
 
   var demo = /(?:^|[?&])demo=1(?:&|$)/.test(window.location.search);
   var token = demo ? "" : tokenFromHash(window.location.hash);
-  var state = { guide: null, author: null, tab: "learn", unit: "", saved: null };
+  var state = { guide: null, author: null, tab: "learn", unit: "", saved: null, views: 0 };
 
   // ── progress in this browser ─────────────────────────────────────────
   var store = (function () {
@@ -370,7 +417,31 @@
     clear(marks);
     g.units.forEach(function (u) { if (u.emoji) marks.appendChild(el("span", "", u.emoji)); });
     marks.hidden = !marks.firstChild;
+    paintArt();
     paintSave();
+  }
+
+  function paintArt() {
+    var box = $("gdCoverArt");
+    var cover = $("gdCover");
+    clear(box);
+    var art = state.guide.art;
+    var api = artApi();
+    cover.classList.toggle("gd-has-art", !!(art && api));
+    if (!art || !api) { cover.removeAttribute("data-tone"); return; }
+    cover.setAttribute("data-tone", api.toneOf(art));
+    // Built by cover-art.js from a checked kind + colour or design key only:
+    // parsed as SVG (never as HTML) and imported, so nothing from the guide's
+    // text ever reaches markup.
+    var svg = new DOMParser().parseFromString(api.svg(art, { id: "gd", scale: 0.9 }), "image/svg+xml").documentElement;
+    if (svg && svg.nodeName === "svg") box.appendChild(document.importNode(svg, true));
+  }
+
+  function paintViews() {
+    var line = $("gdViews");
+    var words = viewsLine(state.views);
+    line.textContent = words;
+    line.hidden = !words;
   }
 
   function paintSave() {
@@ -946,6 +1017,7 @@
   function show(payload) {
     state.guide = shapeGuide(payload.guide);
     state.author = shapeAuthor(payload.author);
+    state.views = viewCount(payload.views);
     $("gdLoading").hidden = true;
     $("gdProblem").hidden = true;
     $("gdGuide").hidden = false;
@@ -955,6 +1027,7 @@
     paintTabs();
     paintView();
     paintFooter();
+    paintViews();
   }
 
   function load() {
@@ -969,9 +1042,22 @@
       return;
     }
     if (!token) { showProblem("missing"); return; }
-    post(GUIDE_URL, { token: token }).then(function (r) {
-      if (r.status === 200 && r.body && r.body.ok === true && r.body.guide && typeof r.body.guide === "object") show(r.body);
-      else showProblem(openProblem(r.status, r.body));
+    // A visitor nobody is signed in as is counted with the read itself. A
+    // signed-in one reads first, and is counted after only if they are not
+    // the guide's author, so the owner opening their own link never counts.
+    var who = me();
+    var viewer = viewerId();
+    var ask = { token: token };
+    if (viewer && !(who && who.username)) ask.viewer = viewer;
+    post(GUIDE_URL, ask).then(function (r) {
+      if (r.status === 200 && r.body && r.body.ok === true && r.body.guide && typeof r.body.guide === "object") {
+        show(r.body);
+        if (viewer && !ask.viewer && !isAuthor(who, state.author)) {
+          post(GUIDE_URL, { token: token, viewer: viewer }).then(function (again) {
+            if (again.status === 200 && again.body && again.body.ok === true) { state.views = viewCount(again.body.views); paintViews(); }
+          }, function () {});
+        }
+      } else showProblem(openProblem(r.status, r.body));
     }, function () { showProblem("unavailable"); });
   }
 

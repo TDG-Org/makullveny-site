@@ -59,7 +59,8 @@
 
       <div id="gdGuide" hidden>
         <section class="gd-cover-wrap" aria-labelledby="gdTitle">
-          <div class="gd-cover">
+          <div class="gd-cover" id="gdCover">
+            <span class="gd-cover-art" id="gdCoverArt" aria-hidden="true"></span>
             <div class="gd-spine" aria-hidden="true"></div>
             <div class="gd-cover-face">
               <p class="gd-cover-kicker">Study Guide</p>
@@ -92,6 +93,7 @@
 
         <footer class="gd-foot">
           <p>Made with <a href="../">Makullveny</a>, a free study app for iPhone and computers.</p>
+          <p class="gd-views" id="gdViews" hidden></p>
           <div id="gdReport"></div>
         </footer>
       </div>
@@ -125,6 +127,7 @@
     </dialog>
 
     <script src="../account/me.js"></script>
+    <script src="./cover-art.js"></script>
     <script src="./guide.js"></script>
   </body>
 </html>
