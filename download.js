@@ -639,8 +639,109 @@
     }
   }
 
+  /*
+    LANDING ON THE BUTTON (2026-12-18). Every "Download" -- the bar's, the
+    hero's, and ../#download from a page deeper in the site or from a room
+    or an invite -- lands ON this reader's own download button, not on the
+    section's heading: the App Store button on an iPhone (its card opened),
+    the computer's own Download on Windows, macOS or Linux, and on an
+    Android phone or a tablet the one note written for it. The button is
+    scrolled to the middle of the screen and given focus, so a keyboard or a
+    screen reader starts there too. Reduced motion jumps instead of gliding.
+  */
+  var LANDING_HASHES = { "#download": true, "#download-computer": true };
+
+  function landingTarget(doc, family) {
+    if (family === "iphone") {
+      var card = doc.querySelector("[data-dl-iphone]");
+      if (card) {
+        card.open = true;
+      }
+      return doc.querySelector(".dl-iphone-go");
+    }
+    if (TRAIL_FOR[family]) {
+      /* The trail showing: the reader's own, or the one they picked since. */
+      var picked = doc.querySelector("input[data-dl-plat]:checked");
+      var key = (picked && picked.getAttribute("data-dl-plat")) || TRAIL_FOR[family];
+      return doc.querySelector('.dl-trail[data-plat="' + key + '"] [data-dl-get]');
+    }
+    return NOTE_FOR[family] ? doc.querySelector('[data-dl-mobile="' + NOTE_FOR[family] + '"]') : null;
+  }
+
+  function landOnDownload(doc, win, family, instant) {
+    var target = landingTarget(doc, family);
+    if (!target) {
+      return null;
+    }
+    var still =
+      instant === true ||
+      Boolean(win && win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (typeof target.scrollIntoView === "function") {
+      /* The page's own scroll-behavior is smooth, and "auto" obeys it, so a
+         jump turns it off for the one call (older Safari has no "instant"). */
+      var page = still && doc.documentElement && doc.documentElement.style;
+      var before = page ? page.scrollBehavior : "";
+      if (page) {
+        page.scrollBehavior = "auto";
+      }
+      target.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      if (page) {
+        page.scrollBehavior = before;
+      }
+    }
+    if (target.tagName !== "A" && !target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+    }
+    if (typeof target.focus === "function") {
+      target.focus({ preventScroll: true });
+    }
+    return target;
+  }
+
+  function wireLanding(doc, win, family) {
+    doc.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link || !LANDING_HASHES[link.getAttribute("href")] || !landingTarget(doc, family)) {
+        return;
+      }
+      event.preventDefault();
+      if (win.history && typeof win.history.pushState === "function" && win.location.hash !== "#download") {
+        win.history.pushState(null, "", "#download");
+      }
+      landOnDownload(doc, win, family, false);
+    });
+    if (!LANDING_HASHES[win.location.hash]) {
+      return;
+    }
+    /* Arriving with #download (a deep page, a room, an invite): the browser
+       has jumped to the section; settle on the button, then once more when
+       the pictures above have loaded, unless the reader has moved by then. */
+    var moved = false;
+    var stop = function () {
+      moved = true;
+    };
+    ["wheel", "touchstart", "keydown"].forEach(function (name) {
+      win.addEventListener(name, stop, { passive: true, once: true });
+    });
+    var land = function () {
+      if (!moved && LANDING_HASHES[win.location.hash]) {
+        landOnDownload(doc, win, family, true);
+      }
+    };
+    (win.requestAnimationFrame || win.setTimeout).call(win, land);
+    if (doc.readyState !== "complete") {
+      win.addEventListener("load", land, { once: true });
+    }
+  }
+
   function boot() {
     labelHero(document, detectPlatform(typeof navigator === "undefined" ? null : navigator));
+    if (typeof window !== "undefined") {
+      wireLanding(document, window, detectPlatform(typeof navigator === "undefined" ? null : navigator));
+    }
     var root = document.getElementById("download");
     if (!root) {
       return;
@@ -676,6 +777,9 @@
       macBuildIsSigned: macBuildIsSigned,
       detectPlatform: detectPlatform,
       labelHero: labelHero,
+      landingTarget: landingTarget,
+      landOnDownload: landOnDownload,
+      wireLanding: wireLanding,
       formatSize: formatSize,
       formatDate: formatDate,
       start: start
