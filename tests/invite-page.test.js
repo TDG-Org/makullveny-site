@@ -44,7 +44,7 @@ test("the code comes from the fragment, and nothing else becomes a link", functi
 
 function fakeDoc() {
   var nodes = {};
-  ["code", "codenote", "open"].forEach(function (id) { nodes[id] = { id: id, hidden: id !== "open", textContent: "", href: "makullveny://open" }; });
+  ["code", "codenote", "gift", "open"].forEach(function (id) { nodes[id] = { id: id, hidden: id !== "open", textContent: "", href: "makullveny://open" }; });
   return { nodes: nodes, getElementById: function (id) { return nodes[id] || null; } };
 }
 
@@ -54,6 +54,7 @@ test("a good link shows the code big and points Open it at the invite", function
   assert.equal(doc.nodes.code.textContent, "K7QM-W2XP");
   assert.equal(doc.nodes.code.hidden, false);
   assert.equal(doc.nodes.codenote.hidden, false);
+  assert.equal(doc.nodes.gift.hidden, false, "the gift line shows with a good code");
   assert.equal(doc.nodes.open.href, "makullveny://invite/K7QMW2XP");
 });
 
@@ -63,6 +64,7 @@ test("a broken link shows no code, and Open it only opens the app", function () 
   assert.equal(doc.nodes.code.hidden, true);
   assert.equal(doc.nodes.code.textContent, "");
   assert.equal(doc.nodes.codenote.hidden, true);
+  assert.equal(doc.nodes.gift.hidden, true, "no code, no gift promised");
   assert.equal(doc.nodes.open.href, "makullveny://open");
 });
 
@@ -75,9 +77,12 @@ test("the page offers the App Store first, then a computer, and the @username wa
   assert.match(visible, /<a id="open" href="makullveny:\/\/open">Open it<\/a>/);
 });
 
-test("honest for today: no gift, no bench, no code box promised (invites are unreleased)", function () {
-  var words = visible + fs.readFileSync(path.join(ROOT, "i", "invite.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(words, /bench|gift|reward|free coins|diamond/i);
+test("honest: no bench, no code box promised; the ONE gift line names no numbers (2026-12-19)", function () {
+  var gift = visible.match(/<p class="fine" id="gift" hidden>([^<]*)<\/p>/);
+  assert.ok(gift, "the gift line is there, hidden until a code shows");
+  assert.equal(gift[1], "You both get a gift when you finish your first Lock In: Selah coins and AI credits.");
+  var words = visible.replace(gift[0], "") + fs.readFileSync(path.join(ROOT, "i", "invite.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(words.replace(/getElementById\("gift"\)/g, ""), /bench|gift|reward|free coins|diamond|\d,?\d{3} coins/i);
   assert.doesNotMatch(words, /Have an invite code|enter (the|this) code|paste (the|this) code|use (the|this) code/i);
   assert.doesNotMatch(words, /\bAndroid\b|\biPad\b/);
 });

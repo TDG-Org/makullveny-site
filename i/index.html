@@ -22,6 +22,13 @@
       the gift line can come in (decision entry
       docs/decisions/friends/2026-11-27-invites-with-a-gift.md).
 
+      THE GIFT LINE (2026-12-19, app branch mac/referrals): #gift, shown only
+      with a good code, says the coins + AI credits gift both sides get at
+      the friend's first Lock In (docs/decisions/friends/
+      2026-12-19-a-gift-for-bringing-a-friend.md). No numbers here (the server
+      owns them) and still no bench. Publish this only once the server's
+      mak_invite_rewards is live.
+
       Same strict CSP as t/ and open/: no inline style or script. Its one
       network call (2026-12-18, ../invite-card.js) asks mak-share for the
       inviter's username and face (none when their profile is Private).
@@ -59,6 +66,7 @@
       </div>
       <hr>
       <p class="fine" id="how">Then make a free account and add your friend in Friends by their @username.</p>
+      <p class="fine" id="gift" hidden>You both get a gift when you finish your first Lock In: Selah coins and AI credits.</p>
       <p class="fine" id="have">Already have Makullveny? <a id="open" href="makullveny://open">Open it</a>.</p>
     </main>
     <script src="../read/config.js"></script>

@@ -47,6 +47,8 @@
     var open = doc.getElementById("open");
     if (codeNode) { codeNode.textContent = code ? formatCode(code) : ""; codeNode.hidden = !code; }
     if (note) note.hidden = !code;
+    var line = doc.getElementById("gift");
+    if (line) line.hidden = !code;
     if (open) open.href = code ? deepLink(code) : "makullveny://open";
     return code;
   }
