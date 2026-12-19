@@ -25,14 +25,18 @@
           "Thank you. Makullveny is confirming the payment with Stripe now — " +
           "what you bought appears in the app as soon as that check clears, " +
           "usually within a few seconds.",
-        link: "makullveny://checkout/success"
+        link: "makullveny://checkout/success",
+        /* The last step of paying on the web from the iPhone (2026-12-18):
+           one clear word that it is over, and where the button goes. */
+        button: "Done · back to Makullveny"
       }
     : {
         title: "Checkout cancelled",
         lead:
           "No payment was taken and nothing has changed on your account. " +
           "You can pick up right where you left off.",
-        link: "makullveny://checkout/cancel"
+        link: "makullveny://checkout/cancel",
+        button: "Back to Makullveny"
       };
 
   document.title = "Makullveny — " + copy.title;
@@ -41,6 +45,7 @@
 
   var button = document.getElementById("open");
   button.href = copy.link;
+  button.textContent = copy.button;
 
   /* Try the hand-off once, automatically. Browsers increasingly require a user
      gesture before following a custom scheme, and some show a permission
