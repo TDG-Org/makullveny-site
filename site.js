@@ -733,6 +733,8 @@
 
     function goTo(stop) {
       if (!stop) return;
+      // the short front page (2026-12-19) folds the illustrated steps: open them first
+      if (stop.tagName === "DETAILS") stop.open = true;
       setTimeout(function () {
         stop.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
       }, 220);

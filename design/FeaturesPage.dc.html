@@ -1530,6 +1530,45 @@
     
       @keyframes bb-sway { from { transform:rotate(-1.6deg); } to { transform:rotate(1.6deg); } }
     @keyframes fl-twinkle { from { opacity:.25; transform:translateY(2px); } to { opacity:1; transform:translateY(-3px); } }
+      /* the iPhone section, moved from the front page (2026-12-19) */
+    .iphone { position:relative; overflow:hidden; padding:84px 0 92px;
+          background:linear-gradient(180deg,#1a3430 0%,#172b28 34%,#1a2f2b 70%,#1a3430 100%); }
+    .iphone::before { content:""; position:absolute; left:50%; top:4%; width:1400px; height:62%; transform:translateX(-50%); filter:blur(80px); opacity:.45;
+          background:radial-gradient(ellipse at 30% 50%, rgba(213,140,75,.18), transparent 62%), radial-gradient(ellipse at 75% 40%, rgba(141,185,173,.18), transparent 60%); pointer-events:none; }
+    .iphone-inner { position:relative; z-index:2; }
+    .iphone-head { text-align:center; margin:0 auto 40px; max-width:800px; }
+    .iphone-head h2 em { font-style:italic; color:#f0c88f; }
+    .iphone-head p { margin-inline:auto; }
+    .iphone-get { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 18px; margin-top:26px; }
+    .iphone-get .btn { min-height:54px; padding:0 26px; font-size:15.5px; }
+    .iphone-meta { font:600 12.5px/1.4 var(--ui); color:rgba(200,177,137,.78); }
+    .phones { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:22px; align-items:start; }
+    .phones li { margin:0; }
+    .phones li:nth-child(even) { margin-top:34px; }
+    .phone { position:relative; aspect-ratio:660 / 1434; border-radius:34px; padding:7px;
+          background:linear-gradient(160deg,#2c2620,#0c0a08 46%,#1b1713); box-shadow:0 34px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,236,203,.14), inset 0 0 0 1px rgba(0,0,0,.6); }
+    .phone img { display:block; width:100%; height:100%; border-radius:28px; cursor:zoom-in; }
+    .phone::after { content:""; position:absolute; left:50%; top:calc(7px + 1.55%); width:30%; height:2.6%; transform:translateX(-50%);
+          border-radius:999px; background:#050403; pointer-events:none; }
+    .phones figcaption { margin-top:14px; font:400 12.5px/1.5 var(--ui); color:rgba(247,234,214,.66); }
+    .phones figcaption b { display:block; font:700 13.5px/1.3 var(--ui); color:var(--text); margin-bottom:3px; }
+    .iphone-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:44px; }
+    @media (max-width:1040px) {
+      .phones { grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 22px; }
+      .phones li:nth-child(even) { margin-top:0; }
+      .phones li:nth-child(3n+2) { margin-top:30px; }
+      .iphone-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:560px) {
+      .phones { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 16px; }
+      .phones li:nth-child(3n+2) { margin-top:0; }
+      .phones li:nth-child(even) { margin-top:26px; }
+      .phone { border-radius:26px; padding:5px; }
+      .phone img { border-radius:21px; }
+      .phone::after { top:calc(5px + 1.55%); }
+      .iphone-facts { grid-template-columns:minmax(0,1fr); }
+      .iphone-get .btn { width:100%; }
+    }
   </style>
 </helmet>
 
