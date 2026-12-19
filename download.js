@@ -732,8 +732,19 @@
       }
     };
     (win.requestAnimationFrame || win.setTimeout).call(win, land);
+    /* Safari makes its own jump to #download after the load event, so the
+       landing is made once more a moment after it (2026-12-18, measured:
+       without it a Mac in Safari stopped at the section's heading). */
+    var settle = function () {
+      land();
+      if (typeof win.setTimeout === "function") {
+        win.setTimeout(land, 400);
+      }
+    };
     if (doc.readyState !== "complete") {
-      win.addEventListener("load", land, { once: true });
+      win.addEventListener("load", settle, { once: true });
+    } else {
+      settle();
     }
   }
 

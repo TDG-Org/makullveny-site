@@ -49,7 +49,7 @@ function fakePage(picked) {
   };
   const listeners = {};
   const doc = {
-    readyState: "complete",
+    readyState: "interactive",
     documentElement: { style: { scrollBehavior: "" } },
     querySelector(sel) { return map[sel] || null; },
     addEventListener(name, fn) { (listeners[name] = listeners[name] || []).push(fn); }
@@ -66,6 +66,8 @@ function fakeWindow(hash, reduce) {
     history: { pushState(state, title, url) { win.pushed.push(url); win.location.hash = url; } },
     matchMedia(query) { return { matches: Boolean(reduce) && /reduce/.test(query) }; },
     requestAnimationFrame(fn) { frames.push(fn); },
+    later: [],
+    setTimeout(fn) { win.later.push(fn); },
     addEventListener(name, fn) { (listeners[name] = listeners[name] || []).push(fn); },
     frames,
     listeners
@@ -148,6 +150,10 @@ test("arriving with #download from a deeper page lands on the button at once, un
   assert.equal(win.frames.length, 1);
   win.frames[0]();
   assert.deepEqual(page.parts.mac.calls[0], ["scroll", { block: "center", behavior: "auto" }]);
+  win.listeners.load[0]();
+  assert.equal(win.later.length, 1, "once more a moment after: Safari jumps to #download after load");
+  win.later[0]();
+  assert.equal(page.parts.mac.calls.filter((c) => c[0] === "scroll").length, 3);
 
   page = fakePage();
   win = fakeWindow("#download");
