@@ -1823,6 +1823,162 @@
     }
 
 
+
+    /* ══ THE SHORT FRONT PAGE (2026-12-19) ═══════════════════════════════
+       The owner: "way too long, and boring ... show off the core features ...
+       keep it short ... so the download button isnt so far down". The hero is
+       the promise beside the app itself; under it the four things that sell
+       it, the iPhone, the price, the download and who makes it. Everything cut
+       moved to features/ (app repo: docs/decisions/primary-direction/
+       2026-12-19-short-front-page.md). Last in the sheet on purpose: these
+       outrank the older width rules above for the same selectors. */
+    .hero { padding:44px 0 56px; }
+    .hero-grid { position:relative; z-index:4; width:min(1240px, 100% - 48px); margin:0 auto; }
+    .hero-grid .stage { width:min(900px, 100%); margin:40px auto 0; padding-bottom:44px; }
+    .hero-grid .rot-cap { height:auto; min-height:74px; }
+    @media (min-width:1100px) {
+      .hero { padding:40px 0 56px; }
+      .hero-grid { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:52px; align-items:center; }
+      .hero-grid .hero-inner { text-align:left; padding:0; }
+      .hero-grid h1.hero-sentence { font-size:clamp(42px, 3.7vw, 56px); max-width:none; margin-left:0; margin-right:0; }
+      .hero-grid .lead { margin-left:0; font-size:17.5px; }
+      .hero-grid .cta-row, .hero-grid .plats, .hero-grid .live-count { justify-content:flex-start; }
+      .hero-grid .cta-row { margin-top:30px; }
+      /* the account is the quiet third choice beside two big buttons, not a third slab */
+      .hero-grid .cta-row a[href="./account/"] { min-height:44px !important; padding:0 4px; border-color:transparent; background:none; box-shadow:none;
+        text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(246,220,174,.35); }
+      .hero-grid .cta-row a[href="./account/"]:hover { text-decoration-color:currentColor; }
+      .hero-grid .plats { flex-wrap:wrap; }
+      .hero-grid .stage { width:auto; margin:0; }
+      .hero-grid .stage .win { transform:none; }
+      .hero-grid .rot-prev { left:12px; }
+      .hero-grid .rot-next { right:12px; }
+    }
+    @media (max-width:640px) {
+      .hero { padding:22px 0 40px; }
+      .badge-plats { display:none; }
+      .hero-grid { width:calc(100% - 32px); }
+      .hero-grid .hero-inner { padding:0; }
+      .hero-grid h1.hero-sentence { margin-top:18px; }
+      .hero-grid .lead { margin-top:16px; font-size:16.5px; line-height:1.6; }
+      .hero-grid .cta-row { margin-top:22px; gap:10px; }
+      .hero-grid .stage { margin-top:30px; padding-bottom:40px; }
+      .hero-grid .plats { flex-direction:row; flex-wrap:wrap; gap:8px 14px; margin-top:16px; }
+      .hero-grid .rot-cap { min-height:96px; margin-top:16px; }
+    }
+
+    /* the bar's own Download, for a phone, where the nav folds into the menu */
+    .bar-get { display:none; }
+    @media (max-width:980px) {
+      .bar-get { display:inline-flex; margin-left:auto; margin-right:10px; min-height:40px; padding:0 15px; }
+      .topbar.nav-open .bar-get { visibility:hidden; }
+    }
+
+    /* ══ THE FOUR THINGS ═════════════════════════════════════════════════ */
+    .picks { position:relative; padding:84px 0 72px;
+      background:linear-gradient(180deg,#1d1309 0%,#1b1810 26%,#182420 70%,#1a3430 100%); }
+    .picks-head { text-align:center; max-width:760px; margin:0 auto 38px; }
+    .picks-head h2 { font-size:clamp(30px, 3.6vw, 46px); line-height:1.08; margin-top:14px; text-wrap:balance; }
+    .picks-head h2 em { font-style:italic; color:#f4cd93; }
+    .picks-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:22px; max-width:1120px; margin:0 auto; }
+    .pick { display:flex; flex-direction:column; overflow:hidden; border-radius:22px; border:1px solid var(--line-soft);
+      background:rgba(255,245,225,.045); scroll-margin-top:92px; }
+    .pick-art { position:relative; aspect-ratio:16 / 10; overflow:hidden; background:#100c08; border-bottom:1px solid var(--line-soft); }
+    .pick-art > img, .pick-art > video { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; }
+    .pick-grow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); align-items:end; gap:0; padding:6% 6% 4%;
+      background:radial-gradient(ellipse 80% 70% at 50% 85%, rgba(141,185,173,.2), transparent 70%), linear-gradient(180deg,#14201c,#1b2e27); }
+    .pick-grow figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
+    .pick-grow img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
+    /* the three stages overlap a little and climb, smallest to largest */
+    .pick-grow img { width:156%; max-width:none; margin:0 -28% -6%; }
+    .pick-grow figure:nth-child(1) img { width:112%; margin:0 -6% -4%; }
+    .pick-grow figure:nth-child(2) img { width:134%; margin:0 -17% -5%; }
+    .pick-grow figure { position:relative; z-index:1; }
+    .pick-grow figure:nth-child(3) { z-index:0; }
+    .pick-grow figcaption { position:relative; z-index:2; font:700 11px/1.3 var(--ui); letter-spacing:.05em; text-transform:uppercase; color:rgba(247,234,214,.66); text-align:center; }
+    .pick-say { padding:20px 24px 18px; }
+    .pick-say h3 { font-size:25px; line-height:1.18; }
+    .pick-say p { margin-top:8px; font:400 15px/1.62 var(--ui); color:rgba(247,234,214,.74); }
+    .pick-more { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; font:700 14px/1 var(--ui); }
+    .pick-more:focus-visible { outline:2px solid #f0c88f; outline-offset:2px; border-radius:6px; }
+    .picks-cta { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:34px; }
+    .picks-cta .btn { min-height:50px; }
+    @media (max-width:760px) {
+      .picks { padding:56px 0 48px; }
+      .picks-head { margin-bottom:26px; }
+      .picks-grid { grid-template-columns:minmax(0,1fr); gap:16px; }
+      .pick-say { padding:16px 18px 12px; }
+      .pick-say h3 { font-size:22px; }
+      .pick-say p { font-size:14.5px; }
+      .picks-cta { flex-direction:column; align-items:stretch; }
+      .picks-cta .btn { justify-content:center; }
+    }
+
+    /* ══ ON iPHONE, IN SHORT ═════════════════════════════════════════════ */
+    .iphone.iphone-lite { padding:72px 0 76px; }
+    .iphone-lite .iphone-head { margin-bottom:34px; }
+    .iphone-lite .iphone-get { margin-top:22px; }
+    .iphone-lite .phones { max-width:1060px; margin:0 auto; gap:18px; }
+    .iphone-lite .phones li, .iphone-lite .phones li:nth-child(even), .iphone-lite .phones li:nth-child(3n+2) { margin-top:0; }
+    .iphone-lite .phones figcaption { margin-top:12px; text-align:center; }
+    .iphone-lite .phones figcaption b { margin:0; }
+    /* narrower than six across: one row that scrolls sideways, inside itself */
+    @media (max-width:1040px) {
+      .iphone-lite .phones { grid-template-columns:repeat(6, 168px); gap:18px; overflow-x:auto; overscroll-behavior-x:contain;
+        scroll-snap-type:x mandatory; padding:6px 24px 16px; margin:0 -24px; scrollbar-width:thin; }
+      .iphone-lite .phones li { scroll-snap-align:center; }
+    }
+    @media (max-width:560px) {
+      .iphone.iphone-lite { padding:52px 0 52px; }
+      .iphone-lite .iphone-head { margin-bottom:24px; }
+      .iphone-lite .phones { grid-template-columns:repeat(6, 44vw); gap:14px; padding:6px 16px 14px; margin:0 -16px; }
+    }
+
+    /* ══ CALM, FREE, AND YOURS ═══════════════════════════════════════════ */
+    .truths { position:relative; padding:68px 0 64px; scroll-margin-top:60px;
+      background:linear-gradient(180deg,#1a3430 0%,#1f2b22 46%,#2b1b0e 100%); }
+    .truths-head { text-align:center; }
+    .truths-head h2 { font-size:clamp(28px, 3.4vw, 40px); line-height:1.1; margin-top:12px; }
+    .truths-head h2 em { font-style:italic; color:#f4cd93; }
+    .truth-row { list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; max-width:1020px; margin:28px auto 0; padding:0; }
+    .truth-row li { padding:18px 20px; border-radius:16px; border:1px solid var(--line-soft); background:rgba(255,245,225,.045); }
+    .truth-row b { display:block; font:700 15px/1.35 var(--ui); color:#f0c88f; }
+    .truth-row span { display:block; margin-top:6px; font:400 14px/1.6 var(--ui); color:rgba(247,234,214,.7); }
+    .price-line { max-width:66ch; margin:24px auto 0; text-align:center; font:400 15px/1.7 var(--ui); color:rgba(247,234,214,.74); }
+    .price-line a { font-weight:700; white-space:nowrap; }
+    @media (max-width:760px) {
+      .truths { padding:52px 0 48px; }
+      .truth-row { grid-template-columns:minmax(0,1fr); gap:10px; }
+      .truth-row li { padding:14px 16px; }
+    }
+
+    /* ══ THE DOWNLOAD, SHORTER ═══════════════════════════════════════════ */
+    .download { padding:76px 0 150px; }
+    .dl-steps { margin:2px 0 0; }
+    .dl-steps > summary { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; list-style:none;
+      font:700 14px/1.4 var(--ui); color:#f0c88f; border-radius:10px; }
+    .dl-steps > summary::-webkit-details-marker { display:none; }
+    .dl-steps > summary::before { content:"\25B8"; flex:none; font-size:13px; transition:transform .18s ease; }
+    .dl-steps[open] > summary::before { transform:rotate(90deg); }
+    .dl-steps > summary:hover { color:#ffd9a6; }
+    .dl-steps > summary:focus-visible { outline:2px solid #f0c88f; outline-offset:4px; }
+    .dl-steps[open] > summary { margin-bottom:18px; }
+    @media (prefers-reduced-motion:reduce) { .dl-steps > summary::before { transition:none; } }
+    @media (max-width:640px) { .download { padding:56px 0 110px; } }
+
+    /* ══ WHO MAKES IT ════════════════════════════════════════════════════ */
+    .makers { position:relative; padding:54px 0 60px; background:linear-gradient(180deg,#0e0a07 0%,#140f0b 100%); }
+    .makers-inner { display:flex; align-items:center; justify-content:space-between; gap:32px; max-width:1080px; }
+    .makers-say h2 { font-size:clamp(24px, 2.8vw, 32px); line-height:1.15; margin-top:12px; }
+    .makers-say p { max-width:62ch; margin-top:10px; font:400 15px/1.68 var(--ui); color:rgba(247,234,214,.72); }
+    .makers-say b { color:#f0c88f; }
+    .makers-acts { display:flex; flex-wrap:wrap; gap:12px; flex:none; }
+    .makers-acts .btn { min-height:50px; }
+    @media (max-width:860px) {
+      .makers-inner { flex-direction:column; align-items:stretch; gap:22px; }
+      .makers-acts .btn { flex:1 1 auto; justify-content:center; }
+    }
+
   </style>
   </head>
   <body>
@@ -1838,6 +1994,7 @@
         <span class="nav__mark"><span class="nav__mark-body"><i class="nav__mark-bar"></i><i class="nav__mark-bar"></i></span></span>
       </span>
     </a>
+    <a class="btn btn-primary btn-sm bar-get" href="#download">Download</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
       <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
     </button>
@@ -1881,21 +2038,16 @@
       </div>
     </div>
 
+    <div class="hero-grid">
     <div class="hero-inner">
-      <span class="badge rv" style="--d:.05s"><i></i> Free forever · iPhone, Windows, macOS &amp; Linux · Account optional</span>
+      <span class="badge rv" style="--d:.05s"><i></i><span>Free forever<span class="badge-plats"> · iPhone, Windows, macOS &amp; Linux</span> · Account optional</span></span>
       <!-- THE SENTENCE (agreed with the owner 2026-12-18, docs/decisions/primary-direction/
            2026-12-18-where-we-stand-and-the-simple-story.md, E2): the world first, then
            friends. It is the one headline: site.js no longer swaps in another line. -->
       <h1 class="hero-sentence rv" style="--d:.14s" data-hero-headline>Every hour you focus grows your own cozy world. <em>Bring your friends.</em></h1>
       <p class="lead rv" style="--d:.24s">
-        Makullveny is a cozy study app for students. Press Lock In and study: a candle burns while you work, and the app keeps your real hours. Finish, and a flower grows for your base in Selah, a little world of your own.
+        Makullveny is a cozy study app for students. Press Lock In and study. Finish, and a flower grows for your base in Selah, a little world of your own.
       </p>
-      <!-- THE THREE PROOFS (E2), each a door to its part of the page. -->
-      <div class="pillars proofs rv" style="--d:.3s">
-        <a class="pillar" href="#lockin"><span class="pi" aria-hidden="true">&#128367;&#65039;</span><span><b>Lock In</b><em>One tap. Finish, and a flower grows.</em></span></a>
-        <a class="pillar" href="#friends"><span class="pi" aria-hidden="true">&#128075;</span><span><b>Friends</b><em>See who is locked in. Join on one timer.</em></span></a>
-        <a class="pillar" href="#plan"><span class="pi" aria-hidden="true">&#128197;</span><span><b>Your classes</b><em>In from your school&rsquo;s calendar link.</em></span></a>
-      </div>
       <div class="cta-row rv" style="--d:.34s">
         <!-- Neutral until download.js knows the reader's system, so a Mac never
              flashes "Windows" first; it then reads "Download for macOS" etc. -->
@@ -1929,16 +2081,7 @@
       <p class="live-count" data-live-count hidden><span class="live-dot" aria-hidden="true"></span><span data-live-count-text></span></p>
     </div>
 
-    <div class="trustbar rv" style="--d:.46s">
-      <span><b>New</b>, and shipping most weeks</span>
-      <i></i>
-      <span><b>Free</b>, and it stays free</span>
-      <i></i>
-      <span><b>Your notes</b> stay on your device</span>
-      <i></i>
-      <span><b>No account needed</b> — make one for friends and your Backpack</span>
-    </div>
-
+    <!-- THE APP, SHOWN (2026-12-19): beside the words on a computer, under them on a phone. -->
     <div class="stage rv rv-p" style="--d:.5s">
       <div class="rot-frame">
       <!-- previous / next: site.js wires these to the same index as the dots -->
@@ -1985,511 +2128,111 @@
           <button class="rot-dot" type="button" data-on="false" aria-label="Show Import Desk — Connect a calendar"></button>
       </div>
     </div>
-  </section>
-
-  <!-- ══════════ THE VISTA ═════════════════════════════════════════ -->
-  <div class="vista">
-    <span class="pl pl-sky"></span>
-    <span class="pl pl-mid"></span>
-    <span class="pl pl-fore"></span>
-    <span class="lamplight"></span>
-    <span class="wash"></span>
-  </div>
-
-  <!-- ══════════ HOOK ══════════════════════════════════════════════ -->
-  <section class="hook">
-    <div class="wrap hook-inner">
-      <p class="eyebrow teal rv">Why it exists</p>
-      <h2 class="rv" style="--d:.1s">You already know what's due.<br><em>The hard part is starting.</em></h2>
-      <p class="rv" style="--d:.18s">Canvas in one tab, a planner in another, a focus timer, and a group chat asking who is free.
-         Twenty minutes go missing before the studying starts. Makullveny is all of it in one place: it knows
-         what is due, picks what to start, keeps the time you put in, and shows you who can join you.</p>
-      <div class="converge">
-        <span class="tab-chip rv rv-l" style="--d:.24s"><s>a Canvas tab</s></span>
-        <span class="tab-chip rv rv-l" style="--d:.3s"><s>a planner</s></span>
-        <span class="tab-chip rv rv-l" style="--d:.36s"><s>a focus timer</s></span>
-        <span class="tab-chip rv rv-r" style="--d:.36s"><s>a streak app</s></span>
-        <span class="tab-chip rv rv-r" style="--d:.3s"><s>&ldquo;who&rsquo;s free?&rdquo;</s></span>
-        <span class="converge-arrow rv" style="--d:.44s">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="one-window rv rv-p" style="--d:.5s">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 11.2 12 4l9 7.2" stroke="#f3cd97" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 10v9.4h13.2V10" stroke="#f3cd97" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          one place
-        </span>
-      </div>
     </div>
   </section>
 
-  <div class="band" style="--band-top:#193230;--band-bottom:#193230" aria-hidden="true">
-    <span class="b-mist"></span><span class="b-far"></span><span class="b-near"></span>
-    <span class="b-leaves"></span><span class="b-wash"></span>
-    <span class="lantern" style="left:12%"></span>
-  </div>
-
-  <!-- ══════════ SELAH ═════════════════════════════════════════════ -->
-  <section class="selah" id="selah">
-    <div class="wrap selah-inner">
-      <div class="selah-head">
-        <p class="eyebrow teal rv">Selah: Study Grounds</p>
-        <h2 class="rv" style="--d:.08s">Every minute you focus <em>builds something you can see.</em></h2>
-        <p class="rv" style="--d:.16s">
-          Selah turns your study time into a place. Lock in, and the clearing grows: coins for every
-          focused minute, a flower for every session, and a library that climbs from a book shack to a hall.
-          It is a visual record of the work you actually did &mdash; not a streak to protect, not a chart,
-          and a missed week never takes anything away.
-        </p>
+  <!-- ══════════ THE FOUR THINGS (2026-12-19) ═══════════════════════
+       The owner: "way too long, and boring ... show off the core features ...
+       keep it short". What sells the RELEASED app in ten seconds, one line and
+       one real picture each; the long versions moved to features/ (decision:
+       docs/decisions/primary-direction/2026-12-19-short-front-page.md in the app repo).
+       The ids are the old sections' ids, so every link to them still lands. -->
+  <section class="picks" id="what">
+    <div class="wrap">
+      <div class="picks-head">
+        <p class="eyebrow teal rv">Why it exists</p>
+        <h2 class="rv" style="--d:.08s">You already know what&rsquo;s due. <em>The hard part is starting.</em></h2>
       </div>
-      <div class="selah-shot rv rv-p" style="--d:.24s">
-        <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="./assets/site/hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines under the mountains, villagers out on the meadow, the Ready to Focus timer at 25:00 with its lengths, level 14, and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async"></div>
-        <span class="selah-glow" aria-hidden="true"></span>
-        <figure class="selah-night rv rv-r" style="--d:.42s">
-          <div class="win"><img src="./assets/site/hero-selah-pm.jpg" alt="The same Selah clearing at night: dark blue peaks, the library's windows lit warm, and villagers still out by the door" width="2120" height="1340" loading="lazy" decoding="async"></div>
-          <figcaption>It turns with the day. Golden hour, midday, dusk, night &mdash; the grounds are lit by the hour you are actually studying in. And with the year: harvest in autumn, snow at Christmas, flowers in spring.</figcaption>
-        </figure>
-      </div>
-      <div class="selah-facts">
-        <div class="sfact rv rv-p" style="--d:.3s"><b><span class="sf-ico">⏳</span>Focus time is building time</b><span>Every Lock In pays coins into Selah. Twenty-five minutes and up earns the focus bonus; stop early and nothing is taken away.</span></div>
-        <div class="sfact rv rv-p" style="--d:.36s"><b><span class="sf-ico">🌸</span>A flower for every Lock In</b><span>Every Lock In of 30 minutes or more, rarer the longer you sat: ten kinds, from the half-hour Lantern Bud to the two-hour Andromeda Starbloom. Plant them on your base.</span></div>
-        <div class="sfact rv rv-p" style="--d:.42s"><b><span class="sf-ico">🏚️</span>Five stages to build</b><span>It starts as a book shack in a clearing. What it becomes is the shape of your term.</span></div>
-        <div class="sfact rv rv-p" style="--d:.48s"><b><span class="sf-ico">✉️</span>Villagers, quests, seasons</b><span>Villagers who move in and head out on trips, quests, a shop, and a world that follows the real season. Small things to come back to &mdash; never a nag.</span></div>
-      </div>
-      <!-- THE FLOWERS: one for every Lock In, planted on your base. -->
-      <div class="bloom" id="flowers">
-        <div class="bloom-intro">
-          <div class="bloom-say">
-            <p class="eyebrow teal rv">The flowers</p>
-            <h3 class="rv" style="--d:.06s">Finish a session, <em>grow a flower.</em></h3>
-            <p class="rv" style="--d:.12s">Every Lock In of 30 minutes or more grows one &mdash; for an assignment off your plan, or just you and a timer.
-              The longer you actually focused, the rarer it blooms, and it keeps the name of the work it was grown for.
-              Then it is yours: plant it anywhere on your Selah base, keep it in your Collection, or sell it for coins.</p>
-            <ol class="bloom-steps rv" style="--d:.18s">
-              <li><b>1</b>Lock in on an assignment</li>
-              <li><b>2</b>Finish, and a flower grows</li>
-              <li><b>3</b>Plant it on your base</li>
-            </ol>
+      <div class="picks-grid">
+        <article class="pick rv rv-p" id="selah" style="--d:.04s">
+          <div class="pick-art pick-grow" role="img" aria-label="Your library in Selah, growing: a one-room book shack from your first session, a cottage with a chimney at about 3 hours, the gold library at about 20 hours">
+            <figure><img src="./assets/site/lib-stage-1.webp" alt="" width="640" height="640" loading="lazy" decoding="async"><figcaption>First session</figcaption></figure>
+            <figure><img src="./assets/site/lib-stage-2.webp" alt="" width="640" height="640" loading="lazy" decoding="async"><figcaption>About 3 hours</figcaption></figure>
+            <figure><img src="./assets/site/lib-stage-3.webp" alt="" width="640" height="640" loading="lazy" decoding="async"><figcaption>About 20 hours</figcaption></figure>
           </div>
-          <figure class="bloom-bed rv rv-r" style="--d:.14s" role="img" aria-label="A Selah base, planted: the gold library on its grass with flowers set out in front of it, and a tag on the newest one: Rainy Day Iris, grown for BIO 110 Lab report, 72 minutes">
-            <img class="bb-lib" src="./assets/site/lib-stage-3.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:17%;--x:6%;--y:30%;--dl:-1.2s" src="./assets/site/fl-blossom-bell.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:16%;--x:78%;--y:31%;--dl:-3.4s" src="./assets/site/fl-lantern-bud.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:21%;--x:-1%;--y:6%;--dl:-2.1s" src="./assets/site/fl-stargazer-lily.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:20%;--x:19%;--y:12%;--dl:-4.6s" src="./assets/site/fl-cabin-clover.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:22%;--x:61%;--y:10%;--dl:-.6s" src="./assets/site/fl-andromeda-starbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:20%;--x:81%;--y:4%;--dl:-5.2s" src="./assets/site/fl-cotton-puff.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <img class="bb-f" style="--w:25%;--x:37%;--y:-3%;--dl:-2.8s" src="./assets/site/fl-rainy-day-iris.webp" alt="" width="320" height="320" loading="lazy" decoding="async">
-            <span class="bb-tag" aria-hidden="true"><em>Just grown</em><b>Rainy Day Iris</b><span>BIO 110 Lab report &middot; 72 min</span></span>
-          </figure>
-        </div>
-
-        <ol class="bloom-shelf" aria-label="The ten flowers, shortest Lock In first">
-          <li class="fl rv rv-p" data-r="common" style="--d:.04s"><div class="fl-plate"><img src="./assets/site/fl-lantern-bud.webp" alt="Lantern Bud, a small glowing bud" width="320" height="320" loading="lazy" decoding="async"></div><b>Lantern Bud</b><span class="fl-meta">30 min<span class="fl-r">Common</span></span><i>Glows like a desk lamp left on.</i></li>
-          <li class="fl rv rv-p" data-r="common" style="--d:.08s"><div class="fl-plate"><img src="./assets/site/fl-cabin-clover.webp" alt="Cabin Clover, snow-dusted clover" width="320" height="320" loading="lazy" decoding="async"></div><b>Cabin Clover</b><span class="fl-meta">40 min<span class="fl-r">Common</span></span><i>From the cabin's front step.</i></li>
-          <li class="fl rv rv-p" data-r="uncommon" style="--d:.12s"><div class="fl-plate"><img src="./assets/site/fl-blossom-bell.webp" alt="Blossom Bell, pink nodding bells" width="320" height="320" loading="lazy" decoding="async"></div><b>Blossom Bell</b><span class="fl-meta">50 min<span class="fl-r">Uncommon</span></span><i>Nods when the work is done.</i></li>
-          <li class="fl rv rv-p" data-r="uncommon" style="--d:.16s"><div class="fl-plate"><img src="./assets/site/fl-cotton-puff.webp" alt="Cotton Puff, round soft blooms" width="320" height="320" loading="lazy" decoding="async"></div><b>Cotton Puff</b><span class="fl-meta">1 hr<span class="fl-r">Uncommon</span></span><i>Round, soft and a little sweet.</i></li>
-          <li class="fl rv rv-p" data-r="rare" style="--d:.2s"><div class="fl-plate"><img src="./assets/site/fl-rainy-day-iris.webp" alt="Rainy Day Iris, a blue iris with raindrops" width="320" height="320" loading="lazy" decoding="async"></div><b>Rainy Day Iris</b><span class="fl-meta">70 min<span class="fl-r">Rare</span></span><i>Grown to rain on the café window.</i></li>
-          <li class="fl rv rv-p" data-r="rare" style="--d:.24s"><div class="fl-plate"><img src="./assets/site/fl-stargazer-lily.webp" alt="Stargazer Lily, an open lily" width="320" height="320" loading="lazy" decoding="async"></div><b>Stargazer Lily</b><span class="fl-meta">80 min<span class="fl-r">Rare</span></span><i>Open to the whole sky.</i></li>
-          <li class="fl rv rv-p" data-r="epic" style="--d:.28s"><div class="fl-plate"><img src="./assets/site/fl-inkwell-rose.webp" alt="Inkwell Rose, a dark rose edged in ivory" width="320" height="320" loading="lazy" decoding="async"></div><b>Inkwell Rose</b><span class="fl-meta">90 min<span class="fl-r">Epic</span></span><i>Dark as fresh ink.</i></li>
-          <li class="fl rv rv-p" data-r="epic" style="--d:.32s"><div class="fl-plate"><img src="./assets/site/fl-aurora-tulip.webp" alt="Aurora Tulip, tulips in shifting northern-light colours" width="320" height="320" loading="lazy" decoding="async"></div><b>Aurora Tulip</b><span class="fl-meta">100 min<span class="fl-r">Epic</span></span><i>Shifts like the northern lights.</i></li>
-          <li class="fl rv rv-p" data-r="legendary" style="--d:.36s"><div class="fl-plate"><img src="./assets/site/fl-eden-heartbloom.webp" alt="Eden Heartbloom, a heart-shaped bloom" width="320" height="320" loading="lazy" decoding="async"></div><b>Eden Heartbloom</b><span class="fl-meta">110 min<span class="fl-r">Legendary</span></span><i>With fireflies for company.</i></li>
-          <li class="fl rv rv-p" data-r="legendary" style="--d:.4s"><div class="fl-plate"><img src="./assets/site/fl-andromeda-starbloom.webp" alt="Andromeda Starbloom, violet star-flecked blooms" width="320" height="320" loading="lazy" decoding="async"></div><b>Andromeda Starbloom</b><span class="fl-meta">2 hr<span class="fl-r">Legendary</span></span><i>The rarest in the Collection.</i></li>
-        </ol>
-
-        <div class="bloom-together rv rv-p" style="--d:.1s">
-          <div class="bt-head">
-            <h4>Lock in with a friend, <em>and a Together flower grows too.</em></h4>
-            <p>Thirty minutes or more in the same room as a friend or your Study Team grows a second flower, a shared twin of the first.</p>
+          <div class="pick-say">
+            <h3>&#127793; Your own cozy world</h3>
+            <p>Every Lock In you finish grows a flower for your base in Selah, and your hours build your library, floor by floor. A missed week never takes anything away.</p>
+            <a class="pick-more" href="./features/#selah">See Selah grow &rarr;</a>
           </div>
-          <ul class="bt-row">
-            <li class="bt"><img src="./assets/site/fl-kindred-lantern.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Kindred Lantern</b><span>30 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-hearth-clover.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Hearth Clover</b><span>40 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-duet-bell.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Duet Bell</b><span>50 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-sugarcloud-puff.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Sugarcloud Puff</b><span>1 hr</span></li>
-            <li class="bt"><img src="./assets/site/fl-umbrella-iris.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Umbrella Iris</b><span>70 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-constellation-lily.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Constellation Lily</b><span>80 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-penpal-rose.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Pen Pal Rose</b><span>90 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-aurora-duet.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Aurora Duet</b><span>100 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-kindred-heartbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Kindred Heartbloom</b><span>110 min</span></li>
-            <li class="bt"><img src="./assets/site/fl-binary-starbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Binary Starbloom</b><span>2 hr</span></li>
-          </ul>
-        </div>
-        <p class="bloom-foot">The first five grow from your very first Lock In; the rarer five open after five Lock Ins, or once your library reaches stage 2.
-          Stop early and nothing is lost &mdash; past 30 minutes you get the flower your minutes reached. With Lantern, a Lock In of 30 minutes or more also has a small chance at a second, glowing flower.</p>
+        </article>
+        <article class="pick rv rv-p" id="lockin" style="--d:.1s">
+          <div class="pick-art">
+            <video class="pick-loop" autoplay muted loop playsinline preload="none" poster="./assets/site/lockin-flow.jpg" width="1200" height="1000" data-motion-video aria-label="Lock In in motion: the Lock Pad rises, 45 minutes and real paper are picked, Lock In is pressed, the padlock snaps shut and the small study window appears at the edge and starts counting down"><source src="./assets/site/lockin-flow.webm" type="video/webm"><source src="./assets/site/lockin-flow.mp4" type="video/mp4"></video>
+          </div>
+          <div class="pick-say">
+            <h3>&#128367;&#65039; Lock In, and the candle burns</h3>
+            <p>Pick what you are working on and for how long, then press Lock In. The app keeps your real hours, and every finished session counts.</p>
+            <a class="pick-more" href="./features/#lockin">How Lock In works &rarr;</a>
+          </div>
+        </article>
+        <article class="pick rv rv-p" id="friends" style="--d:.16s">
+          <div class="pick-art"><img src="./assets/site/friends.jpg" alt="The Makullveny dashboard with the Friends sheet open: six friend cards, each tinted in that friend's own app theme, and your own @username and status underneath" width="1600" height="1120" loading="lazy" decoding="async"></div>
+          <div class="pick-say">
+            <h3>&#128075; Study with your friends</h3>
+            <p>See who is locked in right now and join them on one timer, wherever you each are. Make a Study Team for your group and plan a time together.</p>
+            <a class="pick-more" href="./features/#friends">More about friends &rarr;</a>
+          </div>
+        </article>
+        <article class="pick rv rv-p" id="plan" style="--d:.22s">
+          <div class="pick-art"><img src="./assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned, the day's classes in place and Problem set 4 fitted into the 2:25 PM gap with a Lock In button, and beside it Needs you, each assignment planned into a free gap" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="pick-say">
+            <h3>&#128197; Know what is due</h3>
+            <p>Paste your school&rsquo;s calendar link once (Canvas, Blackboard, Google Classroom and more). Your classes and assignments come in by themselves, planned into your free time.</p>
+            <a class="pick-more" href="./features/#plan">How your day gets planned &rarr;</a>
+          </div>
+        </article>
       </div>
-
-      <!-- THE COLLECTION: the record, as a list you can look back through. -->
-      <div class="share collect">
-        <div class="share-say rv rv-l">
-          <p class="eyebrow teal">Your collection</p>
-          <h3>Look back, <em>and see every session.</em></h3>
-          <p>Open the Collection and every flower is a Lock In you finished &mdash; when, and for how long. Lock in with a friend and you both grow a Together flower as well. A month in, it is the clearest picture you will ever have of the work you put in.</p>
-        </div>
-        <figure class="collect-shot rv rv-r" style="--d:.14s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="./assets/site/selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers, 2 on your base and 41 in storage, 5 of 10 kinds found from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
-        </figure>
-      </div>
-
-      <div class="grow">
-        <div class="grow-head">
-          <p class="eyebrow teal rv">Watch it grow</p>
-          <h3 class="rv" style="--d:.06s">Every hour you study, <em>the library gets bigger.</em></h3>
-          <p class="rv" style="--d:.12s">The building in the middle of Selah is yours. It grows with the time you actually put in &mdash;
-            and it only ever goes up. Here is the climb, straight from the app &mdash; the last two you will have to see for yourself.</p>
-        </div>
-        <ol class="grow-track">
-          <li class="grow-step rv rv-p" style="--d:0.10s;--g:1">
-            <div class="grow-plate"><img src="./assets/site/lib-stage-1.webp" alt="Stage 1: a one-room book shack of timber and stone, one lamp lit over the door" width="640" height="640" loading="lazy" decoding="async"></div>
-            <span class="grow-dot" aria-hidden="true"></span>
-            <span class="grow-n">Stage 1 &middot; Timber</span>
-            <b>A one-room book shack</b>
-            <span class="grow-when">From your first session</span>
-          </li>
-          <li class="grow-step rv rv-p" style="--d:0.18s;--g:2">
-            <div class="grow-plate"><img src="./assets/site/lib-stage-2.webp" alt="Stage 2: a bronze cottage with a brick chimney, copper spires and warm arched windows" width="640" height="640" loading="lazy" decoding="async"></div>
-            <span class="grow-dot" aria-hidden="true"></span>
-            <span class="grow-n">Stage 2 &middot; Bronze</span>
-            <b>A cottage with a chimney</b>
-            <span class="grow-when">About 3 hours</span>
-          </li>
-          <li class="grow-step rv rv-p" style="--d:0.26s;--g:3">
-            <div class="grow-plate"><img src="./assets/site/lib-stage-3.webp" alt="Stage 3: the library proper in gold-trimmed stone under a royal-blue roof" width="640" height="640" loading="lazy" decoding="async"></div>
-            <span class="grow-dot" aria-hidden="true"></span>
-            <span class="grow-n">Stage 3 &middot; Gold</span>
-            <b>The library proper</b>
-            <span class="grow-when">About 20 hours</span>
-          </li>
-          <li class="grow-step is-locked rv rv-p" style="--d:0.34s;--g:4">
-            <div class="grow-plate"><img src="./assets/site/lib-stage-4-locked.webp" alt="Stage 4: a dark silhouette with a question mark over it -- not shown until you get there" width="640" height="640" loading="lazy" decoding="async"><span class="grow-q" aria-hidden="true">?</span></div>
-            <span class="grow-dot" aria-hidden="true"></span>
-            <span class="grow-n">Stage 4 &middot; Ruby</span>
-            <b>Keep studying to find out</b>
-            <span class="grow-when">About 60 hours</span>
-          </li>
-          <li class="grow-step is-locked rv rv-p" style="--d:0.42s;--g:5">
-            <div class="grow-plate"><img src="./assets/site/lib-stage-5-locked.webp" alt="Stage 5: a dark silhouette with a question mark over it -- not shown until you get there" width="640" height="640" loading="lazy" decoding="async"><span class="grow-q" aria-hidden="true">?</span></div>
-            <span class="grow-dot" aria-hidden="true"></span>
-            <span class="grow-n">Stage 5 &middot; Diamond</span>
-            <b>Keep studying to find out</b>
-            <span class="grow-when">About 150 hours</span>
-          </li>
-        </ol>
-        <p class="grow-foot rv" style="--d:.5s">Hours of focused study, roughly. When a stage is ready, tap the library and press Upgrade. Spending never shrinks it, and a missed week never takes a floor away.</p>
-      </div>
-      <p class="selah-note rv" style="--d:.54s">Selah is the word the Psalms use for a pause. That is on purpose.</p>
-    </div>
-  </section>
-
-  <!-- ══════════ LOCK IN ═══════════════════════════════════════════ -->
-  <!-- Was a block inside the dashboard section. It is the one button the
-       whole app leads to, so it gets its own room: the sheet it opens, and
-       beside it the narrow window a session actually runs in. -->
-  <section class="lockin-sec" id="lockin">
-    <div class="wrap lockin">
-      <div class="lockin-say rv rv-l">
-        <p class="eyebrow teal">Lock In &middot; how Selah grows</p>
-        <h2>Four questions, <em>then it gets out of the way.</em></h2>
-        <p>
-          What are you doing, how long, where are you working, and what do you want on while
-          you do it. Answer once and the Lock Pad remembers &mdash; the Library Desk, real paper or
-          Selah, rain or fire, the radio, a tool beside you, a line to start with, and what your
-          friends see you doing. Then the app folds down into a small study window that sits next
-          to your work and keeps the candle lit.
-        </p>
-        <div class="lockin-chips">
-          <span>20 &middot; 25 &middot; 45 &middot; 60 &middot; 90 min</span>
-          <span>Library Desk, paper, both, or Selah</span>
-          <span>Rain, fire, wind, thunder</span>
-          <span>Radio, calculator, reference</span>
-          <span>A verse, a devotion, or nothing</span>
-          <span>Studying, homework, exam prep&hellip;</span>
-        </div>
-        <p class="lockin-foot">Press <b>Lock In!</b> to start (on a phone, slide it). Something came up? Pause one Lock In, start another, and pick the first back up later. Every session lands on your week: seven small bars on the Focus card show how long you really studied each day.</p>
-      </div>
-      <div class="lockin-stage rv rv-r" style="--d:.14s">
-        <figure class="lockin-sheet">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><video class="lockin-loop" autoplay muted loop playsinline preload="metadata" poster="./assets/site/lockin-flow.jpg" width="1200" height="1000" data-motion-video aria-label="Lock In in motion: the Lock Pad rises, 45 minutes and real paper are picked, Lock In is pressed, the padlock snaps shut and the small study window appears at the edge and starts counting down"><source src="./assets/site/lockin-flow.webm" type="video/webm"><source src="./assets/site/lockin-flow.mp4" type="video/mp4"><img src="./assets/site/lockin.jpg" alt="The Lock Pad: the goal, what friends see you doing (Studying, Homework, Reading, Writing, Exam prep, Project), 20 to 90 minute lengths with 25 recommended, the class you are in, and Your setup open on where you are working and who sees you are locked in" width="1500" height="1240"></video></div>
-          <figcaption>Press Lock In, answer the Lock Pad, and the padlock snaps shut. The real app, nine seconds, on a loop.</figcaption>
-        </figure>
-        <figure class="lockin-window">
-          <div class="win"><img src="./assets/site/lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, Jump to My page, Study Hall, Calculator and Reference, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async"></div>
-          <figcaption>Then this: the study window.</figcaption>
-        </figure>
+      <div class="picks-cta rv">
+        <a class="btn btn-primary" href="#download">Get Makullveny, free</a>
+        <a class="btn btn-ghost" href="./features/">Everything it does</a>
       </div>
     </div>
   </section>
 
-  <!-- ══════════ CANVAS, IN SYNC · YOUR DAY, PLANNED ════════════════ -->
-  <!-- Was "The dashboard" (a picture of the widget wall). The owner's
-       second priority (2026-11-01): one calendar link brings the classes and
-       the work, and the app puts every day in order. -->
-  <section class="dash" id="plan">
-    <div class="wrap dash-inner">
-      <div class="dash-head">
-        <p class="eyebrow teal rv">Canvas, in sync &middot; your day, planned</p>
-        <h2 class="rv" style="--d:.08s">Connect Canvas once. <em>Wake up to a plan.</em></h2>
-        <p class="rv" style="--d:.16s">
-          Paste your class calendar link &mdash; from Canvas, Blackboard, Google Classroom, Moodle, Schoology,
-          Brightspace, Google Calendar or Outlook &mdash; and your classes and assignments arrive, then keep
-          arriving on their own. Every morning Makullveny puts the day in order, finds a free gap between
-          your classes for each piece of work, and names the one to start.
-        </p>
-      </div>
-      <div class="friends-shots plan-shots">
-        <figure class="friends-main rv rv-l" style="--d:.1s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="./assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned of 12 h free, the day's classes in place, Problem set 4 fitted into the 2:25 PM gap with a Lock In button and the next gap waiting, and beside it Needs you, each assignment planned into a free gap with Move and Done" width="2120" height="1340" loading="lazy" decoding="async"></div>
-        </figure>
-        <figure class="friends-profile rv rv-r" style="--d:.24s">
-          <div class="win"><img src="./assets/site/connect-calendar.jpg" alt="Import Desk, Connect a calendar: You're all set, new assignments show up on their own, the imported class calendar with See my board, Pause and Disconnect, and doors for Canvas, Blackboard, Google Classroom, Google Calendar, Outlook, Moodle, Brightspace and Schoology" width="2120" height="1340" loading="lazy" decoding="async"></div>
-          <figcaption>One link, and you&rsquo;re all set: new assignments show up on their own. A second school or an online class? Add its link too.</figcaption>
-        </figure>
-      </div>
-      <div class="dash-facts">
-        <div class="dfact rv rv-p" style="--d:.3s">
-          <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg>One link, every class</b>
-          <span>The calendar link your school&rsquo;s system already gives you. Classes, rooms, times and every assignment, kept up to date.</span>
-        </div>
-        <div class="dfact rv rv-p" style="--d:.36s">
-          <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="#e8b273" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg>Your day is ready</b>
-          <span>Each morning: what to do first, and a block for each in your free time. One press puts it on your day; it never changes anything by itself.</span>
-        </div>
-        <div class="dfact rv rv-p" style="--d:.42s">
-          <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z" stroke="#e8b273" stroke-width="1.8" stroke-linejoin="round"/></svg>The one to start</b>
-          <span>The Ready Desk names the assignment worth starting now, and why. In class, it counts down to the bell and shows what is next.</span>
-        </div>
-        <div class="dfact rv rv-p" style="--d:.48s">
-          <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="#e8b273" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg>Then Lock In</b>
-          <span>Every assignment carries its own Lock In. Press it, and the time you put in goes straight into Selah.</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ FRIENDS ═══════════════════════════════════════════ -->
-  <section class="friends" id="friends">
-    <div class="motes" aria-hidden="true">
-      <span class="mote" style="left:9%;top:22%;width:3px;height:3px;opacity:.4;animation-delay:-5s"></span>
-      <span class="mote cool" style="left:88%;top:36%;width:2px;height:2px;opacity:.4;animation-delay:-12s"></span>
-      <span class="mote" style="left:72%;top:80%;width:2px;height:2px;opacity:.3;animation-delay:-8s"></span>
-    </div>
-    <div class="wrap friends-inner">
-      <div class="sec-head friends-head">
-        <p class="eyebrow teal rv">Friends</p>
-        <h2 class="rv" style="--d:.08s">Know who is out of class. <em>Find when you are both free.</em></h2>
-        <p class="rv" style="--d:.16s">Add friends by @username and your week fills in around them: who is in class, who gets out in six minutes, and the hours you share. Open a friend&rsquo;s week to see their free gaps, make a Study Team calendar, share your classes, and lock in together &mdash; friends studying with you show up on your Ready Desk, and you can send a cheer. Book a regular Study Hour and your friends can join it in one tap; a Study Team can plan a Gathering, with a reminder before it starts. Sharing is off until you turn it on, and you pick who sees what.</p>
-      </div>
-
-      <div class="friends-shots">
-        <figure class="friends-main rv rv-l" style="--d:.1s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="./assets/site/friend-profile.jpg" alt="A friend's profile beside her week: Priya Nair, @priya_reads, in BIO 110, 4 classes, a wave button, Calendar, Classes and Selah base tiles, her bio and a private note; on the left, Priya's shared week with her classes and the free gaps marked FREE" width="1600" height="1120" loading="lazy" decoding="async"></div>
-        </figure>
-        <figure class="friends-profile rv rv-r" style="--d:.24s">
-          <div class="win"><img src="./assets/site/friends-in-class.jpg" alt="Quick Jump with Friends in class beside it: @jonah.w out in 6 minutes, and four friends each in class until a given time" width="1500" height="1000" loading="lazy" decoding="async"></div>
-          <figcaption>Press &#8984;K: who is in class right now, and who is out in six minutes.</figcaption>
-        </figure>
-      </div>
-
-      <div class="friends-facts">
-        <div class="ffact rv rv-p" style="--d:.3s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3.2" stroke="#8db9ad" stroke-width="1.8"/><path d="M3.8 19c.6-3 2.7-4.6 5.2-4.6s4.6 1.6 5.2 4.6" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.6c1.3.6 2.1 2 2.4 4.4" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>Lock in together</b><span>See who is studying right now, join a friend&rsquo;s open Lock In in one press, send a cheer, and grow a Together flower for the minutes you share.</span></div>
-        <div class="ffact rv rv-p" style="--d:.4s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.6" stroke="#8db9ad" stroke-width="1.8"/><path d="M12 7.4V12l3 1.8" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>In class, or free</b><span>In BIO 110 till 2:30, out in 6 minutes: your friends list and Quick Jump say who is where, right now.</span></div>
-        <div class="ffact rv rv-p" style="--d:.5s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="#8db9ad" stroke-width="1.8"/><path d="M3.5 9h17M8 3v3m8-3v3" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>Free time, together</b><span>A friend&rsquo;s week marks their free gaps; a Study Team calendar puts up to 10 people on one week, and the green gaps are when you are all free.</span></div>
-        <div class="ffact rv rv-p" style="--d:.6s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>You choose</b><span>Classes and events each have their own switch: only me, friends, or everyone. Assignments, notes and books stay private. Up to 150 friends.</span></div>
-      </div>
-
-      <div class="share">
-        <div class="share-say rv rv-l">
-          <p class="eyebrow">Share your classes</p>
-          <h3>Your classes and your month, <em>as a picture you can send.</em></h3>
-          <p>Turn your classes into a picture &mdash; a list, a timetable or cards &mdash; or share the whole month of your calendar, in your theme&rsquo;s colours. It is made on your computer and nothing is uploaded: copy it, or save it as a PNG and send it anywhere.</p>
-          <a class="btn btn-ghost btn-sm" href="./account/">Make a free account</a>
-        </div>
-        <div class="share-grid rv rv-r" style="--d:.14s">
-          <figure class="share-tile"><div class="win"><img src="./assets/site/share-timetable.jpg" alt="A shared picture of the week: My week, Fall 2026, a Monday to Sunday timetable with one coloured block per class, 6 classes and 17 hours a week" width="2160" height="2740" loading="lazy" decoding="async"></div><figcaption>Timetable</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="./assets/site/share-cards.jpg" alt="A shared picture of My classes as six cards, each with its course code, name, room, day chips and times, signed Studied with Makullveny.com" width="2160" height="2700" loading="lazy" decoding="async"></div><figcaption>Cards</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="./assets/site/share-list.jpg" alt="A shared picture of My classes, Fall 2026, 6 classes, as a list of class cards with day pills, times and rooms over the theme's art" width="1520" height="1344" loading="lazy" decoding="async"></div><figcaption>List</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="./assets/site/calendar-share.jpg" alt="A shared picture of the calendar month: November 2026 with every class and assignment on its day" width="2360" height="2104" loading="lazy" decoding="async"></div><figcaption>Calendar month</figcaption></figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ ON iPHONE ═════════════════════════════════════════ -->
-  <!-- The iPhone app, live on the App Store since 2026-11-19 (2.331.0).
-       Every claim here is in the build that went to the store (the app's
-       commit 0ee1dc0cb): the widgets and the Lock In Live Activity are in
-       ios/App/MakLockInWidget, what the phone leaves out is src/platform.js
-       HIDDEN_ON_IPHONE, and it targets iPhone only (no iPad). -->
-  <section class="iphone" id="iphone">
-    <div class="motes" aria-hidden="true">
-      <span class="mote" style="left:7%;top:18%;width:3px;height:3px;opacity:.4;animation-delay:-3s"></span>
-      <span class="mote cool" style="left:91%;top:28%;width:2px;height:2px;opacity:.4;animation-delay:-10s"></span>
-      <span class="mote" style="left:80%;top:84%;width:2px;height:2px;opacity:.3;animation-delay:-6s"></span>
-    </div>
+  <!-- ══════════ ON iPHONE, IN SHORT ══════════════════════════════════
+       The iPhone app (App Store since 2026-11-19, 2.331.0): six real
+       captures; the long version (each screen's words, the four facts) is
+       on features/#iphone. -->
+  <section class="iphone iphone-lite" id="iphone">
     <div class="wrap iphone-inner">
       <div class="sec-head iphone-head">
         <p class="eyebrow teal rv">On iPhone</p>
-        <h2 class="rv" style="--d:.08s">Makullveny is on iPhone now. <em>Your day comes with you.</em></h2>
-        <p class="rv" style="--d:.16s">The iPhone app is free on the App Store. It is made for the day itself: what is due and which one to start, a Lock In you can leave running with the phone face down, Selah, and your friends. Sign in with the same account you use on your computer and your friends and Study Teams are already there; with the Cloud Backpack on, your class list and your Selah island come too.</p>
-        <div class="iphone-get rv" style="--d:.22s">
+        <h2 class="rv" style="--d:.08s">Your day comes with you. <em>Free on the App Store.</em></h2>
+        <div class="iphone-get rv" style="--d:.16s">
           <a class="btn btn-primary btn-store" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#241505" stroke-width="1.9"/><path d="M10.4 5.6h3.2" stroke="#241505" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#241505"/></svg>
             Download on the App Store
           </a>
-          <span class="iphone-meta">Free &middot; for iPhone &middot; iOS 15 or newer</span>
+          <span class="iphone-meta">Free &middot; for iPhone &middot; iOS 15 or newer &middot; one account on phone and computer</span>
         </div>
       </div>
 
       <ul class="phones">
-        <li class="rv rv-p" style="--d:.04s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Today</b>The one assignment worth starting, and whether it fits before your next class.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.1s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Classes</b>Bring them in with one link from your school&rsquo;s app, in three steps.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.16s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b>Put your phone down. The candle burns while you work.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.22s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Selah</b>Your island, on the phone: the library, your flowers and the shop.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.28s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Friends</b>Who is locked in right now, and a Join button to sit in with them.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.34s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b>What is next, your classes, your friends and Selah, on your Home Screen.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.04s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Today</b></figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.1s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Classes</b></figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.16s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b></figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.22s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Selah</b></figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.28s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Friends</b></figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.34s"><figure style="margin:0"><div class="phone"><img src="./assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b></figcaption></figure></li>
       </ul>
-
-      <div class="iphone-facts">
-        <div class="ffact rv rv-p" style="--d:.3s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" stroke="#8db9ad" stroke-width="1.8"/><path d="M9.5 9.5h5M9.5 12.5h3" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>On your Lock Screen</b><span>A running Lock In stays on the Lock Screen and in the Dynamic Island with its time and a Finish button, so the app can stay closed (iOS 16.2 or newer).</span></div>
-        <div class="ffact rv rv-p" style="--d:.4s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/><rect x="3.5" y="13" width="17" height="7.5" rx="2" stroke="#8db9ad" stroke-width="1.8"/></svg>Five widgets</b><span>Makullveny (your top pick, next class and streak), Ready Desk, Classes, Friends and Selah, in the sizes you choose (iOS 17 or newer).</span></div>
-        <div class="ffact rv rv-p" style="--d:.5s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4" stroke="#8db9ad" stroke-width="1.8"/><path d="M5.5 19.5c.8-3.3 3.3-5 6.5-5s5.7 1.7 6.5 5" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>One account</b><span>The same TDG account as the desktop app: friends, Study Teams and your profile are the same on both. No account is needed to start.</span></div>
-        <div class="ffact rv rv-p" style="--d:.6s"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2" stroke="#8db9ad" stroke-width="1.8"/><path d="M9 20h6M12 16.5V20" stroke="#8db9ad" stroke-width="1.8" stroke-linecap="round"/></svg>Still on your computer</b><span>The Library Desk, the Import Desk and the desktop tools &mdash; File Workshop, the calculator, Typing Trials and the radio &mdash; stay in the desktop app.</span></div>
-      </div>
     </div>
   </section>
 
-  <!-- ══════════ APPS & TOOLS, IN SHORT ═════════════════════════════ -->
-  <!-- The two long sections that lived here -- every app and every tool,
-       each with its own pictures -- are their own page now (features/).
-       This is the door to it: the real Apps & Tools screen, and one line
-       for each thing on it. -->
-  <section class="apps" id="apps">
-    <div class="motes" aria-hidden="true">
-      <span class="mote cool" style="left:8%;top:14%;width:3px;height:3px;opacity:.4;animation-delay:-4s"></span>
-      <span class="mote cool" style="left:92%;top:30%;width:2px;height:2px;opacity:.35;animation-delay:-11s"></span>
-      <span class="mote" style="left:5%;top:62%;width:2px;height:2px;opacity:.3;animation-delay:-7s"></span>
-    </div>
-    <div class="wrap apps-lite">
-      <div class="apps-lite-say">
-        <p class="eyebrow teal rv">Extras</p>
-        <h2 class="rv" style="--d:.08s">And the rest of a study desk, <em>when you want it.</em></h2>
-        <p class="rv" style="--d:.16s">Notes on real paper, a board and flashcards for the homework, your books backed up, and handy desktop tools &mdash; File Workshop, a calculator, Typing Trials &mdash; switched on for free whenever you need them.</p>
-        <ul class="apps-list rv" style="--d:.22s">
-          <li><a href="./features/#library"><b>Library Desk</b><span>notes on real paper</span></a></li>
-          <li><a href="./features/#studyhall"><b>Study Hall</b><span>board, assignments, flashcards</span></a></li>
-          <li><a href="./features/#studyhall"><b>Classes</b><span>every course, and the calendar</span></a></li>
-          <li><a href="./features/#photo"><b>Photo &rarr; flashcards</b><span>snap your cards, study them</span></a></li>
-          <li><a href="./features/#backpack"><b>Cloud Backpack</b><span>your books, on every computer</span></a></li>
-          <li><a href="./features/#workshop"><b>File Workshop</b><span>convert, merge, split</span></a></li>
-          <li><a href="./features/#tools"><b>Typing &amp; Calculator</b><span>free extra tools</span></a></li>
-          <li><a href="./features/#sound"><b>Radio &amp; ambience</b><span>lofi and rain, built in</span></a></li>
-        </ul>
-        <a class="btn btn-primary rv" style="--d:.3s" href="./features/">
-          See every extra
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="#241505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+  <!-- ══════════ CALM, FREE, AND YOURS ════════════════════════════════
+       id="privacy" is not decoration: the footers on every page point at it. -->
+  <section class="truths" id="privacy">
+    <div class="wrap">
+      <div class="truths-head">
+        <p class="eyebrow rv">Privacy and price</p>
+        <h2 class="rv" style="--d:.08s">Calm, free, <em>and yours.</em></h2>
       </div>
-      <div class="apps-shot rv rv-r" style="--d:.2s">
-        <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span>
-          <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Makullveny — Apps &amp; Tools</span></div>
-          <img src="./assets/site/apps-tools.jpg" alt="The Apps and Tools page: Documents (the Library Desk), Study Hall marked Beta and Classes marked New, the Market, and the tools on an arc: Import Desk, Cloud Backpack (New), Quick Reference and Friends (New)" width="2120" height="1354" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="band" style="--band-top:#152219;--band-bottom:#17291f;height:200px" aria-hidden="true">
-    <span class="b-mist"></span><span class="b-far"></span><span class="b-near"></span>
-    <span class="b-leaves"></span><span class="b-wash"></span>
-    <span class="lantern" style="right:14%;width:126px;height:206px"></span>
-  </div>
-
-  <!-- ══════════ THEMES, IN SHORT ═══════════════════════════════════ -->
-  <!-- The room-by-room browser moved to themes/, where the bundles already
-       were. Here: every room that ships, one picture each, straight from the
-       in-app Theme Market's own captures. -->
-  <section class="themes" id="themes">
-    <div class="wrap themes-lite">
-      <div class="sec-head" style="max-width:760px">
-        <p class="eyebrow rv">Atmosphere</p>
-        <h2 class="rv" style="--d:.08s">Four rooms come free. <em>Six more are in the Candle bundle.</em></h2>
-        <p class="rv" style="--d:.16s">The whole app re-themes &mdash; background art, paper, type and chrome change together, so you change the room you are sitting in, not the colour of a button.</p>
-      </div>
-      <div class="room-strip rv" style="--d:.22s">
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-cozy-cabin.jpg" alt="The Makullveny dashboard in the Cozy Cabin theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Cozy Cabin<em>Free</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-snow-cabin.jpg" alt="The Makullveny dashboard in the Snow Cabin theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Snow Cabin<em>Free</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-rainy-cafe.jpg" alt="The Makullveny dashboard in the Rainy Cafe theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Rainy Cafe<em>Free</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-woodland-library.jpg" alt="The Makullveny dashboard in the Woodland Library theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Woodland Library<em>Free</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-on-the-rock.jpg" alt="The Makullveny dashboard in the On The Rock theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>On The Rock<em class="paid">Candle · paid</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-terminal-hacker.jpg" alt="The Makullveny dashboard in the Neon Terminal theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Neon Terminal<em class="paid">Candle · paid</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-cherry-blossom.jpg" alt="The Makullveny dashboard in the Cherry Blossom theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Cherry Blossom<em class="paid">Candle · paid</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-garden-of-eden.jpg" alt="The Makullveny dashboard in the Garden of Eden theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Garden of Eden<em class="paid">Candle · paid</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-lantern-study.jpg" alt="The Makullveny dashboard in the Lantern Study theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Lantern Study<em class="paid">Candle · paid</em></figcaption></figure>
-        <figure class="room-tile"><div class="win"><img src="./assets/site/m-dashboard-moonlit-observatory.jpg" alt="The Makullveny dashboard in the Moonlit Observatory theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Moonlit Observatory<em class="paid">Candle · paid</em></figcaption></figure>
-      </div>
-      <div class="themes-lite-foot rv" style="--d:.28s">
-        <p><b>Free with the app:</b> Cozy Cabin, Snow Cabin, Rainy Cafe and Woodland Library. <b>Paid:</b> the other six are the Candle bundle, bought once in the in-app Theme Market. Seven hand-illustrated rooms are there too: $2.99 each, or $12.99 for the Illustration Bundle.</p>
-        <a class="btn btn-primary" href="./themes/">
-          Look around every room
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="#241505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- ══════════ FAITH ═════════════════════════════════════════════ -->
-  <section class="faith" id="faith">
-    <span class="cross" aria-hidden="true">
-      <svg viewBox="0 0 400 620" preserveAspectRatio="xMidYMax meet">
-        <defs>
-          <linearGradient id="crossglow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f0c88f" stop-opacity=".28"/>
-            <stop offset="58%" stop-color="#d58c4b" stop-opacity=".13"/>
-            <stop offset="100%" stop-color="#d58c4b" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path d="M176 40h48v152h112v48H224v340h-48V240H64v-48h112z" fill="url(#crossglow)"/>
-      </svg>
-    </span>
-    <div class="motes" aria-hidden="true">
-      <span class="mote" style="left:22%;top:26%;width:3px;height:3px;opacity:.4;animation-delay:-3s"></span>
-      <span class="mote" style="left:78%;top:34%;width:2px;height:2px;opacity:.35;animation-delay:-10s"></span>
-      <span class="mote" style="left:63%;top:70%;width:2px;height:2px;opacity:.3;animation-delay:-6s"></span>
-    </div>
-    <div class="wrap faith-inner">
-      <p class="eyebrow rv">Why we built it</p>
-      <h2 class="rv" style="--d:.08s">We love Jesus, and we are not shy about it.</h2>
-      <blockquote class="verse rv" style="--d:.16s">
-        “The LORD is a refuge for the oppressed, a stronghold in times of trouble.”
-        <cite>Psalm 9:9</cite>
-      </blockquote>
-      <p class="faith-lead rv" style="--d:.24s">
-        Makullveny opens on a verse. Not a banner, not a pop-up — one line at the top of your desk,
-        under the light, before the work starts. Selah, the world your focus grows, takes its name
-        from the pause the Psalms keep asking for.
-      </p>
-      <div class="faith-cards">
-        <div class="faith-card rv rv-p" style="--d:.3s">
-          <span class="faith-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3.5v17M6.5 9.5h11" stroke="#e8b273" stroke-width="2" stroke-linecap="round"/></svg></span>
-          <b>A verse each day</b>
-          <span>Right at the top of your desk, every morning, before the work starts.</span>
-        </div>
-        <div class="faith-card rv rv-p" style="--d:.36s">
-          <span class="faith-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 20.2c-1.1-.8-6.6-4.6-6.6-9A4.1 4.1 0 0 1 12 8.3a4.1 4.1 0 0 1 6.6 2.9c0 4.4-5.5 8.2-6.6 9Z" stroke="#e8b273" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-          <b>Encouragement, not guilt</b>
-          <span>A gentle word on a heavy week. Never a streak you have to protect.</span>
-        </div>
-        <div class="faith-card rv rv-p" style="--d:.42s">
-          <span class="faith-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="#e8b273" stroke-width="1.7"/><path d="M12 7.4V12l3.2 1.9" stroke="#e8b273" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <b>Selah means pause</b>
-          <span>The study world grows while you rest as much as while you work.</span>
-        </div>
-        <div class="faith-card rv rv-p" style="--d:.48s">
-          <span class="faith-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h14M5 17h9" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <b>Yours to turn off</b>
-          <span>All of it is optional. The app is just as complete without it.</span>
-        </div>
-      </div>
-      <p class="faith-foot rv" style="--d:.54s">Makullveny is built under TDG — The Disciples of God.</p>
+      <ul class="truth-row">
+        <li class="rv rv-p" style="--d:.04s"><b>Free, and it stays free</b><span>Download it and use it. No trial and no card.</span></li>
+        <li class="rv rv-p" style="--d:.1s"><b>Your notes stay on your device</b><span>Books, pages and drawings live on your own computer or phone unless you choose to move them.</span></li>
+        <li class="rv rv-p" style="--d:.16s"><b>No account needed</b><span>Make one only for the extras: friends, cloud backup and sharing.</span></li>
+      </ul>
+      <p class="price-line rv" style="--d:.2s">Four cozy rooms come free. If you want more: six in the Candle bundle, bought once, and hand-illustrated rooms at $2.99 each. <a href="./themes/">See the rooms &rarr;</a></p>
     </div>
   </section>
 
@@ -2511,10 +2254,8 @@
       <div class="dl-body">
       <div class="dl-head">
         <p class="eyebrow rv">Download</p>
-        <h2 class="rv" style="--d:.08s">Getting Makullveny onto your phone or your computer.</h2>
-        <p class="rv" style="--d:.16s">It is free, and it stays free. On an iPhone it is one tap in
-          the App Store. On a computer there are a few short steps and one confusing moment in the
-          middle &mdash; here is all of it, in order, with a picture of every screen you will meet.</p>
+        <h2 class="rv" style="--d:.08s">Get Makullveny. <em>It is free.</em></h2>
+        <p class="rv" style="--d:.16s">On an iPhone it is one tap in the App Store. On a computer, pick your system: one file, and one short question the first time you open it.</p>
       </div>
 
       <!-- THE iPHONE COMES FIRST. Plain HTML, so it reads with scripts blocked;
@@ -2591,6 +2332,10 @@
           </div>
         </div>
 
+        <!-- FOLDED (2026-12-19, the short front page): the button and its one-line heads-up stay
+             open above; the illustrated steps open here, or in the dialog on Windows. -->
+        <details class="dl-steps">
+          <summary>Then: the one Windows warning, and the way past it (with pictures)</summary>
         <div class="dl-stop">
           <span class="dl-lamp" aria-hidden="true">2</span>
           <div class="dl-words">
@@ -2640,6 +2385,7 @@
             <div class="dl-done"><span aria-hidden="true">&#127969;</span><div><b>Windows remembers this app now</b><p>Nothing to do here &mdash; this is just where the path ends.</p></div></div>
           </div>
         </div>
+        </details>
       </div>
       <div class="dl-trail" data-plat="mac">
         <div class="dl-stop is-solo">
@@ -2664,6 +2410,10 @@
         <!-- data-dl-warn on BOTH Mac stops since the signed build (2026-10-13):
              the guide gives step N the drawing of picture N, and its two steps
              are now "drag it in" and "press Open". -->
+        <!-- FOLDED (2026-12-19, the short front page): the button and its one-line heads-up stay
+             open above; the illustrated steps open here, or in the dialog on Windows. -->
+        <details class="dl-steps">
+          <summary>Then: drag it into Applications, and press Open (with pictures)</summary>
         <div class="dl-stop" data-dl-warn>
           <span class="dl-lamp" aria-hidden="true">2</span>
           <div class="dl-words">
@@ -2707,6 +2457,7 @@
           </div>
         </div>
 
+        </details>
         <!-- THE OLD WAY, FOLDED. Builds before October 2026 were not signed by
              Apple, so macOS refused them until Open Anyway (or the xattr line).
              Somebody holding one of those still needs this; nobody else should
@@ -2786,6 +2537,10 @@
           </div>
         </div>
 
+        <!-- FOLDED (2026-12-19, the short front page): the button and its one-line heads-up stay
+             open above; the illustrated steps open here, or in the dialog on Windows. -->
+        <details class="dl-steps">
+          <summary>Then: run it, and keep it handy</summary>
         <div class="dl-stop is-solo">
           <span class="dl-lamp" aria-hidden="true">2</span>
           <div class="dl-words">
@@ -2803,6 +2558,7 @@
             <div class="dl-done"><span aria-hidden="true">&#127969;</span><div><b>That is the whole installation</b><p>Nothing to do here &mdash; this is just where the path ends.</p></div></div>
           </div>
         </div>
+        </details>
       </div>
       </div>
 
@@ -2872,109 +2628,21 @@
     </div>
   </section>
 
-  <!-- ══════════ NEWS ══════════════════════════════════════════════ -->
-  <section class="news" id="news">
-    <div class="wrap">
-      <div class="news-head">
-        <div>
-          <p class="eyebrow rv">The blog</p>
-          <h2 class="rv" style="--d:.08s;font-size:40px;margin-top:15px">The last three things that changed.</h2>
-          <p class="rv" style="--d:.12s;font:400 15.5px/1.7 var(--ui);color:rgba(247,234,214,.66);margin-top:12px;max-width:52ch">Makullveny ships most weeks. Every release is written up in plain words — what changed for you, not what changed in the code.</p>
-        </div>
-        <a class="btn btn-primary rv" style="--d:.16s" href="./updates/">Read every update
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="#241505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+  <!-- ══════════ WHO MAKES IT, AND WHERE A BUG GOES ═════════════════════
+       The long version (how to report a bug, and keep checking your school's
+       own site) moved to features/#report. -->
+  <section class="makers" id="report">
+    <div class="wrap makers-inner">
+      <div class="makers-say rv rv-l">
+        <p class="eyebrow">Who makes it</p>
+        <h2>Two brothers, building it in front of you.</h2>
+        <p>Makullveny is a <b>TDG</b> project, The Disciples of God. We love Jesus, so the app opens on a verse each morning (you can turn that off). A new version ships most weeks, so expect a bug now and then, and tell us when you find one.</p>
       </div>
-      <!-- filled by site.js from window.MAKULLVENY_UPDATES, the same array
-           updates/ renders in full. The three below are what shows if that
-           file is missing, and they are replaced whenever it is not. -->
-      <div class="feed" id="feed">
-        <p class="feed-wait">Loading the three most recent releases&hellip;</p>
-      </div>
-      <div class="feed-more rv">
-        <p>Every release since the beginning, newest first, with the download for each one.</p>
-        <a class="btn btn-ghost btn-sm" href="./updates/">Open the full archive
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+      <div class="makers-acts rv rv-r" style="--d:.12s">
+        <a class="btn btn-primary" href="https://tdg-org.github.io/TDG-Site/#/feedback/makullveny" target="_blank" rel="noopener">Report a bug</a>
+        <a class="btn btn-ghost" href="./updates/">What is new</a>
       </div>
     </div>
-  </section>
-
-
-  <!-- ══════════ NEW, AND WHERE A BUG GOES ═════════════════════════ -->
-  <section class="newhere" id="report">
-    <div class="wrap newhere-inner">
-      <div class="newhere-say rv rv-l">
-        <p class="eyebrow">About the project, and where a bug goes</p>
-        <h2>Makullveny is made by two brothers, and it is being built in front of you.</h2>
-        <p>
-          It is a <b>TDG</b> project &mdash; The Disciples of God, the same two of us behind
-          the other apps on the TDG site. The whole app is a work in progress: we are
-          releasing early on purpose, because we would rather students and friends were
-          using it now and telling us what breaks than wait on a version that never quite
-          feels finished.
-        </p>
-        <p style="margin-top:14px">
-          So expect bugs &mdash; anywhere in the app, not only in the newest parts. When you
-          hit one, telling us is the fastest way it gets fixed, and it is genuinely the main
-          way to support what we are doing: every report, and every person who actually uses
-          the app, is what keeps it moving.
-        </p>
-        <div class="newhere-acts">
-          <a class="btn btn-primary" href="https://tdg-org.github.io/TDG-Site/#/feedback/makullveny" target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.4" stroke="currentColor" stroke-width="1.9"/><path d="m3.8 6.6 8.2 6 8.2-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Report a bug
-          </a>
-          <a class="btn btn-ghost" href="https://tdg-org.github.io/TDG-Site/#top" target="_blank" rel="noopener">See the rest of TDG &rarr;</a>
-        </div>
-        <p class="newhere-note">
-          Report a bug at any time. The button opens TDG&rsquo;s feedback form with Makullveny
-          already selected; you can send the same report from inside the app &mdash;
-          <b>Settings &rarr; Feedback &rarr; Send Feedback</b> &mdash; and a reply comes back
-          to you there.
-        </p>
-      </div>
-      <div class="newhere-list rv rv-r" style="--d:.12s">
-        <div class="nh-row"><span class="nh-n">1</span><div><b>Say what you were doing</b><p>The page you were on and the button you pressed is usually the whole bug.</p></div></div>
-        <div class="nh-row"><span class="nh-n">2</span><div><b>Say what happened instead</b><p>Screenshots help. So does the exact wording of anything that appeared.</p></div></div>
-        <div class="nh-row"><span class="nh-n">3</span><div><b>Send it from the app if you can</b><p>Reports from inside Makullveny carry the version number with them, and the answer lands back in the app.</p></div></div>
-      </div>
-
-      <aside class="checknote rv rv-p" style="--d:.2s">
-        <span class="checknote-ico" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3.2 21 19.4H3L12 3.2Z" stroke="#e8b273" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.6v4.2" stroke="#e8b273" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.05" fill="#e8b273"/></svg>
-        </span>
-        <div>
-          <b>And keep checking Canvas, Blackboard, or whatever your school actually uses.</b>
-          <p>
-            Makullveny reads what your calendar feed gives it at the moment you import. It cannot
-            see an assignment your school posted afterwards, one that was changed, one hidden behind
-            a login, or one an instructor only said out loud in class. Treat this app as the place
-            you <em>work</em>, and your school&rsquo;s own site as the place you <em>check</em>
-            &mdash; and check it often. If the two ever disagree, your school is right.
-          </p>
-        </div>
-      </aside>
-    </div>
-
-      <!-- Was its own section directly below this one. id="privacy" is not
-           decoration: the footers on all three pages point at it. -->
-      <div class="wrap priv-grid priv-tail" id="privacy">
-  <div class="rv rv-l">
-          <p class="eyebrow">Privacy</p>
-          <h2 style="font-size:40px;line-height:1.08;margin:15px 0 14px">Your work stays yours.</h2>
-          <p style="font:400 15.5px/1.7 var(--ui);color:rgba(247,234,214,.68)">
-            Makullveny is local-first by design. This page is a public overview of the project;
-            the app's source is private, and so is everything you write in it.
-          </p>
-        </div>
-        <div class="rv rv-r" style="--d:.12s">
-          <div class="priv-row"><b>Notes stay local</b><p>Books, pages, drawings and study content are stored on your own computer or phone unless you choose to export or move them.</p></div>
-          <div class="priv-row"><b>Private work stays private</b><p>This public page is only a project overview. It does not include the private app source or anyone's study data.</p></div>
-          <div class="priv-row"><b>Accounts stay optional</b><p>You can write, draw, revise and convert without ever making one. An account only adds the optional extras — friends, cloud backup and sharing — and the app is complete without it.</p></div>
-        </div>
-      </div>
-
   </section>
 
   

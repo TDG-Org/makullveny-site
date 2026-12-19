@@ -189,7 +189,10 @@ test("the download section says nothing false about phones", () => {
 
 test("the iPhone section shows real iPhone captures, each with its size and true alt text", () => {
   const index = read("index.html");
-  const section = index.slice(index.indexOf('<section class="iphone" id="iphone">'), index.indexOf("<!-- ══════════ APPS & TOOLS"));
+  // 2026-12-19: the short front page keeps the six captures in a compact
+  // section (each screen's words moved to features/#iphone).
+  const start = index.indexOf('<section class="iphone iphone-lite" id="iphone">');
+  const section = index.slice(start, index.indexOf("</section>", start));
   assert.ok(section.length > 1000, "the section is on the front page");
   const imgs = section.match(/<img [^>]*>/g) || [];
   assert.equal(imgs.length, 6);
