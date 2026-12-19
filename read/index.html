@@ -26,6 +26,17 @@
       NO BUILD STEP. Plain HTML, plain CSS, plain ES5-compatible JS.
     -->
     <title>Makullveny — a shared item</title>
+    <!-- Open Graph (2026-12-18): a shared link shows a title, a line and the card picture. No og:url: the page's own code lives in the #fragment. -->
+    <meta name="description" content="A page a student shared from Makullveny, the study app. Free on iPhone and computer.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Makullveny">
+    <meta property="og:title" content="Shared from Makullveny">
+    <meta property="og:description" content="A page a student shared from Makullveny, the study app. Free on iPhone and computer.">
+    <meta property="og:image" content="https://www.makullveny.com/assets/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="referrer" content="no-referrer">
     <!-- img-src is 'self', not 'none': the sanitizer's ALLOWED_TAGS has no IMG
          at all (book) and the blueprint viewer builds SVG by hand with no
