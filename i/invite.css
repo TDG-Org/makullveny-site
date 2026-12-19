@@ -126,3 +126,6 @@ a.button.quiet {
 .steps li { margin: 0 0 6px; }
 .center { text-align: center; }
 .fine[hidden] { display: none; }
+
+/* The inviter's face in the logo's place (2026-12-18, ../invite-card.js). */
+.logo.face-big { border-radius: 50%; background: #e6f0dc; }

@@ -62,6 +62,14 @@
     return;
   }
   if (typeof document === "undefined") return;
-  paint(document, window.location.hash);
+  var first = paint(document, window.location.hash);
+  // The team's name, mascot and faces, and ONE download button for this
+  // device (../invite-card.js, 2026-12-18). "Join in Makullveny" steps back
+  // to a quiet button under it: most people reading this have no app yet.
+  if (window.MakullvenyInviteCard) {
+    window.MakullvenyInviteCard.start(document, window, "team", first);
+    var open = document.getElementById("open");
+    if (open && first) open.className = "button quiet";
+  }
   window.addEventListener("hashchange", function () { paint(document, window.location.hash); });
 })();

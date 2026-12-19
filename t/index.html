@@ -11,11 +11,13 @@
       404. The code lives in the fragment, so it never reaches a server log.
       This page shows the code big, hands off to makullveny://team/<CODE>
       (the app shows the team and waits for Join), and offers the download.
-      Same strict CSP as open/: no inline style or script, no network.
+      Same strict CSP as open/: no inline style or script. Its one network
+      call (2026-12-18, ../invite-card.js) asks mak-share what a stranger may
+      see: the team's name, mascot and public faces.
     -->
     <meta name="robots" content="noindex, follow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
     <title>Makullveny — you're invited to a Study Team</title>
     <!-- Open Graph (2026-12-18): a shared link shows a title, a line and the card picture. No og:url: the page's own code lives in the #fragment. -->
     <meta name="description" content="A small team that studies together. Lock in side by side and keep each other going. Free on iPhone and computer.">
@@ -33,11 +35,14 @@
   </head>
   <body>
     <main>
-      <img class="logo" src="../assets/icons/apple-touch-icon.png" width="72" height="72" alt="">
+      <img class="logo" id="logo" src="../assets/icons/apple-touch-icon.png" width="72" height="72" alt="">
       <p class="kicker">Study Team invite</p>
       <h1 id="title">You&#8217;re invited to a Study Team</h1>
+      <p class="faces" id="faces" hidden></p>
       <p class="code" id="code" hidden></p>
       <p class="lead" id="lead">Open Makullveny to see the team, then press Join.</p>
+      <p class="fine center" id="what" hidden></p>
+      <a class="button" id="get" href="../#download" hidden>Download Makullveny</a>
       <a class="button" id="open" href="makullveny://open">Join in Makullveny</a>
       <hr>
       <p class="fine">
@@ -45,6 +50,8 @@
       </p>
       <p class="fine" id="paste">Already have it? Paste this code in Community.</p>
     </main>
+    <script src="../read/config.js"></script>
+    <script src="../invite-card.js"></script>
     <script src="./team.js"></script>
   </body>
 </html>

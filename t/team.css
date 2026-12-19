@@ -111,3 +111,21 @@ h1 { text-align: center; }
 }
 .code[hidden] { display: none; }
 .lead { text-align: center; }
+
+/* THE CARD (2026-12-18, ../invite-card.js): the team's mascot in the logo's
+   place, a row of public faces, one line on what a team is, ONE download
+   button for this device and "Join in Makullveny" quiet under it. */
+.logo.mascot { border-radius: 22px; }
+.faces { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.faces[hidden] { display: none; }
+.faces .face { width: 34px; height: 34px; border-radius: 50%; background: #e6f0dc; border: 2px solid var(--panel); }
+.faces .more { color: var(--muted); font-size: 0.86rem; font-weight: 700; margin-left: 2px; }
+.center { text-align: center; }
+#what[hidden], #get[hidden] { display: none; }
+#what { margin: 4px 0 14px; }
+a.button.quiet {
+  margin-top: 10px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}

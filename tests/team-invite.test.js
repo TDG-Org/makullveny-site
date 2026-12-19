@@ -69,8 +69,9 @@ test("the page offers the download and the paste-the-code way in", function () {
   assert.match(html, /<a class="button" id="open" href="makullveny:\/\/open">Join in Makullveny<\/a>/);
 });
 
-test("same strict CSP as open/: no inline style or script, no network", function () {
-  assert.match(html, /default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'/);
+test("same strict CSP: no inline style or script; its ONE network call is the pinned app server (2026-12-18, ../invite-card.js)", function () {
+  assert.match(html, /default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https:\/\/ddbksawvchsauiuiwvrl\.supabase\.co;/);
+  assert.match(html, /<script src="\.\.\/read\/config\.js"><\/script>\s*<script src="\.\.\/invite-card\.js"><\/script>/);
   assert.doesNotMatch(html, /<style|<script>(?!<)|style="/);
   assert.match(html, /<script src="\.\/team\.js"><\/script>/);
   assert.match(html, /<link rel="stylesheet" href="\.\/team\.css">/);
