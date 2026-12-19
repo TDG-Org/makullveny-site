@@ -415,6 +415,34 @@
     };
   }
 
+  /* A STUDY ROOM'S CLASS BANNER (2026-12-18, owner N9): the host's GIF or
+     picture for that class, as mak_open_room_peek sends it in study.banner.
+     The SAME four hosts and path rule as the app (src/bannerLook.js
+     shareLink) and this page's img-src: https only, no query, a picture
+     path. Anything else is no banner. -> { link, still, moves } or null. */
+  var BANNER_HOSTS = [/^([a-z0-9-]+\.)+giphy\.com$/, /^([a-z0-9-]+\.)+tenor\.com$/, /^i\.imgur\.com$/, /^upload\.wikimedia\.org$/];
+  var BANNER_URL = /^https:\/\/([a-z0-9.-]+)(\/[A-Za-z0-9._~\/-]+\.(gif|jpg|jpeg|png|webp))$/;
+  function bannerLink(value) {
+    var raw = typeof value === "string" ? value : "";
+    if (raw.length > 512) return "";
+    var m = BANNER_URL.exec(raw);
+    if (!m) return "";
+    for (var i = 0; i < BANNER_HOSTS.length; i += 1) if (BANNER_HOSTS[i].test(m[1])) return raw;
+    return "";
+  }
+  function bannerFrom(study) {
+    var b = study && typeof study === "object" && study.banner && typeof study.banner === "object" ? study.banner : null;
+    var link = b ? bannerLink(b.link) : "";
+    if (!link) return null;
+    var moving = /\.gif$/.test(link);
+    // GIPHY's own still ("" for another host's GIF: it is shown moving, or
+    // not at all, never as a GIF that moves when it should rest).
+    var still = bannerLink(b.still) || (moving ? "" : link);
+    var moves = moving && b.still_only !== true;
+    if (!still && !moves) return null;
+    return { link: link, still: still, moves: moves };
+  }
+
   /* What the link's front door draws, or null (an unknown place is a room
      this page cannot show: the "not open" card). */
   function shapePeek(raw) {
@@ -431,7 +459,8 @@
       endsAt: stamp(r.ends_at),
       serverNow: stamp(r.server_now),
       count: Math.max(whole(r.count, 100000), people.length),
-      people: people
+      people: people,
+      banner: bannerFrom(r.study)
     };
   }
 
@@ -657,6 +686,7 @@
     var ended = params.get("view") === "end";
     /* ?demo=1&state=gone|locked|full|offline|removed draws that screen, for
        pictures of every state (2026-11-30). Still nothing is sent. */
+    var DEMO_BANNER = { link: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif", still: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy_s.gif", still_only: false };
     var forced = ["gone", "locked", "full", "offline", "removed"].indexOf(params.get("state")) >= 0 ? params.get("state") : "";
     var wanted = params.get("people") === null ? 6 : Number(params.get("people"));
     var size = Number.isFinite(wanted) && wanted >= 0 ? Math.min(Math.floor(wanted), 80) : 6;
@@ -714,7 +744,9 @@
       if (forced === "removed" && verb === "state") return { ok: false, code: "removed" };
       if (verb === "peek") {
         return { ok: true, place: place, team_name: "Night Owls", team_avatar: "team-lantern", locked: forced === "locked",
-          endless: endless, ends_at: iso(endsAt), server_now: iso(now()), count: size, people: people(false) };
+          endless: endless, ends_at: iso(endsAt), server_now: iso(now()), count: size, people: people(false),
+          // &banner=1: a study room wearing its class's GIF (pictures of N9).
+          study: params.get("banner") === "1" ? { code: "CHE 1150", exam: "Midterm", banner: DEMO_BANNER } : null };
       }
       if (verb === "join") {
         var named = SP.guestName(body.name);
@@ -1034,6 +1066,7 @@
     function hereBlock(peek, compact) {
       var here = el("div", compact ? "rm-here rm-here--compact" : "rm-here");
       here.append(el("p", "rm-kicker", say("Study Place")), el("h1", "rm-place", say(peek.place.name)));
+      if (peek.banner) paintBanner(here, peek.banner);
       if (peek.teamName) here.append(el("p", "rm-team", say("{team} is locking in here.", { team: peek.teamName })));
       var timer = el("p", "rm-door-timer");
       timer.setAttribute("role", "timer");
@@ -1053,6 +1086,41 @@
         here.append(list);
       }
       return here;
+    }
+
+    /* The class's banner BEHIND the room's words: one absolutely placed
+       layer (no height added) under a dark veil, so the words stay as
+       readable as on the room's own art. Its still first; a GIF moves only
+       while the page is shown and motion is welcome; a dead link is just
+       gone. */
+    var bannerImg = null;
+    function paintBanner(host, banner) {
+      var layer = el("span", "rm-banner");
+      layer.setAttribute("aria-hidden", "true");
+      var img = doc.createElement("img");
+      img.className = "rm-banner-still";
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.decoding = "async";
+      img.draggable = false;
+      img.addEventListener("error", function () { layer.remove(); host.className = host.className.replace(/ rm-here--banner\b/, ""); });
+      img.bannerLook = banner;
+      img.bannerLayer = layer;
+      bannerImg = img;
+      layer.append(img, el("span", "rm-banner-veil"));
+      host.className += " rm-here--banner";
+      host.append(layer);
+      bannerMotion();
+    }
+    function bannerMotion() {
+      if (!bannerImg || !bannerImg.bannerLook) return;
+      var b = bannerImg.bannerLook;
+      var calm = false;
+      try { calm = Boolean(win && win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { calm = false; }
+      var shown = !doc || doc.visibilityState !== "hidden";
+      var want = b.moves && shown && !calm ? b.link : b.still;
+      bannerImg.bannerLayer.hidden = !want;
+      if (want && bannerImg.src !== want) bannerImg.src = want;
     }
 
     function drawDoorClock() {
@@ -1814,6 +1882,7 @@
     function onKey(event) {
       if (event && event.key === "Escape" && sheetFor) closeSheet();
     }
+    if (doc && typeof doc.addEventListener === "function") doc.addEventListener("visibilitychange", function () { bannerMotion(); });
 
     if (doc && typeof doc.addEventListener === "function") {
       doc.addEventListener("visibilitychange", onVisibility);
@@ -1937,6 +2006,7 @@
       avatarSrc: avatarSrc,
       artSrc: artSrc,
       shapePeek: shapePeek,
+      bannerFrom: bannerFrom,
       shapeState: shapeState,
       clockText: clockText,
       timerView: timerView,

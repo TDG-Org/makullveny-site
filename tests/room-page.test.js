@@ -1023,7 +1023,10 @@ test("one pinned address: config, the script and the page's connect-src agree; n
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /script-src 'self'(;|$)/);
   assert.match(csp, /style-src 'self'(;|$)/);
-  assert.match(csp, /img-src 'self'(;|$)/);
+  // A study room's class banner (2026-12-18, N9): the app's four picture
+  // hosts and nothing else; never a bare https:.
+  assert.match(csp, /img-src 'self' https:\/\/\*\.giphy\.com https:\/\/\*\.tenor\.com https:\/\/i\.imgur\.com https:\/\/upload\.wikimedia\.org(;|$)/);
+  assert.doesNotMatch(csp, /\shttps:(\s|;|$)|http:/);
   assert.match(csp, /form-action 'none'/);
   assert.equal(/connect-src ([^;]+)/.exec(csp)[1].trim(), R.ALLOWED_API_ORIGINS.join(" "));
 
@@ -1356,4 +1359,57 @@ test("a full room says when to try, once, and offers one Try again", async funct
   assert.equal(words(one(view.root, "rm-lead")), "Try again in a little while.");
   assert.equal((words(view.root).match(/Try again/g) || []).length, 2, "the line and the one button, never the button's words twice");
   assert.equal(R.ES["Try again in a little while."], "Inténtalo de nuevo en un rato.");
+});
+
+
+// ------------------------------------------- a study room's class banner ---
+// Owner N9 (2026-12-18): a class seen on the website shows its GIF banner.
+// mak_open_room_peek sends study.banner { link, still, still_only }.
+
+var BANNER = { link: "https://media.giphy.com/media/abc123XYZ/giphy.gif", still: "https://media.giphy.com/media/abc123XYZ/giphy_s.gif", still_only: false };
+
+test("a study room wears its class's banner behind the words: one layer, its still first, the GIF while shown", async function () {
+  var view = open({ server: { peek: function () { return peekBody({ study: { code: "CHE 1150", exam: "Midterm", banner: BANNER } }); } } });
+  await settle();
+  var here = one(view.root, "rm-here");
+  assert.match(here.className, /rm-here--banner/);
+  var layer = one(here, "rm-banner");
+  assert.equal(layer.getAttribute("aria-hidden"), "true");
+  var img = one(layer, "rm-banner-still");
+  assert.equal(img.referrerPolicy, "no-referrer");
+  assert.equal(img.src, BANNER.link, "moving while the page is shown");
+  view.doc.visibilityState = "hidden";
+  view.doc.fire("visibilitychange");
+  assert.equal(img.src, BANNER.still, "a hidden page rests on the still");
+  // The words are all still there.
+  assert.equal(one(here, "rm-place").textContent.length > 0, true);
+});
+
+test("a lapsed host's GIF is its still; a room with no banner, a bad link or a plain room draws none", async function () {
+  var lapsed = open({ server: { peek: function () { return peekBody({ study: { code: "CHE 1150", exam: "Midterm", banner: Object.assign({}, BANNER, { still_only: true }) } }); } } });
+  await settle();
+  assert.equal(one(lapsed.root, "rm-banner-still").src, BANNER.still);
+  [
+    { study: null },
+    { study: { code: "CHE 1150", exam: "Midterm" } },
+    { study: { code: "X", exam: "Y", banner: { link: "https://evil.example/x.gif", still: "" } } },
+    { study: { code: "X", exam: "Y", banner: { link: "http://media.giphy.com/media/a/giphy.gif" } } },
+    { study: { code: "X", exam: "Y", banner: { link: "https://media.giphy.com/media/a/giphy.gif?cid=1" } } },
+    { study: { code: "X", exam: "Y", banner: { link: "https://media1.tenor.com/m/a/cat.gif", still_only: true } } }
+  ].forEach(function (extra) {
+    assert.equal(R.bannerFrom(extra.study), null, JSON.stringify(extra));
+  });
+  var plain = open({});
+  await settle();
+  assert.equal(byClass(plain.root, "rm-banner").length, 0);
+  assert.doesNotMatch(one(plain.root, "rm-here").className, /rm-here--banner/);
+});
+
+test("the banner adds no height: it is absolutely placed behind the words, with a veil", function () {
+  var rule = /\.rm-banner \{([^}]*)\}/.exec(css);
+  assert.ok(rule);
+  assert.match(rule[1], /position: absolute/);
+  assert.match(rule[1], /z-index: -1/);
+  assert.match(rule[1], /pointer-events: none/);
+  assert.match(css, /\.rm-banner-veil \{[^}]*background:/);
 });
