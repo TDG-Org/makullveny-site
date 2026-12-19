@@ -98,6 +98,7 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
 }
 .gd-made-with-name { font: 700 13px/1.25 var(--ui); color: var(--accent-hi); }
 .gd-made-with:hover .gd-made-with-name { text-decoration: underline; text-underline-offset: 3px; }
+.gd-made-with:active { transform: translateY(1px); }
 .gd-made-mark { width: 30px; height: 30px; border-radius: 8px; margin-left: 3px; }
 .gd-signin {
   min-height: 44px; padding: 0 16px; border-radius: 999px;

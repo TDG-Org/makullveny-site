@@ -109,3 +109,46 @@ test("the friend page: on a computer the computer's download leads; with a code,
   assert.equal(phone.nodes.getStore.className, "button", "an iPhone keeps the App Store first");
   assert.equal(phone.nodes.how.textContent, "", "no code, no code line");
 });
+
+/* THE SELF-CHECK (2026-12-19). Three things the walk found. */
+
+test("a NEW code in the same tab starts the page over (the old team's name or the old code's line never stays beside it)", function () {
+  const team = require("../t/team.js");
+  [team, invite].forEach(function (page) {
+    assert.equal(typeof page.follow, "function", "each invite page exports follow()");
+    let reloads = 0;
+    const win = { location: { hash: "#ABCD-EFGH", reload() { reloads += 1; } } };
+    assert.equal(page.follow(win, "K7QMW2XP"), true);
+    assert.equal(reloads, 1, "another code reloads");
+    win.location.hash = "#k7qm-w2xp";
+    assert.equal(page.follow(win, "K7QMW2XP"), false);
+    assert.equal(reloads, 1, "the same code (any case, any dash) stays");
+  });
+  ["t/team.js", "i/invite.js"].forEach(function (file) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.match(source, /addEventListener\("hashchange", function \(\) \{ follow\(window, first\); \}\)/, file + " follows a changed code");
+  });
+});
+
+test("a team whose mascot is one of the student avatars shows that avatar, not the app's logo", function () {
+  const card = C.shapeCard({ ok: true, kind: "team", team: { name: "Pond", avatar: "frog", memberCount: 2, faces: [] } });
+  assert.equal(card.art, "../room/avatars/mak-avatar-2-frog.png");
+  assert.equal(C.teamArt("turtle-duck"), "../room/avatars/mak-avatar-1-turtle-duck.png");
+  assert.equal(C.teamArt("mushroom"), "../room/avatars/mak-avatar-7-mushroom.png");
+  assert.equal(C.teamArt("team-acorn"), "../assets/teams/mak-team-acorn.png");
+  assert.equal(C.teamArt("owl"), "", "an emblem keeps the app's logo");
+  assert.equal(C.teamArt("dove"), "", "not a team mascot");
+});
+
+test("every control on the invite and room ends answers a press, and Maybe later answers a hover", function () {
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
+  assert.match(read("t/team.css"), /a\.button:active\s*\{[^}]*transform/);
+  assert.match(read("i/invite.css"), /a\.button:active\s*\{[^}]*transform/);
+  assert.match(read("t/team.css"), /\.fine a:hover\s*\{/);
+  assert.match(read("i/invite.css"), /\.fine a:hover\s*\{/);
+  const room = read("room/room.css");
+  assert.match(room, /\.rm-btn:active:not\(:disabled\)[^{]*\{[^}]*transform/);
+  assert.match(room, /\.rm-ghost:active[^{]*\{[^}]*transform/);
+  assert.match(room, /\.rm-linkbtn:hover\s*\{[^}]*color/);
+  assert.match(read("guide/guide.css"), /\.gd-made-with:active\s*\{[^}]*transform/);
+});

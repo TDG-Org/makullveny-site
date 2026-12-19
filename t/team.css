@@ -79,6 +79,11 @@ a.button {
 
 a.button:hover { filter: brightness(1.06); }
 a.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* A press answers (self-check, 2026-12-19); the quiet button and the small
+   links answer a hover too. */
+a.button:active { transform: translateY(1px); filter: brightness(0.96); }
+a.button.quiet:hover { border-color: var(--accent); }
+.fine a:hover { color: var(--ink); }
 
 .fine { font-size: 0.86rem; margin-bottom: 0; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }

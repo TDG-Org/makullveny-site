@@ -239,6 +239,12 @@ h1:focus, h2:focus { outline: none; }
 }
 .rm-ghost:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); }
 .rm-ghost--small { min-height: 44px; padding: 0 18px; }
+/* A press answers on every room button (self-check, 2026-12-19), and the
+   quiet "Maybe later" answers a hover. */
+.rm-btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.97); }
+.rm-ghost:active { transform: translateY(1px); }
+.rm-linkbtn:hover { color: var(--ink); }
+.rm-linkbtn:active { color: var(--ink); transform: translateY(1px); }
 .rm-soft { color: var(--muted); font-size: 14.5px; text-underline-offset: 3px; }
 .rm-linkbtn {
   min-height: 44px;
