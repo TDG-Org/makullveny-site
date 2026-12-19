@@ -79,7 +79,7 @@
     var name = answer && typeof answer.name === "string" && answer.name ? answer.name : "";
     if (answer && answer.ok === true && STRIPE.test(String(answer.url || ""))) {
       return {
-        title: name ? "Makullveny " + name : "Your Makullveny purchase",
+        title: "Almost there",
         lead: "Taking you to secure checkout…",
         go: String(answer.url),
         item: true
@@ -167,6 +167,7 @@
       back.textContent = view.done ? "Done · back to Makullveny" : "Back to Makullveny";
       $("retry").hidden = !view.retry;
       $("fine").hidden = !view.go;
+      $("rule").hidden = !view.go;
     }
 
     function forward(view) {
@@ -196,7 +197,7 @@
 
     // Try again with the code this page still holds (the address no longer
     // has it, so a reload could not).
-    $("retry").addEventListener("click", function () { if (code) ask(); else location.reload(); });
+    $("retry").onclick = function () { if (code) ask(); else location.reload(); };
 
     if (code) { ask(); return; }
     // No code: back here from Stripe, or a reload. Carry on if we can.
@@ -213,6 +214,11 @@
   if (hasWindow && typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();
+    /* A NEW code while this page is still open (Safari reused the tab, and
+       only the fragment changed, so nothing reloads): start over with it. */
+    window.addEventListener("hashchange", function () {
+      if (codeFrom(location.hash)) start();
+    });
   }
 
   if (typeof module !== "undefined" && module.exports) {

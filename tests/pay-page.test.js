@@ -56,11 +56,13 @@ test("the code is read from the fragment only, and wiped from the address bar be
   var send = js.indexOf("post(url, { action: \"open\", code: code })");
   assert.ok(wipe > 0 && send > 0 && wipe < send, "replaceState comes before the request");
   assert.doesNotMatch(js, /location\.search[^;]*c=|searchParams\.get\("c"\)/);
+  // The same tab given a new code (only the fragment changes, nothing reloads).
+  assert.match(js, /window\.addEventListener\("hashchange", function \(\) \{\s*if \(codeFrom\(location\.hash\)\) start\(\);/);
 });
 
 test("ready: what, how much and for whom, then on to Stripe (replace, so its back arrow never returns to a spent code)", function () {
   var view = P.viewFor(200, { ok: true, name: "Candle", who: "maya", amountCents: 699, currency: "usd", period: "", url: STRIPE });
-  assert.deepEqual(view, { title: "Makullveny Candle", lead: "Taking you to secure checkout…", go: STRIPE, item: true });
+  assert.deepEqual(view, { title: "Almost there", lead: "Taking you to secure checkout…", go: STRIPE, item: true });
   assert.match(js, /location\.replace\(view\.go\)/);
   assert.equal(P.priceLine({ amountCents: 699, currency: "usd", period: "" }), "$6.99 · one payment, never renews");
   assert.equal(P.priceLine({ amountCents: 499, currency: "usd", period: "month" }), "$4.99 a month · cancel any time");
