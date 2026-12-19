@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+      PAY ON THE WEB, FROM THE iPHONE (2026-12-18). The app's "Pay on the web"
+      button (US App Store only) opens Safari here:
+
+        https://www.makullveny.com/pay/#c=<a single-use code>
+
+      The code is in the FRAGMENT, which a browser never sends to any server,
+      so it is in no request line, no server log and no Referer. pay.js reads
+      it, wipes it from the address bar at once, and trades it ONCE with
+      mak-web-pay for what the student is buying, their @handle and the
+      Stripe Checkout address -- then goes on to Stripe. The code works for
+      15 minutes and only once. No email, account id or token is ever in this
+      page's address.
+
+      Stripe returns to ../checkout/, which hands the student back to the app
+      ("Done · back to Makullveny"); the purchase is granted by the app's
+      Stripe webhook, exactly as on a computer.
+
+      SAME RULES AS read/ AND account/: no key of any kind; the only network
+      this page may touch is the one pinned project origin (the CSP below,
+      and pay.js's own ALLOWED_API_ORIGINS). NO BUILD STEP.
+    -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <title>Makullveny — checkout</title>
+    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./pay.css">
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <img src="../assets/icons/icon-192.png" alt="" width="40" height="40">
+        <span>Makullveny</span>
+      </div>
+
+      <h1 id="title">Getting your checkout ready&#8230;</h1>
+      <p class="lead" id="lead">One moment.</p>
+
+      <div class="item" id="item" hidden>
+        <p class="item-name" id="itemName"></p>
+        <p class="item-price" id="itemPrice"></p>
+        <p class="item-who" id="itemWho" hidden></p>
+      </div>
+
+      <a class="button" id="go" href="../" hidden>Continue to secure checkout</a>
+      <a class="button quiet" id="back" href="makullveny://checkout/cancel" hidden>Back to Makullveny</a>
+      <button class="button quiet" id="retry" type="button" hidden>Try again</button>
+
+      <hr id="rule">
+      <p class="fine" id="fine">
+        Card or Apple Pay, on Stripe's secure page. Makullveny never sees your card.
+      </p>
+    </main>
+    <noscript><p class="fine noscript">This page needs JavaScript to open checkout. Go back to Makullveny and buy there.</p></noscript>
+    <script src="../read/config.js"></script>
+    <script src="./pay.js"></script>
+  </body>
+</html>
