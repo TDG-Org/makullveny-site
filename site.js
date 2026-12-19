@@ -26,25 +26,10 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canHover = !window.matchMedia || window.matchMedia("(hover: hover)").matches;
 
-  // Search and social metadata use the first line in the HTML. One line is
-  // chosen at load, then left alone while somebody reads the page.
-  (function () {
-    var headline = document.querySelector("[data-hero-headline]");
-    if (!headline) return;
-    var lines = [
-      "Your day, planned. <em>Your hours, built.</em>",
-      "Every hour you study <em>builds something you can see.</em>",
-      "Know what’s next. <em>Know who’s free.</em>",
-      "Study. <em>Watch it grow.</em>",
-      "Study smarter. <em>Stress less.</em>",
-      // The owner's line (2026-09-27). Longer than the rest, so it is marked
-      // and the CSS sets it a size smaller instead of wrapping to five lines.
-      "Put your classes in once. <em>Makullveny tells you what’s next, when to do it, and locks you in.</em>"
-    ];
-    var pick = lines[Math.floor(Math.random() * lines.length)];
-    headline.innerHTML = pick;
-    if (pick.length > 60) headline.classList.add("is-long");
-  })();
+  // The hero's headline is ONE sentence, agreed with the owner on 2026-12-18:
+  // "Every hour you focus grows your own cozy world. Bring your friends." It
+  // used to be swapped at load for one of six older lines; it is not any more,
+  // so the page, its search title and its share card all say the same thing.
 
   // ── 1. the rotator ────────────────────────────────────────────────────────
   // Every slide, caption, dot and window title shares ONE index, so the picture

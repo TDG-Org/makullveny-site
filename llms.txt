@@ -1,20 +1,21 @@
 # Makullveny
 
-> Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. It is free on the iPhone (App Store) and for Windows, macOS and Linux. Made by Christians, for everyone.
+> Makullveny is a cozy study app for students. Every hour you focus grows your own cozy world. Bring your friends. Press Lock In to start a focus timer with a goal; the app keeps your real hours, and every finished session grows a flower for your base in Selah, a little world of your own. Lock in with friends on one timer. It is free on the iPhone (App Store) and for Windows, macOS and Linux. Made by Christians, for everyone.
 
-- **Lock In**: a focus timer with a goal (20 to 90 minutes, 25 recommended). The app keeps the time, so you see your real study hours.
-- **Selah**: every finished Lock In grows a flower to place in your own little world, which grows as you study.
-- **Friends and Study Teams**: see who is out of class and who is free, lock in together on one timer, and a Together flower grows too.
-- **Your day**: classes, what is due, and when it fits, with an optional Canvas connection.
+- **Lock In**: a focus timer with a goal (20 to 90 minutes, 25 recommended). A candle burns while you work and the app keeps the time, so you see your real study hours.
+- **A flower for your work**: a Lock In of 30 minutes or more grows a flower (your very first one after 10 minutes).
+- **Selah, your own world**: place your flowers and grow your base, stage by stage, from the hours you actually studied. Your friends' bases are down the path.
+- **Friends and Study Teams**: see who is locked in right now and join them on one timer; plan a study time with your Study Team; a link lets someone without the app join from a browser.
+- **Your day**: your classes and what is due, brought in from your school's calendar link (Canvas, Blackboard, Google Classroom and more).
 - **Accounts**: optional. An account adds friends, Study Teams and a profile link. You must be 13 or older.
 - **Price**: the app is free. Some themes and extras are paid inside the app.
-- **Faith**: made by Christians; the app opens on a Bible verse, and anyone can use it.
+- **Faith**: made by Christians; a verse of the day and short devotions are there to encourage, and anyone can use the app.
 
 ## Pages
 
 - [Home](https://www.makullveny.com/): what the app is, with real pictures, and the downloads
 - [iPhone app on the App Store](https://apps.apple.com/app/id6822058954)
-- [Apps and tools](https://www.makullveny.com/features/): notes, Study Hall, flashcards, a calculator and the lofi radio
+- [How it works](https://www.makullveny.com/features/): your day and classes, Lock In, your world, friends, then notes, Study Hall, flashcards and the small tools
 - [Themes](https://www.makullveny.com/themes/): the cozy rooms, free and paid
 - [Updates](https://www.makullveny.com/updates/): every release, newest first
 
