@@ -595,11 +595,18 @@
     if (fields.author) tag("article:author", fields.author);
   }
 
+  /* The page carries its own plain tags now (2026-12-18, for a link's preview
+     before any script runs), so a tag that is already there is WRITTEN OVER,
+     never added a second time: two og:title tags, and the first one read. The
+     property is one of this file's own fixed names, never page data. */
   function tag(property, content) {
-    var meta = document.createElement("meta");
-    meta.setAttribute("property", property);
+    var meta = document.head.querySelector('meta[property="' + property + '"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("property", property);
+      document.head.appendChild(meta);
+    }
     meta.setAttribute("content", String(content));
-    document.head.appendChild(meta);
   }
 
   /* Clamped for the same reason openGraphFields() clamps: this string is laid
