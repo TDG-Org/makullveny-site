@@ -341,6 +341,11 @@
     h1 { font-size:84px; line-height:1; margin:26px auto 0; max-width:20ch; text-shadow:0 6px 44px rgba(0,0,0,.5); }
     h1 em { font-style:italic; color:#f4cd93; }
     h1.is-long { font-size:clamp(34px, 5.2vw, 64px); line-height:1.05; max-width:20ch; margin-left:auto; margin-right:auto; }
+    /* The sentence: one size for every width (it outranks the width rules' bare h1). */
+    h1.hero-sentence { font-size:clamp(34px, 5.4vw, 74px); line-height:1.04; max-width:21ch; margin-left:auto; margin-right:auto; text-wrap:balance; }
+    h1.hero-sentence em { display:block; margin-top:.12em; }
+    .pillars.proofs { margin-top:28px; }
+    @media (max-width:640px) { .pillars.proofs { flex-direction:column; align-items:stretch; max-width:340px; } }
     .lead { max-width:58ch; margin:24px auto 0; font:400 18.5px/1.66 var(--ui); color:rgba(247,234,214,.78); }
     .cta-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:13px; margin-top:36px; }
     .plats { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:20px; font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.68); }
@@ -1773,10 +1778,19 @@
 
     <div class="hero-inner">
       <span class="badge rv" style="--d:.05s"><i></i> Free forever · iPhone, Windows, macOS &amp; Linux · Account optional</span>
-      <h1 class="rv" style="--d:.14s" data-hero-headline>Your day, planned. <em>Your hours, built.</em></h1>
+      <!-- THE SENTENCE (agreed with the owner 2026-12-18, docs/decisions/primary-direction/
+           2026-12-18-where-we-stand-and-the-simple-story.md, E2): the world first, then
+           friends. It is the one headline: site.js no longer swaps in another line. -->
+      <h1 class="hero-sentence rv" style="--d:.14s" data-hero-headline>Every hour you focus grows your own cozy world. <em>Bring your friends.</em></h1>
       <p class="lead rv" style="--d:.24s">
-        Makullveny is a cozy study app for students. Press Lock In and study: it keeps your hours, and every session grows a flower for Selah, a little world that shows the work you actually did. Your day stays in view, from what is due to when it fits, and your friends are right there to lock in with you.
+        Makullveny is a cozy study app for students. Press Lock In and study: a candle burns while you work, and the app keeps your real hours. Finish, and a flower grows for your base in Selah, a little world of your own.
       </p>
+      <!-- THE THREE PROOFS (E2), each a door to its part of the page. -->
+      <div class="pillars proofs rv" style="--d:.3s">
+        <a class="pillar" href="#lockin"><span class="pi" aria-hidden="true">&#128367;&#65039;</span><span><b>Lock In</b><em>One tap. Finish, and a flower grows.</em></span></a>
+        <a class="pillar" href="#friends"><span class="pi" aria-hidden="true">&#128075;</span><span><b>Friends</b><em>See who is locked in. Join on one timer.</em></span></a>
+        <a class="pillar" href="#plan"><span class="pi" aria-hidden="true">&#128197;</span><span><b>Your classes</b><em>In from your school&rsquo;s calendar link.</em></span></a>
+      </div>
       <div class="cta-row rv" style="--d:.34s">
         <!-- Neutral until download.js knows the reader's system, so a Mac never
              flashes "Windows" first; it then reads "Download for macOS" etc. -->
@@ -1804,14 +1818,6 @@
         <i></i>
         <span>Sign in only if you want to</span>
       </div>
-      <!-- THE THREE THINGS, in the order the page tells them (owner,
-           2026-11-01: Selah first, then the Canvas sync and the daily plan,
-           then friends; the small tools are extras). -->
-      <div class="pillars rv" style="--d:.5s">
-        <a class="pillar" href="#selah"><span class="pi" aria-hidden="true">&#127793;</span><span><b>Selah</b><em>Study time, built into a world</em></span></a>
-        <a class="pillar" href="#plan"><span class="pi" aria-hidden="true">&#128197;</span><span><b>Canvas &rarr; a plan</b><em>Your day, put in order every morning</em></span></a>
-        <a class="pillar" href="#friends"><span class="pi" aria-hidden="true">&#128075;</span><span><b>Friends</b><em>Who is out of class, who is free</em></span></a>
-      </div>
       <!-- Students locked in right now (2026-10-15): live-count.js fills it
            from the mak-locked-in-now function. Hidden until it answers a
            number; below 3, or with no answer, nothing shows. -->
@@ -1823,7 +1829,7 @@
       <i></i>
       <span><b>Free</b>, and it stays free</span>
       <i></i>
-      <span><b>Nothing</b> leaves your machine</span>
+      <span><b>Your notes</b> stay on your device</span>
       <i></i>
       <span><b>No account needed</b> — make one for friends and your Backpack</span>
     </div>

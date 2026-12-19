@@ -593,6 +593,10 @@
     .show-art::before { content:""; position:absolute; inset:-8% -6% -14%; border-radius:40px; filter:blur(56px); opacity:.6; z-index:-1;
       background:radial-gradient(ellipse at 50% 50%, rgba(213,140,75,.22), transparent 70%); }
     .app-tag { display:inline-flex; align-items:center; gap:9px; margin-bottom:16px; }
+    /* The simple story's step numbers (2026-12-18): 1 your day, 2 Lock In, 3 your world, 4 friends. */
+    .step-no { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:rgba(213,140,75,.16); border:1px solid rgba(213,140,75,.42); font:700 15px/1 var(--ui); color:#f0c88f; }
+    .apps.story { background:linear-gradient(180deg,#1a2f2a 0%,#1c3a2e 100%); }
+    .apps.story .show:first-of-type { margin-top:56px; }
     .pill { display:inline-flex; align-items:center; align-self:flex-start; width:fit-content; white-space:nowrap; padding:6px 12px; border-radius:999px; font:700 10.5px/1 var(--ui); letter-spacing:.11em; text-transform:uppercase; }
     .pill.ready { background:rgba(141,185,173,.17); color:#a8d1c5; border:1px solid rgba(141,185,173,.34); }
     .pill.beta  { background:rgba(213,140,75,.17); color:#e6ab72; border:1px solid rgba(213,140,75,.36); }
@@ -1388,20 +1392,137 @@
   <!-- ══════════ MASTHEAD ══════════════════════════════════════════ -->
   <section class="fp-mast" id="top">
     <div class="wrap">
-      <p class="eyebrow teal rv">Apps &amp; tools</p>
-      <h1 class="rv" style="--d:.1s">Everything Makullveny opens, <em>in one place.</em></h1>
-      <p class="lead-in rv" style="--d:.2s">Three full apps for your notes, your homework and your classes, and the small tools a study session keeps reaching for. Every picture on this page is the real app.</p>
+      <p class="eyebrow teal rv">How it works</p>
+      <h1 class="rv" style="--d:.1s">Every hour you focus grows <em>your own cozy world.</em></h1>
+      <p class="lead-in rv" style="--d:.2s">Four things, in the order you will use them: your day and your classes, a Lock In that grows a flower, a little world of your own, and your friends. Then the rest of a study desk. Every picture on this page is the real app.</p>
       <nav class="fp-jump rv" style="--d:.28s" aria-label="On this page">
-        <a href="#library">Library Desk</a>
+        <a href="#classes">Your day</a>
+        <a href="#lockin">Lock In</a>
+        <a href="#world">Your world</a>
+        <a href="#friends">Friends</a>
+        <a href="#library">Documents</a>
         <a href="#studyhall">Study Hall</a>
-        <a href="#classes">Classes</a>
-        <a href="#photo">Photo &rarr; flashcards</a>
-        <a href="#import">Import Desk</a>
-        <a href="#workshop">File Workshop</a>
-        <a href="#backpack">Cloud Backpack</a>
-        <a href="#tools">Typing &amp; Calculator</a>
+        <a href="#tools">The tools</a>
         <a href="#sound">Radio</a>
       </nav>
+    </div>
+  </section>
+
+  <!-- ══════════ THE STORY (2026-12-18) ══════════════════════════
+       The simple story first, in the order a student meets it: the day,
+       Lock In, the world, friends. Every picture is a real capture of the
+       build a visitor can download today. -->
+  <section class="apps story" id="story">
+    <div class="wrap" style="position:relative;z-index:2">
+      <div class="sec-head">
+        <p class="eyebrow teal rv">The simple story</p>
+        <h2 class="rv" style="--d:.08s">Press Lock In. <em>Watch your world grow.</em></h2>
+        <p class="rv" style="--d:.16s">No setup to build first. Bring your classes in, Lock In on what is due, and every finished session grows a flower for your own little world. Your friends are right there to lock in with you.</p>
+      </div>
+
+      <div class="show" id="classes">
+        <div class="rv rv-l" style="--d:.1s">
+          <div class="app-tag"><span class="step-no">1</span></div>
+          <h3>Your day <em class="app-aka">and your classes</em></h3>
+          <p>Paste your school&rsquo;s calendar link once (Canvas, Blackboard, Google Classroom, Moodle and more) and your classes and what is due come in by themselves. Home shows today: the class you are in, when it ends, and the one thing worth starting.</p>
+          <p>Every course of the term in one place &mdash; when it meets, where, what is due next in each &mdash;
+             and a calendar that puts your classes and your deadlines on the same week, with today beside it.
+             It is also where your friends&rsquo; shared weeks can sit over yours. Show your classes as a list, cards or compact rows, and add weekly study blocks so your week shows when you study, too.</p>
+          <div class="facts">
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your week at a glance</b><span>Every class, by the hour, with the one you are in marked.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>What is next, per class</b><span>The next thing due in each course, and how much is open.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Share it as a picture</b><span>Your classes as a list, a timetable or cards.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Friends on your calendar</b><span>Lay a friend&rsquo;s shared classes over your week, and see the free time you share at a glance.</span></div></div>
+          </div>
+        </div>
+        <div class="rv rv-r" style="--d:.22s">
+          <div class="show-art">
+            <div class="win">
+              <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Classes — Courses</span></div>
+              <img src="sh-courses.jpg" alt="Classes, the Courses tab: 6 classes, a Your week strip, and the Fall 2026 classes each with its days and times, its next due item and what is still to do, one ending in 35 minutes" width="2120" height="1340" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="sh-tabs" style="grid-template-columns:minmax(0,1fr)">
+            <figure>
+              <div class="win"><img src="sh-calendar.jpg" alt="Classes, the Calendar tab: the week of September 28 with due chips along the top, coloured class blocks, a study group event, and a Today panel with Lock In buttons" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <figcaption>Calendar &mdash; classes and deadlines on one week, with today beside it</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="show flip" id="lockin">
+        <div class="rv rv-l" style="--d:.1s">
+          <div class="show-art">
+            <div class="win">
+              <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Lock In</span></div>
+              <img src="lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async" style="max-height:620px;object-fit:cover;object-position:top">
+            </div>
+          </div>
+        </div>
+        <div class="rv rv-r" style="--d:.22s">
+          <div class="app-tag"><span class="step-no">2</span></div>
+          <h3>Lock In. <em class="app-aka">Finish, and a flower grows.</em></h3>
+          <p>Pick what you are working on and for how long, then press Lock In. A candle burns while you work, and the app keeps your real hours. Finish a Lock In of 30 minutes or more and a flower grows; your very first one grows after just 10 minutes.</p>
+          <div class="facts">
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your real hours</b><span>Every session lands on your week, so you see how long you truly studied.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Breaks that end</b><span>Take a real break, then come back to it.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>On your Lock Screen</b><span>On iPhone the candle and Finish stay on the Lock Screen.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Pause and pick it up later</b><span>Something came up? Start another and come back.</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="show" id="world">
+        <div class="rv rv-l" style="--d:.1s">
+          <div class="app-tag"><span class="step-no">3</span></div>
+          <h3>Your own <em class="app-aka">cozy world</em></h3>
+          <p>Selah is a little world that grows from the hours you actually sat down. Place your flowers, watch your base grow stage by stage, and look back at your collection: every flower is a Lock In you finished. It follows the real time of day and the seasons.</p>
+          <div class="facts">
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Built by your hours</b><span>Your base grows with the time you lock in.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>A flower collection</b><span>Common to legendary, each with the day you grew it.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your friends next door</b><span>Their bases are just down the path. Visit them.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Nothing to lose</b><span>Skip a day and nothing wilts. It waits for you.</span></div></div>
+          </div>
+        </div>
+        <div class="rv rv-r" style="--d:.22s">
+          <div class="show-art">
+            <div class="win">
+              <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Selah: Study Grounds · golden hour</span></div>
+              <img src="hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines, villagers out on the meadow, the Ready to Focus timer at 25:00 and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="sh-tabs" style="grid-template-columns:minmax(0,1fr)">
+            <figure>
+              <div class="win"><img src="selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers and 5 of 10 kinds found, the kinds from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <figcaption>Your collection &mdash; every flower is a Lock In you finished</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="show flip" id="friends">
+        <div class="rv rv-l" style="--d:.1s">
+          <div class="show-art">
+            <div class="win">
+              <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Makullveny — Friends</span></div>
+              <img src="friends.jpg" alt="The Makullveny dashboard with the Friends sheet open: six friend cards, each tinted in that friend's own app theme, and your own @username and status underneath" width="1600" height="1120" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+        <div class="rv rv-r" style="--d:.22s">
+          <div class="app-tag"><span class="step-no">4</span></div>
+          <h3>Bring <em class="app-aka">your friends</em></h3>
+          <p>See which friends are locked in right now and join them on one timer, wherever you each are. Make a Study Team for your group, plan a study time, and cheer each other on. A link lets anyone join your Lock In from a browser.</p>
+          <div class="facts">
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Locked in together</b><span>One timer, everyone in it, a Together flower at the end.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Study Teams</b><span>Plan a time, share one timer, see who showed up.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Find a free hour</b><span>Lay your weeks side by side and book the time you are all free.</span></div></div>
+            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Waves and cheers</b><span>Wave at a friend, or cheer them on while they work.</span></div></div>
+          </div>
+          <p style="margin-top:16px"><a class="btn btn-ghost btn-sm" href="../#friends">More about friends</a></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1415,9 +1536,9 @@
     </div>
     <div class="wrap" style="position:relative;z-index:2">
       <div class="sec-head">
-        <p class="eyebrow teal rv">The apps</p>
-        <h2 class="rv" style="--d:.08s">Three full apps, opened from one dashboard.</h2>
-        <p class="rv" style="--d:.16s">Not panels in a sidebar &mdash; real, complete apps with their own space: <b>Documents</b> for everything you write, <b>Study Hall</b> for everything that is due, and <b>Classes</b> for your courses and your week.</p>
+        <p class="eyebrow teal rv">Also inside</p>
+        <h2 class="rv" style="--d:.08s">Your notes and your homework, <em>on the computer.</em></h2>
+        <p class="rv" style="--d:.16s">When you want them: <b>Documents</b> for everything you write, and <b>Study Hall</b> for everything that is due, with your flashcards.</p>
       </div>
 
       <div class="apps-shot rv rv-p" style="--d:.2s">
@@ -1425,7 +1546,7 @@
           <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Makullveny — Apps &amp; Tools</span></div>
           <img src="apps-tools.jpg" alt="The Apps and Tools page: Documents (the Library Desk), Study Hall marked Beta and Classes marked New, the Market, and the tools on an arc: Import Desk, Cloud Backpack (New), Quick Reference and Friends (New)" width="2120" height="1354" loading="lazy" decoding="async">
         </div>
-        <p class="apps-shot-note">Everything the app opens, and exactly what state each one is in. Nothing on this page is promised that is not on that screen.</p>
+        <p class="apps-shot-note">Everything the computer app opens, and exactly what state each one is in. Nothing on this page is promised that is not on that screen.</p>
       </div>
 
       <div class="show" id="library" style="margin-top:76px">
@@ -1497,35 +1618,6 @@
         </div>
       </div>
 
-      <div class="show" id="classes">
-        <div class="rv rv-l" style="--d:.1s">
-          <div class="app-tag"><span class="pill new">New</span></div>
-          <h3>Classes</h3>
-          <p>Every course of the term in one place &mdash; when it meets, where, what is due next in each &mdash;
-             and a calendar that puts your classes and your deadlines on the same week, with today beside it.
-             It is also where your friends&rsquo; shared weeks can sit over yours. Show your classes as a list, cards or compact rows, and add weekly study blocks so your week shows when you study, too.</p>
-          <div class="facts">
-            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Your week at a glance</b><span>Every class, by the hour, with the one you are in marked.</span></div></div>
-            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>What is next, per class</b><span>The next thing due in each course, and how much is open.</span></div></div>
-            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Share it as a picture</b><span>Your classes as a list, a timetable or cards.</span></div></div>
-            <div class="fact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="#8db9ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Friends on your calendar</b><span>Lay a friend&rsquo;s shared classes over your week, and see the free time you share at a glance.</span></div></div>
-          </div>
-        </div>
-        <div class="rv rv-r" style="--d:.22s">
-          <div class="show-art">
-            <div class="win">
-              <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Classes — Courses</span></div>
-              <img src="sh-courses.jpg" alt="Classes, the Courses tab: 6 classes, a Your week strip, and the Fall 2026 classes each with its days and times, its next due item and what is still to do, one ending in 35 minutes" width="2120" height="1340" loading="lazy" decoding="async">
-            </div>
-          </div>
-          <div class="sh-tabs" style="grid-template-columns:minmax(0,1fr)">
-            <figure>
-              <div class="win"><img src="sh-calendar.jpg" alt="Classes, the Calendar tab: the week of September 28 with due chips along the top, coloured class blocks, a study group event, and a Today panel with Lock In buttons" width="2120" height="1340" loading="lazy" decoding="async"></div>
-              <figcaption>Calendar &mdash; classes and deadlines on one week, with today beside it</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 

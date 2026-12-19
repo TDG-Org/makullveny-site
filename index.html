@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.">
+    <meta name="description" content="Every hour you focus grows your own cozy world. Bring your friends. Press Lock In, grow a flower, build your base in Selah. Free on iPhone and computer.">
     <link rel="canonical" href="https://www.makullveny.com/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Makullveny">
     <meta property="og:url" content="https://www.makullveny.com/">
-    <meta property="og:title" content="Makullveny: lock in, grow a little world, study with friends">
-    <meta property="og:description" content="Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.">
+    <meta property="og:title" content="Makullveny: every hour you focus grows your own cozy world">
+    <meta property="og:description" content="Every hour you focus grows your own cozy world. Bring your friends. Press Lock In, grow a flower, build your base in Selah. Free on iPhone and computer.">
     <meta property="og:image" content="https://www.makullveny.com/assets/og-card.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Makullveny: lock in, grow a little world, study with friends">
-    <meta name="twitter:description" content="Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.">
+    <meta name="twitter:title" content="Makullveny: every hour you focus grows your own cozy world">
+    <meta name="twitter:description" content="Every hour you focus grows your own cozy world. Bring your friends. Press Lock In, grow a flower, build your base in Selah. Free on iPhone and computer.">
     <meta name="twitter:image" content="https://www.makullveny.com/assets/og-card.jpg">
     <script type="application/ld+json">
     {
@@ -45,7 +45,7 @@
           "@type": "MobileApplication",
           "@id": "https://www.makullveny.com/#iphone-app",
           "name": "Makullveny",
-          "description": "Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. Made by Christians, for everyone.",
+          "description": "Every hour you focus grows your own cozy world. Bring your friends. Makullveny is a cozy study app for students: press Lock In to start a focus timer with a goal, the app keeps your hours, and every finished session grows a flower for Selah, a little world of your own. Study with friends on one timer. Made by Christians, for everyone.",
           "operatingSystem": "iOS",
           "applicationCategory": "EducationalApplication",
           "url": "https://apps.apple.com/app/id6822058954",
@@ -66,7 +66,7 @@
           "@type": "SoftwareApplication",
           "@id": "https://www.makullveny.com/#desktop-app",
           "name": "Makullveny for Windows, macOS and Linux",
-          "description": "Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. Made by Christians, for everyone.",
+          "description": "Every hour you focus grows your own cozy world. Bring your friends. Makullveny is a cozy study app for students: press Lock In to start a focus timer with a goal, the app keeps your hours, and every finished session grows a flower for Selah, a little world of your own. Study with friends on one timer. Made by Christians, for everyone.",
           "operatingSystem": "Windows, macOS, Linux",
           "applicationCategory": "EducationalApplication",
           "url": "https://www.makullveny.com/#download",
@@ -88,7 +88,7 @@
     <!-- The default headline is the page title; iOS still uses the app name
          below for its Home Screen tile. The full descriptor stays in the
          meta description, where a search result reads it. -->
-    <title>Makullveny | Cozy focus timer and study app with friends</title>
+    <title>Makullveny | Cozy study timer that grows your own world</title>
     <meta name="apple-mobile-web-app-title" content="Makullveny">
     <meta name="application-name" content="Makullveny">
     <!-- The iPhone app (App Store, since 2026-11-19): Safari on an iPhone
@@ -444,6 +444,11 @@
     h1 { font-size:84px; line-height:1; margin:26px auto 0; max-width:20ch; text-shadow:0 6px 44px rgba(0,0,0,.5); }
     h1 em { font-style:italic; color:#f4cd93; }
     h1.is-long { font-size:clamp(34px, 5.2vw, 64px); line-height:1.05; max-width:20ch; margin-left:auto; margin-right:auto; }
+    /* The sentence: one size for every width (it outranks the width rules' bare h1). */
+    h1.hero-sentence { font-size:clamp(34px, 5.4vw, 74px); line-height:1.04; max-width:21ch; margin-left:auto; margin-right:auto; text-wrap:balance; }
+    h1.hero-sentence em { display:block; margin-top:.12em; }
+    .pillars.proofs { margin-top:28px; }
+    @media (max-width:640px) { .pillars.proofs { flex-direction:column; align-items:stretch; max-width:340px; } }
     .lead { max-width:58ch; margin:24px auto 0; font:400 18.5px/1.66 var(--ui); color:rgba(247,234,214,.78); }
     .cta-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:13px; margin-top:36px; }
     .plats { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:20px; font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.68); }
@@ -1878,10 +1883,19 @@
 
     <div class="hero-inner">
       <span class="badge rv" style="--d:.05s"><i></i> Free forever · iPhone, Windows, macOS &amp; Linux · Account optional</span>
-      <h1 class="rv" style="--d:.14s" data-hero-headline>Your day, planned. <em>Your hours, built.</em></h1>
+      <!-- THE SENTENCE (agreed with the owner 2026-12-18, docs/decisions/primary-direction/
+           2026-12-18-where-we-stand-and-the-simple-story.md, E2): the world first, then
+           friends. It is the one headline: site.js no longer swaps in another line. -->
+      <h1 class="hero-sentence rv" style="--d:.14s" data-hero-headline>Every hour you focus grows your own cozy world. <em>Bring your friends.</em></h1>
       <p class="lead rv" style="--d:.24s">
-        Makullveny is a cozy study app for students. Press Lock In and study: it keeps your hours, and every session grows a flower for Selah, a little world that shows the work you actually did. Your day stays in view, from what is due to when it fits, and your friends are right there to lock in with you.
+        Makullveny is a cozy study app for students. Press Lock In and study: a candle burns while you work, and the app keeps your real hours. Finish, and a flower grows for your base in Selah, a little world of your own.
       </p>
+      <!-- THE THREE PROOFS (E2), each a door to its part of the page. -->
+      <div class="pillars proofs rv" style="--d:.3s">
+        <a class="pillar" href="#lockin"><span class="pi" aria-hidden="true">&#128367;&#65039;</span><span><b>Lock In</b><em>One tap. Finish, and a flower grows.</em></span></a>
+        <a class="pillar" href="#friends"><span class="pi" aria-hidden="true">&#128075;</span><span><b>Friends</b><em>See who is locked in. Join on one timer.</em></span></a>
+        <a class="pillar" href="#plan"><span class="pi" aria-hidden="true">&#128197;</span><span><b>Your classes</b><em>In from your school&rsquo;s calendar link.</em></span></a>
+      </div>
       <div class="cta-row rv" style="--d:.34s">
         <!-- Neutral until download.js knows the reader's system, so a Mac never
              flashes "Windows" first; it then reads "Download for macOS" etc. -->
@@ -1909,14 +1923,6 @@
         <i></i>
         <span>Sign in only if you want to</span>
       </div>
-      <!-- THE THREE THINGS, in the order the page tells them (owner,
-           2026-11-01: Selah first, then the Canvas sync and the daily plan,
-           then friends; the small tools are extras). -->
-      <div class="pillars rv" style="--d:.5s">
-        <a class="pillar" href="#selah"><span class="pi" aria-hidden="true">&#127793;</span><span><b>Selah</b><em>Study time, built into a world</em></span></a>
-        <a class="pillar" href="#plan"><span class="pi" aria-hidden="true">&#128197;</span><span><b>Canvas &rarr; a plan</b><em>Your day, put in order every morning</em></span></a>
-        <a class="pillar" href="#friends"><span class="pi" aria-hidden="true">&#128075;</span><span><b>Friends</b><em>Who is out of class, who is free</em></span></a>
-      </div>
       <!-- Students locked in right now (2026-10-15): live-count.js fills it
            from the mak-locked-in-now function. Hidden until it answers a
            number; below 3, or with no answer, nothing shows. -->
@@ -1928,7 +1934,7 @@
       <i></i>
       <span><b>Free</b>, and it stays free</span>
       <i></i>
-      <span><b>Nothing</b> leaves your machine</span>
+      <span><b>Your notes</b> stay on your device</span>
       <i></i>
       <span><b>No account needed</b> — make one for friends and your Backpack</span>
     </div>
@@ -2573,14 +2579,14 @@
             <h3>Get the installer</h3>
             <p>One file, straight from the releases page. Nothing runs on its own &mdash; it waits in your Downloads folder until you open it.</p>
             <div class="dl-act">
-            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-Setup-2.328.4.exe" rel="noreferrer"
+            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-Setup-2.450.15.exe" rel="noreferrer"
                data-dl-get data-dl-slot="windowsInstaller" style="min-height:54px;padding:0 28px;font-size:15.5px">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Download for Windows
             </a>
             <p class="dl-meta"><b data-dl-file>Latest release</b><span data-dl-size></span><span data-dl-ver></span></p>
             <p class="dl-heads"><span class="dl-heads-ico" aria-hidden="true">&#9888;</span><span><b>Windows will warn you once. That&#8217;s okay.</b> Click <em>More info</em>, then <em>Run anyway</em>.</span></p>
-            <p class="dl-alt"><span data-dl-altwrap>Prefer no installer? <a href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.exe" rel="noreferrer" data-dl-alt="windowsPortable">Portable build</a></span><i data-dl-altsep aria-hidden="true"> &#183; </i><span>Windows 10 or newer</span></p>
+            <p class="dl-alt"><span data-dl-altwrap>Prefer no installer? <a href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15.exe" rel="noreferrer" data-dl-alt="windowsPortable">Portable build</a></span><i data-dl-altsep aria-hidden="true"> &#183; </i><span>Windows 10 or newer</span></p>
           </div>
           </div>
         </div>
@@ -2642,7 +2648,7 @@
             <h3>Get the disk image</h3>
             <p>Makullveny for Mac comes as a disk image, made for Macs with <b>Apple silicon</b> (M1 or newer &mdash; most Macs from 2020 on). <span data-mac-when="signed">It is signed and checked by Apple.</span></p>
             <div class="dl-act">
-            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4-arm64.dmg" rel="noreferrer"
+            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15-arm64.dmg" rel="noreferrer"
                data-dl-get data-dl-slot="macosArm" style="min-height:54px;padding:0 28px;font-size:15.5px">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Download for macOS
@@ -2769,7 +2775,7 @@
             <h3>Get the AppImage</h3>
             <p>An AppImage carries everything it needs. There is nothing to install and nothing to uninstall &mdash; delete the file and it is gone.</p>
             <div class="dl-act">
-            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.AppImage" rel="noreferrer"
+            <a class="btn btn-primary dl-get" href="https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15.AppImage" rel="noreferrer"
                data-dl-get data-dl-slot="linux" style="min-height:54px;padding:0 28px;font-size:15.5px">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 18.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5" stroke="#241505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               Download for Linux

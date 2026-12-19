@@ -51,13 +51,13 @@
   */
   /* KNOWN-RELEASE:BEGIN */
   var KNOWN_RELEASE = {
-    tag_name: "v2.328.4",
-    published_at: "2026-11-16T11:28:42Z",
+    tag_name: "v2.450.15",
+    published_at: "2026-12-09T10:17:54Z",
     assets: [
-      { name: "Makullveny-2.328.4-arm64.dmg", size: 515977312, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4-arm64.dmg" },
-      { name: "Makullveny-2.328.4.AppImage", size: 503666916, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.AppImage" },
-      { name: "Makullveny-2.328.4.exe", size: 487445846, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-2.328.4.exe" },
-      { name: "Makullveny-Setup-2.328.4.exe", size: 487956777, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.328.4/Makullveny-Setup-2.328.4.exe" }
+      { name: "Makullveny-2.450.15-arm64.dmg", size: 540366130, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15-arm64.dmg" },
+      { name: "Makullveny-2.450.15.AppImage", size: 529428471, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15.AppImage" },
+      { name: "Makullveny-2.450.15.exe", size: 511425893, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-2.450.15.exe" },
+      { name: "Makullveny-Setup-2.450.15.exe", size: 511936812, browser_download_url: "https://github.com/TDG-Org/makullveny-releases/releases/download/v2.450.15/Makullveny-Setup-2.450.15.exe" }
     ]
   };
   /* KNOWN-RELEASE:END */

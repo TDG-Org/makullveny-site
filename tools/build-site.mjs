@@ -51,10 +51,12 @@ const PAGES = [
     // Search titles about 50-60 characters, descriptions about 140-160, in a
     // student's words, each page different (2026-12-07: what the app is now --
     // Lock In, a world that grows, friends). tests/seo.test.js holds the lengths.
-    title: "Makullveny | Cozy focus timer and study app with friends",
-    headline: "Makullveny: lock in, grow a little world, study with friends",
+    // 2026-12-18: the agreed sentence ("Every hour you focus grows your own cozy
+    // world. Bring your friends.") is the share card's title and leads the description.
+    title: "Makullveny | Cozy study timer that grows your own world",
+    headline: "Makullveny: every hour you focus grows your own cozy world",
     desc:
-      "Press Lock In and study. Makullveny keeps your hours, grows a flower for your own little world, and lets you study with friends. Free on iPhone and computer.",
+      "Every hour you focus grows your own cozy world. Bring your friends. Press Lock In, grow a flower, build your base in Selah. Free on iPhone and computer.",
     preload: ["assets/site/ov-bough-top-left.webp", "assets/site/hero-selah-am.jpg"],
     ld: true // the JSON-LD below (STRUCTURED)
   },
@@ -63,9 +65,10 @@ const PAGES = [
     out: "features/index.html",
     up: "../",
     path: "/features/",
-    title: "Study tools: notes, flashcards, planner and more · Makullveny",
+    // 2026-12-18: the simple story first (classes, Lock In, the world, friends), the tools after.
+    title: "How Makullveny works: Lock In, your world, your friends",
     desc:
-      "The study tools inside Makullveny: notes and documents, Study Hall for your assignments and calendar, flashcards from a photo, a calculator and a lofi radio.",
+      "Your classes, a Lock In that grows a flower, a cozy world of your own in Selah, and friends on one timer. Then notes, flashcards and the small tools.",
     preload: []
   },
   {
@@ -103,7 +106,7 @@ const SHARE_IMAGE = {
 // facts the page itself states: free, the App Store address, the systems it
 // runs on, who makes it. NEVER a rating, a review or a count it cannot prove.
 const APP_DESC =
-  "Makullveny is a cozy study app for students. Press Lock In to start a focus timer with a goal; the app keeps your hours, and every session grows a flower for Selah, a little world of your own. Study with friends in Study Teams, on one timer. Made by Christians, for everyone.";
+  "Every hour you focus grows your own cozy world. Bring your friends. Makullveny is a cozy study app for students: press Lock In to start a focus timer with a goal, the app keeps your hours, and every finished session grows a flower for Selah, a little world of your own. Study with friends on one timer. Made by Christians, for everyone.";
 const STRUCTURED = {
   "@context": "https://schema.org",
   "@graph": [

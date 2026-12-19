@@ -12,6 +12,20 @@
 */
 window.MAKULLVENY_UPDATES = [
   {
+    // The desktop release of 2026-12-09 (GitHub releases, v2.450.15). Its
+    // words are the app's own What's New for that build ("Wrap up your week,
+    // together", src/whatsNewContent.js at v2.450.15), the iPhone-only line left out.
+    version: "2.450.15",
+    date: "2026-12-09",
+    highlights: [
+      "Week Wrap: look back on your week, clear what is left, and plan the next one.",
+      "A bud grows by your candle while you Lock In, and flowers now grow for your classes, your Study Team and your term.",
+      "Study together: find a free hour with your friends or your Study Team, and book it.",
+      "Lock In for life too: Reading, Project, Chores and Workout. Weekends get a calmer desk.",
+      "Clearer, calmer notifications, and a Back button where you need one."
+    ]
+  },
+  {
     version: "2.331.0",
     date: "2026-11-19",
     platform: "iphone",
