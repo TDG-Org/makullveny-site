@@ -52,10 +52,34 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { CODE_PATTERN: CODE_PATTERN, DEEP_LINK_BASE: DEEP_LINK_BASE, normalizeCode: normalizeCode, codeFromHash: codeFromHash, formatCode: formatCode, deepLink: deepLink, paint: paint };
+    module.exports = { CODE_PATTERN: CODE_PATTERN, DEEP_LINK_BASE: DEEP_LINK_BASE, normalizeCode: normalizeCode, codeFromHash: codeFromHash, formatCode: formatCode, deepLink: deepLink, paint: paint, arrange: arrange };
     return;
   }
+  /* The device's own download first (2026-12-18): on a computer the
+     computer's button leads and the App Store steps back. With a code, the
+     "how" line names the question the app asks on its first run
+     (src/firstRunWelcome.js), so the code survives the install. */
+  function arrange(doc, door, code) {
+    var store = doc.getElementById("getStore");
+    var computer = doc.getElementById("getComputer");
+    if (store && computer && door.kind !== "iphone") {
+      store.className = "button quiet";
+      computer.className = "button";
+      if (computer.parentNode && computer.parentNode.insertBefore) computer.parentNode.insertBefore(computer, store);
+    }
+    var how = doc.getElementById("how");
+    if (how && code) {
+      how.textContent = "Then make a free account. When Makullveny asks \u201cGot an invite code from a friend?\u201d, type " +
+        formatCode(code) + " and you two are friends.";
+    }
+  }
+
   if (typeof document === "undefined") return;
-  paint(document, window.location.hash);
+  var first = paint(document, window.location.hash);
+  if (window.MakullvenyInviteCard) {
+    var nav = window.navigator || {};
+    arrange(document, window.MakullvenyInviteCard.doorFor(nav.userAgent, nav.maxTouchPoints), first);
+    window.MakullvenyInviteCard.start(document, window, "friend", first);
+  }
   window.addEventListener("hashchange", function () { paint(document, window.location.hash); });
 })();

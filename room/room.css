@@ -273,6 +273,23 @@ h1:focus, h2:focus { outline: none; }
 .rm-app-line { margin: -4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; text-align: center; }
 .rm-back { display: inline-flex; align-items: center; margin: -6px 0 6px -6px; text-decoration: none; }
 .rm-five { display: block; margin: 14px auto 0; }
+/* The one offer after a room (2026-12-18): a small head, the one door, one
+   quiet line, and "Maybe later" folding it to a calm line. */
+.rm-offer {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.rm-offer-head { margin: 0; color: var(--ink); font: 700 16px/1.3 var(--ui); }
+.rm-offer-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.rm-offer .rm-btn--big { width: 100%; }
+.rm-offer .rm-ghost { width: 100%; min-height: 50px; }
+.rm-offer.is-folded { gap: 0; }
+.rm-later { min-height: 40px; }
 .rm-here--compact .rm-kicker { display: none; }
 .rm-here--compact .rm-place { font-size: clamp(26px, 6vw, 34px); }
 @media (max-width: 520px) {

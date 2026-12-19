@@ -158,6 +158,19 @@ test("every page that is not public -- room, shared pages, profiles, invites -- 
   });
 });
 
+test("every link a student shares to a friend shows a share card: title, line, picture (2026-12-18)", function () {
+  ["room", "t", "i", "team", "g", "read", "u", "profile", "school", "guide"].forEach(function (dir) {
+    var html = read(dir + "/index.html");
+    var t = meta(html, "property", "og:title");
+    assert.ok(t && /Makullveny/.test(t), dir + " og:title names the app");
+    var d = meta(html, "property", "og:description");
+    assert.ok(d && d.length >= 40 && d.length <= 200, dir + " og:description (" + (d && d.length) + ")");
+    assert.equal(meta(html, "property", "og:image"), ORIGIN + "/assets/og-card.jpg", dir + " og:image");
+    assert.equal(meta(html, "name", "twitter:card"), "summary_large_image", dir + " twitter:card");
+    assert.ok(/noindex/.test(meta(html, "name", "robots") || ""), dir + " stays noindex");
+  });
+});
+
 test("every JSON-LD block parses, and claims no rating, review or count", function () {
   var found = 0;
   allPages().forEach(function (f) {

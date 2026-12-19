@@ -463,13 +463,16 @@ test("Spanish: a Spanish browser reads the door, the room and the end in Spanish
   });
 });
 
-test("the one door out: the App Store on an iPhone, the download on a computer", function () {
+test("the one door out: the App Store on an iPhone, the download on a computer, 'for your computer' on Android and a tablet", function () {
   var iphone = R.appDoorFor("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148");
   assert.deepEqual(iphone, { kind: "iphone", href: R.APP_STORE_URL, words: "Get it on the App Store" });
   assert.equal(R.APP_STORE_URL, "https://apps.apple.com/app/id6822058954");
   var mac = R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131 Safari/537.36");
   assert.deepEqual(mac, { kind: "computer", href: "../#download", words: "Download Makullveny" });
-  assert.equal(R.appDoorFor("Mozilla/5.0 (Linux; Android 14) Mobile").kind, "computer");
+  assert.deepEqual(R.appDoorFor("Mozilla/5.0 (Linux; Android 14) Mobile"), { kind: "other", href: "../#download", words: "Get it for your computer" });
+  assert.equal(R.appDoorFor("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)").kind, "other");
+  assert.equal(R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", 5).kind, "other", "iPadOS asks for the desktop site");
+  assert.equal(R.appDoorFor("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").kind, "computer");
   assert.ok(/id="download"/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")), "the download section exists");
 });
 
@@ -781,14 +784,17 @@ test("when the session ends: 'You locked in N minutes with <team>' and ONE butto
   view.clock.now = T0 + 25 * 60000 + 5000;
   await view.page.poll();
   assert.equal(view.page.view(), "ended");
-  assert.match(words(view.root), /You locked in 25 minutes with Night Owls\./);
+  assert.match(words(view.root), /You locked in 25 minutes with Night Owls\. \uD83C\uDF89/);
+  assert.match(words(view.root), /That session is over\./, "the timer ran out: nobody is named for ending it");
+  assert.equal(words(one(view.root, "rm-offer-head")), "Start your own Lock In");
+  assert.equal(words(one(view.root, "rm-offer-sub")), "Free on iPhone. Your own timer, your own friends.");
   assert.equal(view.storage.data[R.SEAT_KEY], undefined);
   assert.equal(view.storage.data[R.MINE_KEY], undefined, "nothing about this room is kept after it");
   var buttons = byClass(view.root, "rm-btn");
   assert.equal(buttons.length, 1, "ONE button");
   assert.equal(words(buttons[0]), "Get it on the App Store");
   assert.equal(buttons[0].href, R.APP_STORE_URL);
-  assert.doesNotMatch(words(view.root), /sign up|create an account|make a free account/i, "no sign-up wall");
+  assert.doesNotMatch(words(view.root), /sign up|create an account|make a free account|email/i, "no sign-up wall, no email asked");
   var tap = one(view.root, "rm-five");
   assert.equal(words(tap), SP.HIGH_FIVE.emoji + " High-five everyone");
   tap.fire("click");
@@ -797,6 +803,11 @@ test("when the session ends: 'You locked in N minutes with <team>' and ONE butto
   var sent = view.named("react");
   assert.equal(sent.length, 1, "one tap, one high-five");
   assert.deepEqual(sent[0].body, { verb: "react", seat: SEAT, secret: SECRET, kind: "highfive", to: null });
+  // "Maybe later" folds the offer to one calm line, and nothing else moves.
+  one(view.root, "rm-later").click();
+  assert.equal(byClass(view.root, "rm-btn").length, 0, "the door is folded away");
+  assert.match(words(one(view.root, "rm-offer")), /^Okay\. Good work today\.$/);
+  assert.equal(view.page.view(), "ended");
 });
 
 test("the end after a refresh still knows the minutes and the team; on a computer the door is the download", async function () {
@@ -805,15 +816,34 @@ test("the end after a refresh still knows the minutes and the team; on a compute
   await settle();
   assert.equal(again.page.view(), "ended");
   assert.match(words(again.root), /You locked in 12 minutes with Night Owls\./);
+  assert.match(words(again.root), /Night Owls ended it a little early\./, "ended before its timer: the host is named, kindly");
   assert.equal(words(one(again.root, "rm-btn")), "Download Makullveny");
+  assert.equal(words(one(again.root, "rm-offer-sub")), "Free for Mac, Windows and Linux.");
+});
+
+test("leaving early still counts the minutes, offers Join again first and the one offer under it", async function () {
+  var view = await joined({ userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" });
+  view.clock.now = T0 + 9 * 60000;
+  one(view.root, "rm-leave").click();
+  await settle();
+  assert.equal(view.page.view(), "left");
+  assert.match(words(view.root), /You locked in 9 minutes with Night Owls\./);
+  assert.equal(words(one(view.root, "rm-btn")), "Join again");
+  assert.equal(words(one(view.root, "rm-offer-head")), "Start your own Lock In");
+  var door = one(one(view.root, "rm-offer"), "rm-ghost");
+  assert.equal(words(door), "Get it for your computer");
+  assert.equal(door.href, "../#download");
+  assert.equal(view.storage.data[R.MINE_KEY], undefined, "nothing about this room is kept after leaving");
 });
 
 test("a dead link and a removed guest: one calm line to start your own in the app, no Start button here", async function () {
   var gone = open({ server: { peek: function () { return { ok: false, code: "gone" }; } } });
   await settle();
   assert.equal(gone.page.view(), "gone");
-  assert.match(words(gone.root), /Ask whoever sent it for a new link\. Start your own in the app\./);
+  assert.match(words(gone.root), /Ask whoever sent it for a new link\./);
+  assert.equal(words(one(gone.root, "rm-offer-head")), "Start your own Lock In");
   assert.equal(words(one(gone.root, "rm-ghost")), "Download Makullveny");
+  assert.equal(byClass(gone.root, "rm-later").length, 0, "nothing to fold on a page that is only the offer");
 });
 
 test("the timer: a countdown on the SERVER's clock, or a count-up from my own seat with 'No timer'", async function () {

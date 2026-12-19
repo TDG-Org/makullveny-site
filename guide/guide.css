@@ -89,6 +89,16 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
 .gd-person-kicker { font: 700 12px/1.2 var(--ui); color: var(--faint); letter-spacing: 0.02em; }
 .gd-person-name { font: 700 14px/1.25 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
 .gd-person .me-disc { width: 36px; height: 36px; }
+/* "with Makullveny" beside the maker, and "Made with Makullveny" alone
+   (2026-12-18): small, quiet, the app's name a link to the download. */
+.gd-top-side { gap: 10px; }
+.gd-made-with {
+  display: grid; align-content: center; min-height: 44px; line-height: 1.15;
+  color: var(--muted); text-decoration: none; white-space: nowrap;
+}
+.gd-made-with-name { font: 700 13px/1.25 var(--ui); color: var(--accent-hi); }
+.gd-made-with:hover .gd-made-with-name { text-decoration: underline; text-underline-offset: 3px; }
+.gd-made-mark { width: 30px; height: 30px; border-radius: 8px; margin-left: 3px; }
 .gd-signin {
   min-height: 44px; padding: 0 16px; border-radius: 999px;
   border: 1px solid var(--line); background: none; color: var(--muted);
@@ -513,7 +523,8 @@ a.gd-person:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); b
   .gd-tab { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
   .gd-top { grid-template-columns: 1fr auto; }
   .gd-brand { display: none; }
-  .gd-person-name { max-width: 13ch; }
+  .gd-person-name { max-width: 11ch; }
+  .gd-top-side { gap: 8px; }
   .gd-person-me .gd-person-words { display: none; }
   .gd-person-me { padding: 4px; }
   .gd-part-btn { grid-template-columns: 36px 1fr; }

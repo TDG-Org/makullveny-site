@@ -233,6 +233,9 @@
     var avatar = a.avatar && typeof a.avatar === "object" ? Number(a.avatar.id) : 0;
     return {
       name: str(a.name, 60) || (username ? "@" + username : "a Makullveny student"),
+      // An old guide, or a maker the server names no more: no person at all
+      // at the top, only "Made with Makullveny" (2026-12-18).
+      known: Boolean(str(a.name, 60) || username),
       username: USERNAME.test(username) ? username : "",
       avatarId: avatar >= 1 && avatar <= 7 && Math.floor(avatar) === avatar ? avatar : 0,
       profile: a.profile === true && USERNAME.test(username)
@@ -360,11 +363,42 @@
     return span;
   }
 
+  /* TOP LEFT (2026-12-18): the maker's face and "Made by @username" (the
+     name the server gives when a Private profile hides the username), then
+     a small "with Makullveny" that lands on this reader's own download
+     button (../download.js). A guide with no maker says only "Made with
+     Makullveny". Never an email: the server never sends one. */
+  var DOWNLOAD_HREF = "../#download";
+
+  function madeWith() {
+    var link = el("a", "gd-made-with");
+    link.href = DOWNLOAD_HREF;
+    link.appendChild(el("span", "gd-person-kicker", "with"));
+    link.appendChild(el("span", "gd-made-with-name", "Makullveny"));
+    return link;
+  }
+
   function paintAuthor() {
     var box = $("gdAuthor");
     clear(box);
     if (!state.author) return;
     var a = state.author;
+    if (!a.known) {
+      var only = el("a", "gd-person gd-made-only");
+      only.href = DOWNLOAD_HREF;
+      var mark = el("img", "gd-made-mark");
+      mark.src = "../assets/site/mark.webp";
+      mark.alt = "";
+      mark.width = 30;
+      mark.height = 30;
+      only.appendChild(mark);
+      var says = el("span", "gd-person-words");
+      says.appendChild(el("span", "gd-person-kicker", "Made with"));
+      says.appendChild(el("span", "gd-person-name", "Makullveny"));
+      only.appendChild(says);
+      box.appendChild(only);
+      return;
+    }
     var inner = a.profile ? el("a", "gd-person") : el("span", "gd-person");
     if (a.profile) {
       inner.href = "../profile/" + a.username;
@@ -373,9 +407,10 @@
     inner.appendChild(face({ avatarId: a.avatarId, name: a.name, username: a.username }));
     var words = el("span", "gd-person-words");
     words.appendChild(el("span", "gd-person-kicker", "Made by"));
-    words.appendChild(el("span", "gd-person-name", a.name));
+    words.appendChild(el("span", "gd-person-name", a.username ? "@" + a.username : a.name));
     inner.appendChild(words);
     box.appendChild(inner);
+    box.appendChild(madeWith());
   }
 
   function me() { return Me && typeof Me.get === "function" ? Me.get() : null; }
@@ -1043,7 +1078,15 @@
     if (demo) {
       var s = document.createElement("script");
       s.src = "./demo.js";
-      s.onload = function () { if (window.MakullvenyGuideDemo) show(window.MakullvenyGuideDemo); else showProblem("unavailable"); };
+      s.onload = function () {
+        var sample = window.MakullvenyGuideDemo;
+        if (!sample) { showProblem("unavailable"); return; }
+        // The sample has no maker ("Made with Makullveny"); ?demo=1&by=maple
+        // shows one, to see "Made by @maple · with Makullveny" with no server.
+        var by = /(?:^|[?&])by=([A-Za-z0-9_]{3,20})(?:&|$)/.exec(window.location.search);
+        var author = by ? { name: by[1], username: by[1], avatar: { id: 3 }, profile: false } : {};
+        show(Object.assign({}, sample, { author: author }));
+      };
       s.onerror = function () { showProblem("unavailable"); };
       document.body.appendChild(s);
       return;

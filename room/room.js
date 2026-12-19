@@ -213,6 +213,18 @@
     "You locked in 1 minute.": "Hiciste Lock In 1 minuto.",
     "Nice work.": "¡Buen trabajo!",
     "That session is over. Start your own in the app.": "Esa sesión terminó. Empieza la tuya en la app.",
+    // The one offer after a room (2026-12-18).
+    "Start your own Lock In": "Empieza tu propio Lock In",
+    "Free on iPhone. Your own timer, your own friends.": "Gratis en iPhone. Tu propio temporizador, tus propios amigos.",
+    "Free for Mac, Windows and Linux.": "Gratis para Mac, Windows y Linux.",
+    "It runs on iPhone and on computers.": "Funciona en iPhone y en computadoras.",
+    "Get it for your computer": "Descárgala en tu computadora",
+    "Maybe later": "Quizás después",
+    "Okay. Good work today.": "Vale. Buen trabajo hoy.",
+    "That session is over.": "Esa sesión terminó.",
+    "{team} ended it a little early.": "{team} lo terminó un poco antes.",
+    "It was ended a little early.": "Se terminó un poco antes.",
+    "You left a little early. Come back any time while it is open.": "Saliste un poco antes. Vuelve cuando quieras mientras siga abierta.",
     "High-five everyone": "Chocar los cinco con todos",
     "High-five sent": "Choque de cinco enviado",
     "Leave": "Salir",
@@ -269,12 +281,25 @@
 
   /* The one door out to the app: the App Store on an iPhone (the app is
      iPhone-only: TARGETED_DEVICE_FAMILY = 1, as ../download.js says), the
-     download everywhere else. */
-  function appDoorFor(userAgent) {
+     download on a computer. An Android phone or a tablet (2026-12-18) is
+     "Get it for your computer", as the site's own hero says to it: the
+     download section holds the one note written for it. ../#download lands
+     ON the right button (../download.js landOnDownload). */
+  function appDoorFor(userAgent, touchPoints) {
     var ua = String(userAgent || "").toLowerCase();
     if (/iphone|ipod/.test(ua)) return { kind: "iphone", href: APP_STORE_URL, words: "Get it on the App Store" };
+    if (/ipad|android/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) {
+      return { kind: "other", href: DOWNLOAD_URL, words: "Get it for your computer" };
+    }
     return { kind: "computer", href: DOWNLOAD_URL, words: "Download Makullveny" };
   }
+
+  /* The small line under the offer's door, by the door's kind. */
+  var OFFER_SUB = {
+    iphone: "Free on iPhone. Your own timer, your own friends.",
+    computer: "Free for Mac, Windows and Linux.",
+    other: "It runs on iPhone and on computers."
+  };
 
   /* An iPhone or an iPad: the only places "Open in the Makullveny app" is
      offered (the app is on the App Store). iPadOS asks for the desktop site,
@@ -923,25 +948,49 @@
     /* The ONE way out to the app: App Store on an iPhone, the download on a
        computer. Starting a Lock In is the app's job (owner, 2026-11-30). */
     function appDoor(className) {
-      var door = appDoorFor(userAgent);
+      var door = appDoorFor(userAgent, touchPoints);
       var a = link(className || "rm-btn", say(door.words), door.href);
       a.setAttribute("data-door", door.kind);
       if (door.kind === "iphone") { a.target = "_blank"; a.rel = "noopener"; }
       return a;
     }
 
+    /* The ONE offer after a room (2026-12-18): "Start your own Lock In",
+       the one door for this device, one small line, and (after a Lock In) a
+       quiet "Maybe later" that folds it away for good on this page. No
+       sign-up, no email: the app asks for those, never this page. */
+    function offer(className, foldable) {
+      var door = appDoorFor(userAgent, touchPoints);
+      var box = el("div", "rm-offer");
+      box.setAttribute("data-offer", door.kind);
+      box.append(el("p", "rm-offer-head", say("Start your own Lock In")), appDoor(className),
+        el("p", "rm-offer-sub", say(OFFER_SUB[door.kind] || OFFER_SUB.computer)));
+      if (foldable) {
+        box.append(button("rm-linkbtn rm-later", say("Maybe later"), function () {
+          box.textContent = "";
+          box.className = "rm-offer is-folded";
+          var calm = el("p", "rm-offer-sub", say("Okay. Good work today."));
+          calm.tabIndex = -1;
+          box.append(calm);
+          if (typeof calm.focus === "function") calm.focus();
+        }));
+      }
+      return box;
+    }
+
     function showGone() {
       clearSeat(storage);
       seat = null;
-      showCard("gone", say(WORDS.gone), say("Ask whoever sent it for a new link.") + " " + say("Start your own in the app."),
-        [appDoor("rm-ghost")]);
+      var card = showCard("gone", say(WORDS.gone), say("Ask whoever sent it for a new link."), []);
+      card.append(offer("rm-ghost", false));
     }
 
     function showRemoved() {
       clearSeat(storage);
       markRemoved(storage, token);
       seat = null;
-      showCard("removed", say(WORDS.removed), say("Start your own in the app."), [appDoor("rm-ghost")]);
+      var card = showCard("removed", say(WORDS.removed), "", []);
+      card.append(offer("rm-ghost", false));
     }
 
     function showOffline() {
@@ -1612,14 +1661,23 @@
       });
     }
 
+    /* Leaving early (2026-12-18) still counts what they did: "You locked in
+       12 minutes with Night Owls.", "Join again" first (the room is still
+       open), and the same one offer under it. */
     function leave() {
       if (!seat || view !== "room") return;
       var body = seatBody();
+      var mine = state ? { joinedAt: stamp(state.me.joinedAt), endsAt: 0, team: state.teamName } : readMine();
+      if (mine && !mine.joinedAt) mine = readMine();
       clearSeat(storage);
+      try { if (storage) storage.removeItem(MINE_KEY); } catch (error) { /* private window */ }
       seat = null;
       call("leave", body);
-      showCard("left", say("You left the room."), say("Come back any time while it is open."),
+      var title = mine ? endLine(mine) : say("You left the room.");
+      if (title === say("Nice work.")) title = say("You left the room.");
+      var card = showCard("left", title, say("You left a little early. Come back any time while it is open."),
         [button("rm-btn", say("Join again"), boot)]);
+      card.append(offer("rm-ghost", true));
     }
 
     // ---- when it ends: calm, one tap ----
@@ -1678,8 +1736,13 @@
       });
       if (!held) tap.hidden = true;
       seat = null;
-      var card = showCard("ended", endLine(mine), say("That session is over. Start your own in the app."), [appDoor("rm-btn rm-btn--big")]);
-      card.append(tap);
+      /* Warm first (2026-12-18): "... with Night Owls. 🎉", then the high-five,
+         then the ONE offer. A host who ended it before the timer is named. */
+      var early = mine && mine.endsAt && serverNow() < mine.endsAt - 60000;
+      var lead = !early ? say("That session is over.")
+        : mine.team ? say("{team} ended it a little early.", { team: mine.team }) : say("It was ended a little early.");
+      var card = showCard("ended", endLine(mine) + " \uD83C\uDF89", lead, []);
+      card.append(tap, offer("rm-btn rm-btn--big", true));
     }
 
     // ---- the door ----

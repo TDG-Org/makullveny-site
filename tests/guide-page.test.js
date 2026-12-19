@@ -116,13 +116,27 @@ test("memorize tiers are whole numbers 0..3; anything else hides nothing", funct
 
 test("shapeAuthor: a preset face, a profile link only with a real username", function () {
   assert.deepEqual(G.shapeAuthor({ name: "Maya", username: "dry_maya", avatar: { id: 3 }, profile: true }),
-    { name: "Maya", username: "dry_maya", avatarId: 3, profile: true });
+    { name: "Maya", known: true, username: "dry_maya", avatarId: 3, profile: true });
   var hostile = G.shapeAuthor({ name: "", username: "../../admin", avatar: { id: 99 }, profile: true, email: "a@b.c" });
   assert.equal(hostile.username, "", "'../../admin' is not a username");
   assert.equal(hostile.profile, false);
   assert.equal(hostile.avatarId, 0);
   assert.equal("email" in hostile, false);
   assert.equal(G.shapeAuthor(null).name, "a Makullveny student");
+  assert.equal(G.shapeAuthor(null).known, false, "no maker: only 'Made with Makullveny' at the top");
+  assert.equal(hostile.known, false);
+  assert.equal(G.shapeAuthor({ name: "", username: "maple" }).known, true);
+});
+
+test("the top of a shared guide: 'Made by @username' and a small 'with Makullveny' to the download; no maker, 'Made with Makullveny' (2026-12-18)", function () {
+  var js = fs.readFileSync(path.join(ROOT, "guide", "guide.js"), "utf8");
+  var paint = js.slice(js.indexOf("function paintAuthor()"), js.indexOf("function me()"));
+  assert.match(paint, /a\.username \? "@" \+ a\.username : a\.name/, "the username, the name only when a Private profile hides it");
+  assert.match(paint, /box\.appendChild\(madeWith\(\)\)/);
+  assert.match(paint, /if \(!a\.known\)/);
+  assert.match(paint, /"Made with"/);
+  assert.match(js, /var DOWNLOAD_HREF = "\.\.\/#download";/, "Makullveny lands on the reader's own download button");
+  assert.doesNotMatch(paint, /email/i);
 });
 
 test("openProblem: one wording for a stopped, hidden or never-made link", function () {
