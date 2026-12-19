@@ -57,8 +57,17 @@
     return code;
   }
 
+  /* A NEW code in the same tab (self-check, 2026-12-19): a second invite
+     link pasted here changes only the fragment, and the card, the title and
+     the "type <code>" line all belong to the first code. Start over. */
+  function follow(win, first) {
+    if (codeFromHash(win.location.hash) === (first || "")) return false;
+    win.location.reload();
+    return true;
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { CODE_PATTERN: CODE_PATTERN, DEEP_LINK_BASE: DEEP_LINK_BASE, normalizeCode: normalizeCode, codeFromHash: codeFromHash, formatCode: formatCode, deepLink: deepLink, paint: paint };
+    module.exports = { CODE_PATTERN: CODE_PATTERN, DEEP_LINK_BASE: DEEP_LINK_BASE, normalizeCode: normalizeCode, codeFromHash: codeFromHash, formatCode: formatCode, deepLink: deepLink, paint: paint, follow: follow };
     return;
   }
   if (typeof document === "undefined") return;
@@ -71,5 +80,5 @@
     var open = document.getElementById("open");
     if (open && first) open.className = "button quiet";
   }
-  window.addEventListener("hashchange", function () { paint(document, window.location.hash); });
+  window.addEventListener("hashchange", function () { follow(window, first); });
 })();
