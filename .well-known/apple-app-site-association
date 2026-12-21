@@ -13,6 +13,11 @@
           {
             "/": "/room/*",
             "comment": "A Lock In room link, https://www.makullveny.com/room/#<token>: the app shows that room and waits for one tap."
+          },
+          {
+            "/": "/checkout/*",
+            "?": { "outcome": "?*" },
+            "comment": "Back from Stripe after paying on the web: the app comes forward and asks the server what the account owns."
           }
         ]
       }

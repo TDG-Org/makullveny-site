@@ -47,6 +47,50 @@
     return "";
   }
 
+  /* THE STUDENT'S LANGUAGE (2026-12-21): the app says it in ?l=es, else the
+     phone's own. Kept for this tab, so the page after Stripe (../checkout/)
+     speaks it too. English is the key; a missing line stays English. */
+  var LANG_KEPT = "makullveny.lang.v1";
+  var ES = {
+    "Getting your checkout ready…": "Preparando tu pago…",
+    "One moment.": "Un momento.",
+    "Almost there": "Ya casi está",
+    "Taking you to secure checkout…": "Llevándote al pago seguro…",
+    "Your checkout is still open.": "Tu pago sigue abierto.",
+    "Couldn't reach Makullveny": "No se pudo conectar con Makullveny",
+    "Check your connection and try again. Nothing was charged.": "Revisa tu conexión e inténtalo de nuevo. No se cobró nada.",
+    "This payment link timed out": "Este enlace de pago caducó",
+    "For your safety it works for 15 minutes. Go back to Makullveny and tap Pay on the web again. Nothing was charged.": "Por tu seguridad funciona durante 15 minutos. Vuelve a Makullveny y toca Pagar en la web otra vez. No se cobró nada.",
+    "This payment link was already opened": "Este enlace de pago ya se abrió",
+    "Each link opens checkout once. If you didn't finish paying, go back to Makullveny and tap Pay on the web again.": "Cada enlace abre el pago una vez. Si no terminaste de pagar, vuelve a Makullveny y toca Pagar en la web otra vez.",
+    "Bought in the app": "Comprado en la app",
+    "This": "Esto",
+    " was bought with Apple, so this checkout was closed. Nothing was charged here.": " se compró con Apple, así que este pago se cerró. Aquí no se cobró nada.",
+    "Already paid": "Ya está pagado",
+    "This payment went through": "Este pago se completó",
+    " is on your account.": " ya está en tu cuenta.",
+    " Open Makullveny to see it.": " Abre Makullveny para verlo.",
+    "This payment link doesn't work": "Este enlace de pago no funciona",
+    "Go back to Makullveny and tap Pay on the web again. Nothing was charged.": "Vuelve a Makullveny y toca Pagar en la web otra vez. No se cobró nada.",
+    " a month · cancel any time": " al mes · cancela cuando quieras",
+    " a year · cancel any time": " al año · cancela cuando quieras",
+    " · one payment, never renews": " · un solo pago, nunca se renueva",
+    "For your account @": "Para tu cuenta @",
+    "Continue to secure checkout": "Continuar al pago seguro",
+    "Done · back to Makullveny": "Listo · volver a Makullveny",
+    "Back to Makullveny": "Volver a Makullveny",
+    "Try again": "Intentar de nuevo",
+    "Card or Apple Pay, on Stripe's secure page. Makullveny never sees your card.": "Tarjeta o Apple Pay, en la página segura de Stripe. Makullveny nunca ve tu tarjeta."
+  };
+  function tr(lang, words) {
+    return lang === "es" && Object.prototype.hasOwnProperty.call(ES, words) ? ES[words] : words;
+  }
+  function langFrom(search, phone) {
+    var m = /[?&]l=(es|en)(?:&|$)/.exec(String(search || ""));
+    if (m) return m[1];
+    return /^es\b/i.test(String(phone || "")) ? "es" : "en";
+  }
+
   /* The code from "#c=<code>", or "". */
   function codeFrom(hash) {
     var m = /^#?c=([A-Za-z0-9_-]+)$/.exec(String(hash || ""));
@@ -65,17 +109,23 @@
   }
 
   /* "$6.99 · one payment", "$4.99 a month", "$29.99 a year", or "". */
-  function priceLine(answer) {
+  function priceLine(answer, lang) {
     var price = money(answer && answer.amountCents, answer && answer.currency);
     if (!price) return "";
-    if (answer.period === "month") return price + " a month · cancel any time";
-    if (answer.period === "year") return price + " a year · cancel any time";
-    return price + " · one payment, never renews";
+    if (answer.period === "month") return price + tr(lang, " a month · cancel any time");
+    if (answer.period === "year") return price + tr(lang, " a year · cancel any time");
+    return price + tr(lang, " · one payment, never renews");
   }
 
   /* What the page says for each answer. { title, lead, go?, back?, done?,
      retry? } -- every one has a way back to the app. */
-  function viewFor(status, answer) {
+  function viewFor(status, answer, lang) {
+    var view = viewIn(status, answer, function (words) { return tr(lang, words); });
+    view.title = tr(lang, view.title);
+    view.lead = tr(lang, view.lead);
+    return view;
+  }
+  function viewIn(status, answer, t) {
     var name = answer && typeof answer.name === "string" && answer.name ? answer.name : "";
     if (answer && answer.ok === true && STRIPE.test(String(answer.url || ""))) {
       return {
@@ -96,10 +146,10 @@
       return { title: "This payment link was already opened", lead: "Each link opens checkout once. If you didn't finish paying, go back to Makullveny and tap Pay on the web again.", back: true };
     }
     if (error === "ended") {
-      return { title: "Bought in the app", lead: (name || "This") + " was bought with Apple, so this checkout was closed. Nothing was charged here.", done: true };
+      return { title: "Bought in the app", lead: (name || t("This")) + t(" was bought with Apple, so this checkout was closed. Nothing was charged here."), done: true };
     }
     if (error === "paid") {
-      return { title: "Already paid", lead: "This payment went through" + (name ? ": " + name + " is on your account." : ".") + " Open Makullveny to see it.", done: true };
+      return { title: "Already paid", lead: t("This payment went through") + (name ? ": " + name + t(" is on your account.") : ".") + t(" Open Makullveny to see it."), done: true };
     }
     return { title: "This payment link doesn't work", lead: "Go back to Makullveny and tap Pay on the web again. Nothing was charged.", back: true };
   }
@@ -139,6 +189,12 @@
     var storage = null;
     try { storage = window.sessionStorage; } catch (_error) { storage = null; }
 
+    var lang = langFrom(location.search, navigator.language);
+    try { if (storage) storage.setItem(LANG_KEPT, lang); } catch (_error) { /* private mode */ }
+    document.documentElement.lang = lang;
+    ["title", "lead", "go", "retry"].forEach(function (id) { $(id).textContent = tr(lang, $(id).textContent); });
+    $("fine").textContent = tr(lang, $("fine").textContent.replace(/\s+/g, " ").trim());
+
     // The code leaves the address bar before anything else happens.
     var code = codeFrom(location.hash);
     if (location.hash) {
@@ -153,10 +209,10 @@
       item.hidden = !view.item;
       if (view.item) {
         $("itemName").textContent = answer.name || "";
-        $("itemPrice").textContent = priceLine(answer);
+        $("itemPrice").textContent = priceLine(answer, lang);
         var who = typeof answer.who === "string" && /^[A-Za-z0-9_]{3,20}$/.test(answer.who) ? answer.who : "";
         $("itemWho").hidden = !who;
-        $("itemWho").textContent = who ? "For your account @" + who : "";
+        $("itemWho").textContent = who ? tr(lang, "For your account @") + who : "";
       }
       var go = $("go");
       go.hidden = !view.go;
@@ -164,7 +220,7 @@
       var back = $("back");
       back.hidden = !(view.back || view.done);
       back.href = view.done ? DONE : BACK;
-      back.textContent = view.done ? "Done · back to Makullveny" : "Back to Makullveny";
+      back.textContent = tr(lang, view.done ? "Done · back to Makullveny" : "Back to Makullveny");
       $("retry").hidden = !view.retry;
       $("fine").hidden = !view.go;
       $("rule").hidden = !view.go;
@@ -180,13 +236,13 @@
 
     function ask() {
       var url = endpoint(CONFIG.apiUrl);
-      if (!url) { show(viewFor(0, null), null); return; }
+      if (!url) { show(viewFor(0, null, lang), null); return; }
       $("retry").hidden = true;
-      $("title").textContent = "Getting your checkout ready…";
-      $("lead").textContent = "One moment.";
+      $("title").textContent = tr(lang, "Getting your checkout ready…");
+      $("lead").textContent = tr(lang, "One moment.");
       post(url, { action: "open", code: code }).then(function (res) {
         var answer = res.data && typeof res.data === "object" ? res.data : null;
-        var view = viewFor(res.status, answer);
+        var view = viewFor(res.status, answer, lang);
         show(view, answer);
         if (view.go) {
           if (storage) keep(storage, answer, Date.now());
@@ -203,12 +259,12 @@
     // No code: back here from Stripe, or a reload. Carry on if we can.
     var again = storage ? kept(storage, Date.now()) : null;
     if (again) {
-      var view = viewFor(200, again);
-      view.lead = "Your checkout is still open.";
+      var view = viewFor(200, again, lang);
+      view.lead = tr(lang, "Your checkout is still open.");
       show(view, again);
       return;
     }
-    show(viewFor(404, { error: "unknown" }), null);
+    show(viewFor(404, { error: "unknown" }, lang), null);
   }
 
   if (hasWindow && typeof document !== "undefined") {
@@ -222,6 +278,6 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { endpoint: endpoint, codeFrom: codeFrom, money: money, priceLine: priceLine, viewFor: viewFor, keep: keep, kept: kept, ALLOWED_API_ORIGINS: ALLOWED_API_ORIGINS, FUNCTION_PATH: FUNCTION_PATH, STRIPE: STRIPE };
+    module.exports = { ES: ES, langFrom: langFrom, tr: tr, endpoint: endpoint, codeFrom: codeFrom, money: money, priceLine: priceLine, viewFor: viewFor, keep: keep, kept: kept, ALLOWED_API_ORIGINS: ALLOWED_API_ORIGINS, FUNCTION_PATH: FUNCTION_PATH, STRIPE: STRIPE };
   }
 })();

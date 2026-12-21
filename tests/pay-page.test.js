@@ -102,7 +102,7 @@ test("every dead end says what happened and offers the way back to the app", fun
   // "Done" goes to the app's success door, "Back" to its cancel door.
   assert.match(js, /var BACK = "makullveny:\/\/checkout\/cancel";/);
   assert.match(js, /var DONE = "makullveny:\/\/checkout\/success";/);
-  assert.match(js, /back\.textContent = view\.done \? "Done · back to Makullveny" : "Back to Makullveny";/);
+  assert.match(js, /back\.textContent = tr\(lang, view\.done \? "Done · back to Makullveny" : "Back to Makullveny"\);/);
 });
 
 test("back here from Stripe: the open checkout is carried on for half an hour, then forgotten", function () {
@@ -126,7 +126,66 @@ test("the return page Stripe sends the student to: 'Done · back to Makullveny'"
   assert.match(page, /<a class="button" id="open" href="makullveny:\/\/checkout\/cancel">/);
 });
 
-test("pay/ is not a universal link: Safari keeps it (the app claims only /room/*)", function () {
+test("pay/ is not a universal link: Safari keeps it; only the return page may open the app", function () {
   var aasa = fs.readFileSync(path.join(ROOT, ".well-known", "apple-app-site-association"), "utf8");
-  assert.doesNotMatch(aasa, /\/pay|\/checkout/);
+  assert.doesNotMatch(aasa, /"\/pay/);
+  assert.match(aasa, /"\/": "\/checkout\/\*"/);
+});
+
+test("Spanish: the app says it in ?l=, else the phone; every line of the page has its Spanish", function () {
+  assert.equal(P.langFrom("?l=es", "en-US"), "es");
+  assert.equal(P.langFrom("?l=en", "es-MX"), "en");
+  assert.equal(P.langFrom("", "es-US"), "es");
+  assert.equal(P.langFrom("?l=fr", "en-US"), "en");
+  assert.equal(P.langFrom("", undefined), "en");
+  [[410, { error: "expired" }], [410, { error: "used" }], [410, { error: "ended", name: "Lantern" }], [410, { error: "ended" }], [410, { error: "paid", name: "Candle" }], [410, { error: "paid" }],
+    [404, { error: "unknown" }], [0, null], [500, { error: "server_error" }], [200, { ok: true, url: STRIPE }]].forEach(function (c) {
+    var en = P.viewFor(c[0], c[1]);
+    var es = P.viewFor(c[0], c[1], "es");
+    assert.notEqual(es.title, en.title, en.title);
+    assert.notEqual(es.lead, en.lead, en.lead);
+    assert.doesNotMatch(es.lead, /\b(was|the|your|Nothing|Open)\b/);
+    assert.equal(es.go, en.go);
+    assert.equal(es.back, en.back);
+  });
+  assert.equal(P.viewFor(410, { error: "ended", name: "Lantern" }, "es").lead, "Lantern se compró con Apple, así que este pago se cerró. Aquí no se cobró nada.");
+  assert.equal(P.priceLine({ amountCents: 499, currency: "usd", period: "month" }, "es"), "$4.99 al mes · cancela cuando quieras");
+  // The words standing in the HTML are keys too.
+  var flat = html.replace(/\s+/g, " ");
+  var fine = /id="fine">([\s\S]*?)<\/p>/.exec(html)[1].replace(/\s+/g, " ").trim();
+  ["Continue to secure checkout", "Try again", "One moment.", fine].forEach(function (words) {
+    assert.ok(P.ES[words], words);
+    assert.ok(flat.indexOf(words) > 0, words);
+  });
+});
+
+/* checkout.js run for real, over a page of four fake nodes. */
+function returnPage(search, language, keptLang) {
+  var nodes = {};
+  ["title", "lead", "open", "fine"].forEach(function (id) { nodes[id] = { textContent: "", href: "" }; });
+  var went = [];
+  var doc = { title: "", documentElement: {}, getElementById: function (id) { return nodes[id]; } };
+  require("node:vm").runInNewContext(fs.readFileSync(path.join(ROOT, "checkout", "checkout.js"), "utf8"), {
+    URLSearchParams: URLSearchParams,
+    navigator: { language: language },
+    sessionStorage: { getItem: function () { return keptLang || null; } },
+    location: { search: search, set href(v) { went.push(v); } },
+    document: doc,
+    setTimeout: function (fn) { fn(); }
+  });
+  return { nodes: nodes, went: went, lang: doc.documentElement.lang };
+}
+
+test("the return page opens the app by itself, once, and speaks the pay page's language", function () {
+  var en = returnPage("?outcome=success", "en-US");
+  assert.deepEqual(en.went, ["makullveny://checkout/success"]);
+  assert.equal(en.nodes.open.textContent, "Done · back to Makullveny");
+  var es = returnPage("?outcome=success", "en-US", "es");
+  assert.equal(es.lang, "es");
+  assert.equal(es.nodes.title.textContent, "Pago recibido");
+  assert.equal(es.nodes.open.textContent, "Listo · volver a Makullveny");
+  assert.equal(es.nodes.open.href, "makullveny://checkout/success");
+  var no = returnPage("", "es-ES");
+  assert.deepEqual(no.went, ["makullveny://checkout/cancel"]);
+  assert.equal(no.nodes.title.textContent, "Pago cancelado");
 });
