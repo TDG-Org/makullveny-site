@@ -20,10 +20,13 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
     <meta name="twitter:card" content="summary_large_image">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <meta name="referrer" content="no-referrer">
     <title>Privacy · Makullveny</title>
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="../legal.css">
   </head>
   <body>
@@ -38,6 +41,29 @@
       <h1>Privacy Policy</h1>
       <p class="updated">Last updated 18 December 2026, and in effect from that day. Goes with the Makullveny agreement, version 2.5.</p>
 
+      <nav class="toc" aria-label="On this page">
+        <details>
+          <summary>On this page</summary>
+          <ol>
+            <li><a href="#short">The short version</a></li>
+            <li><a href="#who-we-are">Who we are</a></li>
+            <li><a href="#what-stays-on-your-device">What stays on your device</a></li>
+            <li><a href="#what-reaches-our-server-and-why">What reaches our server, and why</a></li>
+            <li><a href="#what-other-people-can-see">What other people can see</a></li>
+            <li><a href="#keeping-people-safe">Keeping people safe</a></li>
+            <li><a href="#who-helps-us">Who helps us</a></li>
+            <li><a href="#how-long-we-keep-it">How long we keep it</a></li>
+            <li><a href="#deleting-your-data">Deleting your data</a></li>
+            <li><a href="#students-under-18">Students under 18</a></li>
+            <li><a href="#your-choices-and-rights">Your choices and rights</a></li>
+            <li><a href="#do-not-track">Do Not Track</a></li>
+            <li><a href="#keeping-it-safe">Keeping it safe</a></li>
+            <li><a href="#changes">Changes</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ol>
+        </details>
+      </nav>
+
       <section class="short" aria-labelledby="short">
         <h2 id="short">The short version</h2>
         <ul>
@@ -49,10 +75,10 @@
         </ul>
       </section>
 
-      <h2>Who we are</h2>
+      <h2 id="who-we-are">Who we are</h2>
       <p>Makullveny is a study app made by Nate McIlvenny and Luke McIlvenny, doing business as TDG. When this page says "we" or "us", it means us. We decide what happens to your data, and we are the ones to ask about it.</p>
 
-      <h2>What stays on your device</h2>
+      <h2 id="what-stays-on-your-device">What stays on your device</h2>
       <p>Makullveny is local-first. These live only on your own computer or phone, in files that belong to you:</p>
       <ul>
         <li>your books, pages, drawings, notes and quick notes</li>
@@ -63,7 +89,7 @@
       </ul>
       <p>None of this leaves your device unless you choose one of the things below that sends it.</p>
 
-      <h2>What reaches our server, and why</h2>
+      <h2 id="what-reaches-our-server-and-why">What reaches our server, and why</h2>
 
       <h3>With no account</h3>
       <p>Nothing about you. The app still asks a few public services for things you need (see "Who helps us" below), and those see only an ordinary web request.</p>
@@ -97,7 +123,7 @@
       <h3>Emails</h3>
       <p>A signed-in account gets a welcome email, and a receipt when you buy something. These account emails always come. News emails and the Lantern renewal reminder only come if you turn them on, and each of those has a link to stop it. We never give your email address to advertisers.</p>
 
-      <h2>What other people can see</h2>
+      <h2 id="what-other-people-can-see">What other people can see</h2>
       <ul>
         <li><strong>Your friends</strong> see your profile (name, username, picture and bio), your status (like "In class" or "Locked in"), when you were locked in this week (the times, never what you worked on), and anything you choose to share with them, like your classes or your Selah island. A Lock In you hid from friends stays hidden. With a private profile those times are off unless you turn them on, and you can switch them off at any time. Friends are by request only. Nobody is your friend unless you both say yes.</li>
         <li><strong>Everyone using Makullveny</strong> can see the Focus Points and Selah leaderboards. While you are signed in, your username, your theme, your Focus Points and your Selah level show there. Would you rather not? Turn on <strong>Show me as Anonymous</strong> in Community. Then anyone who is not your friend sees "Anonymous" instead, and your friends still see you.</li>
@@ -107,10 +133,10 @@
         <li><strong>No chat with strangers.</strong> There is no chat with strangers and no random or anonymous chat.</li>
       </ul>
 
-      <h2>Keeping people safe</h2>
+      <h2 id="keeping-people-safe">Keeping people safe</h2>
       <p>You can report or block anyone from their profile, a suggestion, a Study Team, a study call or a wave, and report a Desk Shot, a shared file or a shared Study Guide. When you report something, we keep who reported, what was reported, the reason, and a copy of what it said at the time, so a real person at TDG can look at it. The person you report is never told who reported them. Names, mottos, bios and study call messages are checked by a word filter before they are saved. Anything sexual involving someone under 18 is removed and reported to the National Center for Missing &amp; Exploited Children, as the law requires.</p>
 
-      <h2>Who helps us</h2>
+      <h2 id="who-helps-us">Who helps us</h2>
       <p>A few companies run parts of Makullveny for us. Each one gets only what its job needs, and none of them may use it for anything else.</p>
       <ul>
         <li><strong>Supabase</strong> runs our database and sign-in.</li>
@@ -127,7 +153,7 @@
       <p>We do not sell or rent your data, we do not share it for advertising, and we do not use it to train AI.</p>
       <p>We may share data if the law truly requires it, or to protect someone from serious harm.</p>
 
-      <h2>How long we keep it</h2>
+      <h2 id="how-long-we-keep-it">How long we keep it</h2>
       <ul>
         <li><strong>Your account and the things you turned on:</strong> until you delete them or your account.</li>
         <li><strong>Usage counts:</strong> at most 400 days. The finer counts: at most 90 days.</li>
@@ -138,7 +164,7 @@
         <li><strong>Backups:</strong> our database host may keep short-term backups. A deleted thing can stay in one of those for up to 30 days before it is gone for good.</li>
       </ul>
 
-      <h2>Deleting your data</h2>
+      <h2 id="deleting-your-data">Deleting your data</h2>
       <p>Signed in, open <strong>Settings &gt; Account</strong> and choose one of two options:</p>
       <ul>
         <li><strong>Delete my Makullveny data only.</strong> Removes everything Makullveny keeps for you on our server: your Cloud Backpack, synced classes and assignments, Study Guides, Selah save, pictures, Study Teams nobody else is on (a team with others on it passes to its longest-standing member), study calls, waves, reports you sent and usage counts. It also turns off any link you made. Your TDG account and friends list stay, so other TDG apps keep working, and a record of what you bought stays so it is still yours.</li>
@@ -147,11 +173,11 @@
       <p>Either way, the files on your own device stay. They are yours. If you can't sign in, email us and we will help.</p>
       <p>If you subscribed on iPhone, deleting does not stop Apple's billing on its own. Cancel the subscription in your Apple account settings too.</p>
 
-      <h2>Students under 18</h2>
+      <h2 id="students-under-18">Students under 18</h2>
       <p>You must be at least 13 to use Makullveny. If you are under 18, use it with your parent's or guardian's permission. We do not knowingly collect anything from children under 13. If you think a child under 13 has an account, tell us and we will remove it.</p>
       <p>Some app stores, including Apple's, can tell an app a person's age range, or ask a parent to approve a change. Where that is offered, we use the answer only to decide which features fit, like whether friends and Study Teams are on by default. If the answer says someone is under 13, the app makes no account.</p>
 
-      <h2>Your choices and rights</h2>
+      <h2 id="your-choices-and-rights">Your choices and rights</h2>
       <ul>
         <li><strong>See and copy</strong> your work any time with Export, in Settings.</li>
         <li><strong>Fix</strong> your name, username, picture and bio in your profile.</li>
@@ -161,16 +187,16 @@
       </ul>
       <p>Depending on where you live (for example California, the EU or the UK), the law may give you more rights. We honour them. Email us to use them.</p>
 
-      <h2>Do Not Track</h2>
+      <h2 id="do-not-track">Do Not Track</h2>
       <p>Makullveny and this website do not follow you across other websites or apps, and they carry no advertising or tracking code from anyone else, so a browser's "Do Not Track" signal has nothing to switch off. Everyone is treated the same way whether or not they send it.</p>
 
-      <h2>Keeping it safe</h2>
+      <h2 id="keeping-it-safe">Keeping it safe</h2>
       <p>Everything between the app and our server is encrypted. Every person's data on our server is fenced off so only they, and the people they chose, can read it. TDG's admins (today, just the two of us) can see account details, reports and usage totals when they need to help you or keep people safe. No system is perfect. If something ever goes wrong with your data, we will tell you as soon as we can, and always within the time the law sets.</p>
 
-      <h2>Changes</h2>
+      <h2 id="changes">Changes</h2>
       <p>If we change this page, the date at the top changes. If a change takes away something this page promised, the app tells you before it applies to you.</p>
 
-      <h2>Contact</h2>
+      <h2 id="contact">Contact</h2>
       <p>Email <a href="mailto:hello@makullveny.com">hello@makullveny.com</a>, or use Send Feedback inside the app (Settings &gt; Feedback). For more ways to get help, see <a href="../support/">Support</a>.</p>
     </main>
     <footer>Makullveny · Nate McIlvenny and Luke McIlvenny, doing business as TDG</footer>
