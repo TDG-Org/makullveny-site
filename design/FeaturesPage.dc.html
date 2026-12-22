@@ -72,9 +72,6 @@
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(180deg, rgba(22,15,10,.97) 0%, rgba(22,15,10,.9) 34%,
         rgba(22,15,10,.6) 64%, rgba(22,15,10,.22) 84%, transparent 100%);
-      backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px);
-      -webkit-mask:linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 72%, transparent);
-      mask:linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 72%, transparent);
       opacity:0; transition:opacity .4s var(--ease); }
     .topbar.is-stuck::before { opacity:1; }
     .topbar .brand-name, .topbar nav a { text-shadow:0 1px 12px rgba(0,0,0,.55); }
@@ -87,6 +84,7 @@
     .brand-name { font:700 16px/1 var(--display); }
     .topbar nav { display:flex; align-items:center; gap:27px; }
     .topbar nav a { position:relative; font:600 13.5px/1 var(--ui); color:rgba(247,234,214,.74); transition:color .18s ease; }
+    .topbar nav a.btn-primary { color:#241505; text-shadow:none; }
     .topbar nav a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:1px;
       background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .18s var(--ease); }
     .topbar nav a:not(.btn):hover { color:var(--gold); }
