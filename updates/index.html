@@ -139,9 +139,12 @@
       .topbar { padding-left:16px; padding-right:16px; }
       .topbar nav { padding-left:16px; padding-right:16px; }
     }
+    @media (max-width:980px) { .topbar.nav-open::before { opacity:1; background:#140e09; } }
+    @media (max-width:379px) { .topbar { gap:10px; } .topbar .bar-get { padding:0 12px; } }
+    @media (max-width:359px) { .topbar .bar-get { display:none; } }
     @media (prefers-reduced-motion:reduce) { .topbar nav, .topbar.nav-open nav, .nav-toggle-bar, .topbar::before, .topbar nav a::after { transition:none; } }
     .dusk { position:relative; min-height:640px; margin-top:-86px; padding-top:86px; background:var(--night); }
-    .dusk-art { position:absolute; left:0; right:0; bottom:0; aspect-ratio:1600/640; min-height:420px; }
+    .dusk-art { position:absolute; left:0; bottom:0; width:100%; aspect-ratio:1600/640; min-height:420px; }
     .dusk-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:75% 100%; }
     .dusk-art::before { content:""; position:absolute; left:0; right:0; top:-1px; height:42%; z-index:1;
       background:linear-gradient(180deg, var(--night), rgba(7,17,25,0)); }
