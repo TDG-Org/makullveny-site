@@ -205,7 +205,7 @@
         return;
       }
       var img =
-        e.target.closest && e.target.closest(".win img, .ill img, .room img, .peek img, .phone img");
+        e.target.closest && e.target.closest(".win img, .ill img, .room img, .peek img, .opens img, .phone img");
       if (!img) return;
       // The rotator stacks all five slides on top of each other and only moves
       // opacity, so a click always lands on the last one in the DOM regardless
@@ -1155,6 +1155,9 @@
     if (!hero) return;
     var pending = null;
     var raf = 0;
+    // the pool of light that follows the pointer: moved by transform alone,
+    // so a mouse crossing the hero paints and restyles nothing else
+    var follow = hero.querySelector("[data-follow]");
     window.addEventListener(
       "pointermove",
       function (e) {
@@ -1164,6 +1167,10 @@
           raf = 0;
           var r = hero.getBoundingClientRect();
           if (r.bottom < 0 || r.top > (window.innerHeight || 800)) return;
+          if (follow) {
+            follow.style.transform = "translate3d(" + Math.round(pending.clientX - r.left) + "px," + Math.round(pending.clientY - r.top) + "px,0)";
+            return;
+          }
           var x = (pending.clientX - r.left) / (r.width || 1);
           var y = (pending.clientY - r.top) / (r.height || 1);
           hero.style.setProperty("--mx", (x * 100).toFixed(1) + "%");

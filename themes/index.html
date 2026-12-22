@@ -49,11 +49,6 @@
     <link rel="stylesheet" href="../bless.css">
     <link rel="stylesheet" href="../account/me.css">
     <style>
-    /* ══════════════════════════════════════════════════════════════════
-       MAKULLVENY — /themes/. The whole catalogue, room by room, and the
-       Illustrated Art collection given the page it deserves. Same tokens
-       and same dark journey as the front page.
-       ══════════════════════════════════════════════════════════════════ */
     :root {
       --text:#f7ead6; --muted:#c8b189; --accent:#d58c4b; --accent-2:#8db9ad;
       --espresso:#100d0a; --teal-deep:#132422; --teal-mid:#193230;
@@ -76,18 +71,7 @@
     a.btn-ghost, a.btn-ghost:hover, a.btn-ghost:focus { color:#f6dcae; }
     h1,h2,h3,h4 { font-family:var(--display); font-weight:600; margin:0; letter-spacing:-.022em; }
     p { margin:0; }
-    /* THE COMPANION TO EVERY width/height ATTRIBUTE ON THIS PAGE. Those two
-       attributes are presentational hints for BOTH axes, so with `width:100%`
-       layered on top the width scales and the height stays pinned at the
-       attribute's own pixel value -- which stretched every screenshot and
-       added ten thousand pixels to this document before it was caught. The
-       attributes are worth keeping: they give the browser the aspect ratio
-       up front, so a lazily-loaded picture reserves its space instead of
-       shoving the page down when it lands. This is the line that makes them
-       safe. Rules that genuinely want a fixed height (.rot, .brand-mark img)
-       are class selectors and win on specificity. */
     img { height:auto; }
-
     .wrap { width:1180px; margin:0 auto; }
     .eyebrow { font:700 11px/1 var(--ui); letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
     .eyebrow.teal { color:#9fcabd; }
@@ -103,11 +87,9 @@
     .pill.free { background:rgba(141,185,173,.14); color:#a8d1c5; border:1px solid rgba(141,185,173,.3); }
     .pill.mkt  { background:rgba(213,140,75,.14); color:#e6ab72; border:1px solid rgba(213,140,75,.32); }
     .pill.soon { background:rgba(200,177,137,.11); color:#c8b189; border:1px solid rgba(200,177,137,.26); }
-
     .win { border-radius:16px; overflow:hidden; border:1px solid rgba(255,236,203,.16);
            box-shadow:0 40px 88px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4); background:#181109; transition:box-shadow .5s ease; }
     .win img { display:block; width:100%; }
-
     .rv   { animation:rv-up 1s cubic-bezier(.22,.85,.28,1) both; animation-delay:var(--d,0s); }
     .rv-l { animation-name:rv-left; } .rv-r { animation-name:rv-right; } .rv-p { animation-name:rv-pop; }
     @keyframes rv-up    { from { opacity:0; transform:translateY(34px); } to { opacity:1; transform:none; } }
@@ -115,17 +97,10 @@
     @keyframes rv-right { from { opacity:0; transform:translateX(52px); } to { opacity:1; transform:none; } }
     @keyframes rv-pop   { from { opacity:0; transform:translateY(46px) scale(.965); } to { opacity:1; transform:none; } }
     @media (prefers-reduced-motion:reduce) { .rv { animation:none; } }
-
     .motes { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
     .mote { position:absolute; border-radius:50%; background:rgba(255,220,170,.5); filter:blur(.6px); animation:float 16s ease-in-out infinite alternate; }
     .mote.cool { background:rgba(168,209,197,.42); }
     @keyframes float { from { transform:translate3d(0,12px,0); opacity:.35; } to { transform:translate3d(10px,-26px,0); opacity:.95; } }
-
-    /* ── THE BAR, IDENTICAL ON ALL THREE PAGES ────────────────────────────
-       No edge and no ground at the top of the page; the moment it moves, a
-       brown fade comes in under the links and dies out before the bottom, so
-       there is never a line -- only the ground getting darker toward the top.
-       The blur carries the same ramp or it would end in a seam of its own. */
     .topbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
       padding:18px 130px 30px; margin-bottom:-12px; border:0; background:none; box-shadow:none; }
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
@@ -149,8 +124,6 @@
     .topbar nav { display:flex; align-items:center; gap:27px; }
     .topbar nav a { font:600 13.5px/1 var(--ui); color:rgba(247,234,214,.7); transition:color .22s ease; }
     .topbar nav a.here { color:var(--text); } .topbar nav a:hover { color:var(--text); }
-
-    /* ── the phone menu — same pattern as the front page ──────────────────── */
     .nav-toggle { display:none; flex:none; width:40px; height:40px; border-radius:11px;
       align-items:center; justify-content:center; gap:5px; flex-direction:column;
       border:1px solid rgba(255,236,203,.18); background:rgba(255,241,205,.06); cursor:pointer;
@@ -163,8 +136,6 @@
     .topbar.nav-open .nav-toggle-bar:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
     @media (prefers-reduced-motion:reduce) { .nav-toggle-bar { transition:none; } }
     @media (max-width:820px) and (prefers-reduced-motion:reduce) { .topbar nav { transition:none; } }
-
-    /* ══ MASTHEAD ═════════════════════════════════════════════════════ */
     .mast { position:relative; overflow:hidden; padding:76px 0 96px; background:linear-gradient(180deg,#140f0a 0%,#1d1309 44%,#241710 100%); }
     .mast::before { content:""; position:absolute; top:-260px; left:50%; width:1200px; height:820px; transform:translateX(-50%); pointer-events:none;
       background:radial-gradient(ellipse 50% 46% at 50% 38%, rgba(228,168,90,.24), transparent 68%); animation:cone-breathe 11s ease-in-out infinite alternate; }
@@ -177,8 +148,6 @@
     .counts div { text-align:center; }
     .counts b { display:block; font:600 26px/1 var(--display); color:#f4cd93; }
     .counts span { display:block; margin-top:7px; font:600 11px/1 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:rgba(200,177,137,.7); }
-
-    /* ══ THE ILLUSTRATED BUNDLE — the page's hero ═════════════════════ */
     .bundle { position:relative; overflow:hidden; padding:104px 0 118px;
       background:linear-gradient(180deg,#241710 0%,#2b1a14 30%,#241a20 64%,#1b2226 100%); }
     .bundle::before { content:""; position:absolute; left:50%; top:8%; width:1500px; height:900px; transform:translateX(-50%); filter:blur(70px); opacity:.5;
@@ -191,8 +160,6 @@
     .bundle-note { border:1px solid rgba(255,236,203,.14); border-radius:18px; padding:20px 22px; background:rgba(255,245,225,.045); }
     .bundle-note b { display:block; font:700 13.5px/1.4 var(--ui); color:var(--text); margin-bottom:7px; }
     .bundle-note p { font:400 13px/1.6 var(--ui); color:rgba(247,234,214,.66); }
-
-    /* the collection browser: five rooms, click one to open it */
     .coll { position:relative; }
     .coll > input { position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
     .coll-rail { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:22px; }
@@ -226,8 +193,6 @@
     #c6:checked ~ .coll-rail .b6, #c7:checked ~ .coll-rail .b7 {
       background:linear-gradient(150deg,rgba(213,140,75,.2),rgba(255,245,225,.05)); border-color:rgba(213,140,75,.42);
       box-shadow:0 16px 40px rgba(0,0,0,.36), 0 0 32px rgba(213,140,75,.14); transform:translateY(-4px); }
-
-    /* ══ SHIPPED ROOMS ════════════════════════════════════════════════ */
     .shipped { position:relative; overflow:hidden; padding:106px 0 116px;
       background:linear-gradient(180deg,#1b2226 0%,#17282a 26%,var(--pine-deep) 62%,#152219 100%); }
     .shipped::before { content:""; position:absolute; left:-10%; right:-10%; top:0; height:300px; filter:blur(56px); opacity:.5;
@@ -249,8 +214,6 @@
     .room:hover img { transform:scale(1.05); }
     .room-cap { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px 15px; background:linear-gradient(180deg,rgba(16,12,9,.2),rgba(16,12,9,.62)); }
     .room-cap b { font:700 13.5px/1.25 var(--display); color:rgba(247,234,214,.94); }
-
-    /* ══ UNPLACED ═════════════════════════════════════════════════════ */
     .unplaced { position:relative; padding:96px 0 104px; background:linear-gradient(180deg,#152219 0%,#1c1b12 44%,var(--ember) 100%); }
     .un-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:38px; }
     .unplaced { background:linear-gradient(180deg,#152219 0%,#1b1d18 40%,#241a20 74%,var(--ember) 100%) !important; }
@@ -259,8 +222,6 @@
     .un h4 { font-size:20px; margin-bottom:8px; }
     .un p { font:400 13.5px/1.62 var(--ui); color:rgba(247,234,214,.64); }
     .un .win { box-shadow:0 20px 44px rgba(0,0,0,.4); }
-
-    /* ══ TAIL ═════════════════════════════════════════════════════════ */
     .tail { position:relative; overflow:hidden; padding:100px 0 108px; text-align:center;
       background:linear-gradient(180deg,var(--ember) 0%,#331f10 34%,#241608 72%,#150f0a 100%); }
     .tail::before { content:""; position:absolute; left:50%; top:10%; width:1100px; height:520px; transform:translateX(-50%); filter:blur(56px); opacity:.5;
@@ -271,11 +232,9 @@
     footer { border-top:1px solid var(--line-soft); background:#0c0a08; padding:32px 130px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
     footer > span { font:500 12.5px/1 var(--ui); color:rgba(200,177,137,.6); }
     .foot-links { display:flex; gap:22px; } .foot-links a { font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.8); }
-    /* ══ THE SAME MOTION, KEYBOARD AND BREAKPOINTS AS THE FRONT PAGE ══════ */
     html { overflow-x:clip; scroll-behavior:smooth; }
     body { overflow-x:clip; }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
-
     a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
       outline:2px solid #f0c88f; outline-offset:3px; border-radius:6px; }
     .row:has(input:focus-visible), .crow:has(input:focus-visible) {
@@ -285,15 +244,12 @@
     .skip { position:absolute; left:14px; top:-60px; z-index:300; padding:11px 16px; border-radius:10px;
       background:#f0c88f; color:#241505; font:700 13px/1 var(--ui); text-decoration:none; transition:top .2s ease; }
     .skip:focus { top:14px; color:#241505; }
-
-    /* reveals wait to be seen, exactly as on the front page */
     .rv-on .rv        { animation:none; opacity:0; }
     .rv-on .rv.is-in  { animation:rv-up 1s cubic-bezier(.22,.85,.28,1) both; animation-delay:var(--d,0s); }
     .rv-on .rv-l.is-in { animation-name:rv-left; }
     .rv-on .rv-r.is-in { animation-name:rv-right; }
     .rv-on .rv-p.is-in { animation-name:rv-pop; }
     @media (prefers-reduced-motion:reduce) { .rv-on .rv, .rv-on .rv.is-in { animation:none; opacity:1; } }
-
     .wrap { width:min(1180px, calc(100% - 48px)); }
     @media (max-width:1040px) {
       h1 { font-size:52px; }
@@ -318,24 +274,16 @@
       .topbar nav .btn-ghost + .btn-primary { margin-top:10px; }
       h1 { font-size:38px; }
       .entry { grid-template-columns:minmax(0,1fr); gap:8px; }
-      /* The 130px side padding on <footer> was never overridden below desktop. */
       footer { padding:26px 20px 24px; flex-direction:column; align-items:flex-start; gap:16px; }
       .foot-links { flex-wrap:wrap; gap:14px 18px; }
       .panel-shots, .grid, .incl, .mkt { grid-template-columns:minmax(0,1fr) !important; }
-      /* The Illustrated Art preview is a fixed 420px column next to the image,
-         which simply doesn't fit a phone -- stack image over copy instead. */
       .cpanel-grid { grid-template-columns:minmax(0,1fr); gap:20px; }
       .bundle-head { grid-template-columns:minmax(0,1fr); gap:26px; }
       .cpanel-copy { padding-top:0; }
-      /* .coll-stage's 760px was sized for the desktop side-by-side panel;
-         stacked, the active panel needs to drive real height instead. */
       .coll-stage { min-height:0; }
       #c1:checked ~ .coll-stage .k1, #c2:checked ~ .coll-stage .k2, #c3:checked ~ .coll-stage .k3,
       #c4:checked ~ .coll-stage .k4, #c5:checked ~ .coll-stage .k5,
       #c6:checked ~ .coll-stage .k6, #c7:checked ~ .coll-stage .k7 { position:relative; }
-      /* Seven (and even five) equal columns run out of room on a phone --
-         the labels wrapped and overlapped their neighbours. Two columns
-         gives every swatch a real width to wrap inside. */
       .coll-rail.seven, .room-grid, .room-grid.five { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media (max-width:560px) {
@@ -347,9 +295,6 @@
     .lightbox { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
       padding:48px; background:rgba(8,6,4,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
       cursor:zoom-out; animation:lb-in .28s ease both; }
-    /* [hidden] IS ONLY display:none IN THE UA SHEET, and the rule above sets
-       display:flex, which beats it. Without this line the lightbox is open
-       over the whole page from the moment it loads. */
     .lightbox[hidden] { display:none; }
     @keyframes lb-in { from { opacity:0; } }
     .lightbox img { max-width:100%; max-height:100%; border-radius:14px;
@@ -360,9 +305,6 @@
     .lightbox-close:hover { background:rgba(40,26,16,.9); transform:scale(1.08); }
     .lightbox-hint { position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
       font:600 11px/1 var(--ui); letter-spacing:.16em; text-transform:uppercase; color:rgba(200,177,137,.6); }
-
-
-    /* ══ THE ROOM BROWSER (moved here from the front page, 2026-09-27) ══ */
     .rooms { position:relative; overflow:hidden; padding:96px 0 104px;
       background:linear-gradient(180deg,#17291f 0%,#152219 30%,#1b1f16 64%,#1d1810 100%); }
     .rooms::before { content:""; position:absolute; left:50%; top:30%; width:1500px; height:700px; transform:translateX(-50%); filter:blur(64px); opacity:.44;
@@ -405,7 +347,6 @@
     #t4:checked ~ .rail .r4 .row-go, #t5:checked ~ .rail .r5 .row-go, #t6:checked ~ .rail .r6 .row-go,
     #t7:checked ~ .rail .r7 .row-go, #t8:checked ~ .rail .r8 .row-go, #t9:checked ~ .rail .r9 .row-go,
     #t10:checked ~ .rail .r10 .row-go { opacity:1; transform:none; }
-
     .panel-shots.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
     .panel-shots.four .win img { aspect-ratio:560/400; object-fit:cover; object-position:top center; }
     .market-note { margin-top:12px; font:500 12px/1.5 var(--ui); color:rgba(200,177,137,.6); }

@@ -324,12 +324,15 @@ function build(page) {
     `url($1${page.up}assets/site/$2$1)`
   );
 
+  // The reasons live in the artboard; a reader's phone should not download them.
+  const lean = cssOut.replace(/\/\*[\s\S]*?\*\//g, "").replace(/[ \t]+$/gm, "").replace(/\n{2,}/g, "\n");
+
   if (page.out === "index.html") body = directDownloads(body);
 
   const html =
     head(page) +
     "    " +
-    cssOut +
+    lean +
     "\n  </head>\n  <body>\n" +
     body.trimEnd() +
     // Deferred scripts run in document order, so the release data is always

@@ -49,14 +49,6 @@
     <link rel="stylesheet" href="../bless.css">
     <link rel="stylesheet" href="../account/me.css">
     <style>
-    /* ══════════════════════════════════════════════════════════════════
-       MAKULLVENY — front page.
-       Palette read out of the app's own src/styles/base.css :root (Cozy
-       Cabin is the bare :root, so these ARE the app's tokens). The page
-       never leaves the dark: espresso → walnut → deep teal → dark pine →
-       ember brown → espresso, every join a long gradient with a light
-       bleed crossing it.
-       ══════════════════════════════════════════════════════════════════ */
     :root {
       --text:#f7ead6; --muted:#c8b189;
       --accent:#d58c4b; --accent-2:#8db9ad; --saffron:#a86f2a;
@@ -69,18 +61,10 @@
       --display: Lora, Georgia, "Times New Roman", serif;
     }
     * { box-sizing:border-box; }
-    /* The boughs deliberately hang past their section so nothing slices them;
-       this keeps that overhang from becoming a horizontal scrollbar. */
-    /* clip, NOT hidden: overflow-x:hidden here turns <body> into a scroll
-       container, and position:sticky on the top bar then sticks to a port that
-       never moves -- which is why the bar scrolled away on this page and not
-       on the two shorter ones. `clip` cuts the painted overhang the boughs and
-       parallax plates deliberately have, and creates no scroll container. */
     html { overflow-x:clip; scroll-behavior:smooth; }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     body { margin:0; overflow-x:clip; background:var(--espresso); color:var(--text); font-family:var(--ui);
            scrollbar-color:rgba(213,140,75,.5) rgba(18,15,12,.9); scrollbar-width:thin; }
-    /* Chromium wants the pseudo-elements; Firefox takes the two lines above. */
     ::-webkit-scrollbar { width:12px; height:12px; }
     ::-webkit-scrollbar-track { background:rgba(18,15,12,.92); }
     ::-webkit-scrollbar-thumb { border-radius:999px; border:3px solid rgba(18,15,12,.92);
@@ -90,31 +74,17 @@
     ::selection { background:rgba(213,140,75,.32); color:#fff6e6; }
     a { color:var(--accent); text-decoration:none; }
     a:hover { color:#f0b477; }
-    /* A button is a button even when it is an anchor: its own ink wins. */
     a.btn-primary, a.btn-primary:hover, a.btn-primary:focus { color:#241505; }
     a.btn-ghost, a.btn-ghost:hover, a.btn-ghost:focus { color:#f6dcae; }
     h1,h2,h3,h4 { font-family:var(--display); font-weight:600; margin:0; letter-spacing:-.022em; }
     p { margin:0; }
-    /* THE COMPANION TO EVERY width/height ATTRIBUTE ON THIS PAGE. Those two
-       attributes are presentational hints for BOTH axes, so with `width:100%`
-       layered on top the width scales and the height stays pinned at the
-       attribute's own pixel value -- which stretched every screenshot and
-       added ten thousand pixels to this document before it was caught. The
-       attributes are worth keeping: they give the browser the aspect ratio
-       up front, so a lazily-loaded picture reserves its space instead of
-       shoving the page down when it lands. This is the line that makes them
-       safe. Rules that genuinely want a fixed height (.rot, .brand-mark img)
-       are class selectors and win on specificity. */
     img { height:auto; }
-
     .wrap { width:1180px; margin:0 auto; }
     .eyebrow { font:700 11px/1 var(--ui); letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
     .eyebrow.teal { color:#9fcabd; }
     .sec-head { max-width:720px; }
     .sec-head h2 { font-size:46px; line-height:1.05; margin:11px 0 11px; }
     .sec-head p { font:400 16.5px/1.72 var(--ui); color:rgba(247,234,214,.7); max-width:58ch; }
-
-    /* ── buttons, with the glow ──────────────────────────────────────── */
     .btn { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px;
       min-height:48px; padding:0 24px; border-radius:11px; font:700 14.5px/1 var(--ui);
       border:1px solid transparent; white-space:nowrap; cursor:pointer;
@@ -127,8 +97,6 @@
     .btn-ghost { background:rgba(255,241,205,.07); border-color:var(--line); color:var(--text); }
     .btn-ghost:hover { transform:translateY(-2px); background:rgba(213,140,75,.16); border-color:rgba(255,228,186,.5); color:#f6dcae; }
     .btn-sm { min-height:38px; padding:0 16px; font-size:13px; border-radius:9px; }
-
-    /* ── window chrome — every screenshot on the page wears it ───────── */
     .win { border-radius:16px; overflow:hidden; border:1px solid rgba(255,236,203,.16);
            box-shadow:0 44px 96px rgba(0,0,0,.66), 0 0 0 1px rgba(0,0,0,.45), 0 0 72px rgba(213,140,75,.09); background:#181109;
            transition:box-shadow .5s ease; }
@@ -136,8 +104,6 @@
     .tl { width:9px; height:9px; border-radius:50%; }
     .win-title { margin-left:10px; font:600 11.5px/1 var(--ui); color:rgba(247,234,214,.46); }
     .win img { display:block; width:100%; cursor:zoom-in; }
-    /* click any screenshot to see it properly; click anywhere to put it back */
-    /* ── new here, and where a bug goes ──────────────────────────────── */
     .newhere { position:relative; padding:74px 0 80px;
       background:linear-gradient(180deg, var(--espresso), #16100b 55%, var(--walnut)); }
     .newhere::before { content:""; position:absolute; inset:0; pointer-events:none;
@@ -157,13 +123,9 @@
       font:700 12px/1 var(--ui); color:#241505; background:linear-gradient(160deg,#e8b273,#c07a38); }
     .nh-row b { display:block; font:600 14px/1.3 var(--ui); color:var(--text); margin-bottom:5px; }
     .nh-row p { font:400 13.5px/1.6 var(--ui); color:rgba(247,234,214,.64); }
-
     .lightbox { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
       padding:44px; cursor:zoom-out; background:rgba(8,6,4,.9); backdrop-filter:blur(14px);
       animation:lb-in .32s ease both; }
-    /* [hidden] IS ONLY display:none IN THE UA SHEET, and the rule above sets
-       display:flex, which beats it. Without this line the lightbox is open
-       over the whole page from the moment it loads. */
     .lightbox[hidden] { display:none; }
     .lightbox img { max-width:100%; max-height:100%; border-radius:14px;
       border:1px solid rgba(255,236,203,.18); box-shadow:0 50px 120px rgba(0,0,0,.8);
@@ -176,15 +138,6 @@
     @keyframes lb-in { from { opacity:0; } to { opacity:1; } }
     @keyframes lb-pop { from { opacity:0; transform:scale(.96) translateY(10px); } to { opacity:1; transform:none; } }
     .show-art:hover .win { box-shadow:0 54px 110px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.45), 0 0 110px rgba(213,140,75,.22); }
-
-    /* ── scroll reveals ──────────────────────────────────────────────────
-       On the real site an IntersectionObserver adds `.in` as each element
-       arrives. Here they play once on load with a stagger so the motion is
-       visible; the keyframes and easing are identical either way. */
-    /* WITHOUT SCRIPT these are plain load-time animations, which is the right
-       fallback: everything is visible. With script, `rv-on` goes on <html> and
-       an observer adds `is-in` as each one comes up -- so the animation plays
-       where it is meant to be seen instead of finishing above the fold. */
     .rv   { animation:rv-up 1s cubic-bezier(.22,.85,.28,1) both; animation-delay:var(--d,0s); }
     .rv-l { animation-name:rv-left; }
     .rv-r { animation-name:rv-right; }
@@ -199,19 +152,14 @@
     @keyframes rv-right { from { opacity:0; transform:translateX(52px); } to { opacity:1; transform:none; } }
     @keyframes rv-pop   { from { opacity:0; transform:translateY(46px) scale(.965); } to { opacity:1; transform:none; } }
     @media (prefers-reduced-motion:reduce) { .rv, .rv-on .rv, .rv-on .rv.is-in { animation:none; opacity:1; } }
-
-    /* ── cozy decor: Codex's painted boughs, ivy and cones ──────────── */
     .ov { position:absolute; pointer-events:none; background-repeat:no-repeat; background-size:contain; z-index:1; }
     .ov-tl  { top:-14px; left:-30px;  width:460px; height:258px; opacity:.85; transform-origin:top left;  animation:sway 15s ease-in-out infinite alternate; }
     .ov-tr  { top:-22px; right:-34px; width:440px; height:246px; opacity:.8;  background-position:top right; transform-origin:top right; animation:sway 17s ease-in-out infinite alternate-reverse; }
     .ov-ivy { top:0; left:19%; width:150px; height:356px; opacity:.55; transform-origin:top center; animation:sway 21s ease-in-out infinite alternate; }
     .ov-bl  { bottom:-10px; left:-40px;  width:440px; height:230px; opacity:.7; background-position:bottom left; transform-origin:bottom left; animation:sway 19s ease-in-out infinite alternate; }
     .ov-br  { bottom:14px; right:-30px; width:440px; height:230px; opacity:.66; background-position:bottom right; transform-origin:bottom right; animation:sway 16s ease-in-out infinite alternate-reverse; }
-    /* nothing may be sliced by the section it hangs over */
     .faith, .workbench, .bundles-tail { isolation:isolate; }
     .ov-cones { bottom:18px; left:8%; width:300px; height:126px; opacity:.6; background-position:bottom left; }
-
-    /* ── (my own SVG boughs are gone; these classes stay for the sway) ── */
     .decor { position:absolute; pointer-events:none; z-index:1; }
     .decor.tl { top:-30px; left:-70px; transform:rotate(-8deg); }
     .decor.tr { top:-46px; right:-80px; transform:scaleX(-1) rotate(-6deg); }
@@ -219,11 +167,6 @@
     .decor svg { display:block; }
     .sway { animation:sway 13s ease-in-out infinite alternate; transform-origin:top left; }
     @keyframes sway { from { transform:rotate(-1.1deg); } to { transform:rotate(1.1deg); } }
-
-    /* ── the atmospheric band that sits between two sections ──────────────
-       far ground behind, mist through the middle, near ground in front, with a
-       leaf tile drifting across all of it. `--p` is the scroll offset the
-       parallax handler writes; everything else is CSS. */
     .band { position:relative; height:220px; overflow:hidden; pointer-events:none; }
     .band > span { position:absolute; left:-4%; right:-4%; background-repeat:no-repeat; background-size:100% auto; }
     .band .b-mist { bottom:26%; height:210px; background-image:url("../assets/site/at-mist.webp"); background-position:center bottom;
@@ -247,26 +190,11 @@
     @media (prefers-reduced-motion:reduce) {
       .band .b-mist, .band .b-leaves, .lantern, .lantern::after { animation:none; }
     }
-
-    /* drifting motes, reused in four sections */
     .motes { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
     .mote { position:absolute; border-radius:50%; background:rgba(255,220,170,.5); filter:blur(.6px);
             animation:float 16s ease-in-out infinite alternate; }
     .mote.cool { background:rgba(168,209,197,.42); }
     @keyframes float { from { transform:translate3d(0,12px,0); opacity:.35; } to { transform:translate3d(10px,-26px,0); opacity:.95; } }
-
-    /* ══ TOPBAR ═══════════════════════════════════════════════════════ */
-    /* THE BAR HAS NO EDGE. At the top of the page it is not there at all --
-       the hero's own lamplight runs straight up behind it. The moment the page
-       moves, a brown fade comes in UNDER the links and dies out before the
-       bottom of the bar, so there is no line anywhere: the ground for the text
-       simply gets darker toward the top. The blur is masked with the same
-       ramp, or it would end in a visible seam of its own. */
-    /* THE BAR'S GUTTER IS THE PAGE'S GUTTER. It used to be a flat 130px, which
-       is exactly what (1440 - 1180) / 2 comes to -- the wrap's own margin at
-       the width this was drawn on. Written as the same sum it stays aligned
-       with the content at every width instead of only that one, and the bar
-       stops shoving the wordmark into the middle of a tablet. */
     .topbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
       padding:18px calc((100% - min(1180px, 100% - 48px)) / 2) 30px;
       margin-bottom:-12px; border:0; background:none; box-shadow:none; }
@@ -278,7 +206,6 @@
       mask:linear-gradient(180deg, #000 0%, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%);
       opacity:0; transition:opacity .5s cubic-bezier(.2,.8,.3,1); }
     .topbar.is-stuck::before { opacity:1; }
-    /* Legible over the hero art before the fade has arrived. */
     .topbar .brand-name, .topbar nav a { text-shadow:0 1px 12px rgba(0,0,0,.55); }
     .brand { display:flex; align-items:center; gap:11px; text-decoration:none;
       border-radius:12px; padding:2px 6px 2px 2px; margin-left:-2px;
@@ -293,20 +220,10 @@
     .brand-mark img { display:block; width:100%; height:100%; object-fit:cover; }
     .brand:hover .brand-mark { box-shadow:inset 0 1px 0 rgba(255,220,170,.2), 0 0 26px rgba(213,140,75,.4); }
     .brand-name { font:700 16px/1 var(--display); }
-    /* The cross at the end of the brand, and the sword it turns into when the
-       brand is pressed, are in bless.css: the TDG site's own flourish, shared
-       by all three pages. */
     .topbar nav { display:flex; align-items:center; gap:27px; }
     .topbar nav a { position:relative; font:600 13.5px/1 var(--ui); color:rgba(247,234,214,.7); transition:color .22s ease; }
     .topbar nav a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:1px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .3s cubic-bezier(.2,.8,.3,1); }
     .topbar nav a:not(.btn):hover { color:#f0c88f; } .topbar nav a:not(.btn):hover::after { transform:scaleX(1); }
-
-    /* ── the phone menu ────────────────────────────────────────────────────
-       Hidden above 980px. Below it, this button toggles `.nav-open` on
-       .topbar (site.js), and the media query further down turns the nav
-       itself into a drawer under the bar. 980, not 820: eight links, a button
-       and the wordmark need about 1030px of bar, so anything under that was
-       a squeezed row long before it was a narrow screen. */
     .nav-toggle { display:none; flex:none; width:40px; height:40px; border-radius:11px;
       align-items:center; justify-content:center; gap:5px; flex-direction:column;
       border:1px solid rgba(255,236,203,.18); background:rgba(255,241,205,.06); cursor:pointer;
@@ -319,8 +236,6 @@
     .topbar.nav-open .nav-toggle-bar:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
     @media (prefers-reduced-motion:reduce) { .nav-toggle-bar { transition:none; } }
     @media (max-width:980px) and (prefers-reduced-motion:reduce) { .topbar nav { transition:none; } }
-
-    /* ══ HERO — lamplight ═════════════════════════════════════════════ */
     .hero { position:relative; padding:88px 0 0; background:linear-gradient(180deg,#120f0c 0%,#171009 46%,#1d1309 100%); }
     .lamp { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
     .lamp-cone { position:absolute; top:-240px; left:50%; width:1320px; height:960px; transform:translateX(-50%);
@@ -330,7 +245,6 @@
       0%   { opacity:.8;  transform:translateX(-50%) scale(1); }
       50%  { opacity:.95; transform:translateX(-50%) scale(1.035); }
       100% { opacity:1;   transform:translateX(-50%) scale(1.06); } }
-    /* the radiating fan — two ray sets, counter-drifting, very slow */
     .lamp-rays { position:absolute; top:-180px; left:50%; width:1500px; height:1100px; margin-left:-750px; transform-origin:50% 16%;
       background:conic-gradient(from 172deg at 50% 16%,
         transparent 0deg, rgba(233,173,96,.085) 5deg, transparent 11deg,
@@ -341,13 +255,10 @@
     @keyframes rays-a { 0% { transform:rotate(-2.2deg); } 50% { transform:rotate(2.2deg); } 100% { transform:rotate(-2.2deg); } }
     @keyframes rays-b { 0% { transform:rotate(1.8deg); } 50% { transform:rotate(-1.8deg); } 100% { transform:rotate(1.8deg); } }
     @keyframes ray-pulse { from { opacity:.55; } to { opacity:1; } }
-    /* a second, softer pool that follows the pointer — --mx/--my are written
-       by one rAF-throttled pointermove handler, nothing else */
     .lamp-follow { position:absolute; inset:0; pointer-events:none; opacity:.9;
       background:radial-gradient(320px 320px at var(--mx, 50%) var(--my, 34%),
         rgba(240,190,120,.16), rgba(213,140,75,.05) 42%, transparent 72%);
       transition:background .5s cubic-bezier(.2,.8,.3,1); }
-    /* embers: slow, uneven, and each one on its own clock */
     .lamp-embers { position:absolute; inset:0; pointer-events:none; }
     .lamp-embers span { position:absolute; width:3px; height:3px; border-radius:50%;
       background:radial-gradient(circle, #ffd9a0, rgba(213,140,75,0) 70%);
@@ -363,15 +274,12 @@
       12%  { opacity:.9; }
       70%  { opacity:.5; }
       100% { opacity:0; transform:translate3d(26px,-260px,0) scale(1.3); } }
-    /* the motes drift toward the pointer as well, very slightly */
     .hero .motes { transform:translate3d(calc((var(--mxr, 0) * 16px)), calc((var(--myr, 0) * 10px)), 0);
       transition:transform 1.1s cubic-bezier(.2,.8,.3,1); }
     @media (prefers-reduced-motion:reduce) {
       .lamp-embers span { animation:none; opacity:0; }
       .lamp-follow, .hero .motes { transition:none; } }
-
     .lamp-grain { position:absolute; inset:0; opacity:.2; background-image:radial-gradient(rgba(255,236,198,.75) .6px, transparent .8px); background-size:38px 38px; mask-image:linear-gradient(black, transparent 56%); }
-
     .hero-inner { position:relative; z-index:4; text-align:center; padding:0 24px; }
     .badge { display:inline-flex; align-items:center; gap:9px; padding:7px 15px 7px 11px; border-radius:999px;
              border:1px solid rgba(213,140,75,.32); background:rgba(213,140,75,.11); font:700 11px/1 var(--ui);
@@ -384,25 +292,17 @@
     .cta-row { display:flex; justify-content:center; align-items:center; gap:13px; margin-top:36px; }
     .plats { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:20px; font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.68); }
     .plats i { width:3px; height:3px; border-radius:50%; background:rgba(200,177,137,.4); }
-
     .trustbar { position:relative; z-index:4; display:flex; align-items:center; justify-content:center; gap:20px;
       margin:36px auto 0; padding:14px 26px; width:fit-content; border-radius:999px;
       border:1px solid rgba(255,236,203,.12); background:rgba(20,15,11,.5); backdrop-filter:blur(10px);
       font:500 13px/1 var(--ui); color:rgba(247,234,214,.66); }
     .trustbar b { color:#f0c88f; font-weight:700; }
     .trustbar i { width:3px; height:3px; border-radius:50%; background:rgba(200,177,137,.34); }
-
     .stage { position:relative; z-index:6; margin:56px auto -200px; width:900px; padding-bottom:54px; }
-    /* the rotator: four plates, one visible at a time on a 24s loop */
-    /* Every slide is now the same 2160x1380 box the capture harness produces,
-       so the frame matches them exactly and nothing letterboxes or crops. */
     .rotator { position:relative; aspect-ratio:2160/1380; background:#100c08; }
     .rot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center;
            transition:opacity .7s ease; }
     .win-title { display:inline-block; min-width:300px; white-space:nowrap; }
-    /* The caption cross-fades on exactly the same clock as the picture: both
-       read the same o1..o5, so neither can lead or lag the other. All five are
-       stacked and only opacity moves, which is why nothing reflows. */
     .rot-cap { position:relative; height:74px; margin-top:22px; }
     .rc { position:absolute; inset:0; margin:0; text-align:center;
       font:400 14.5px/1.6 var(--ui); color:rgba(247,234,214,.72);
@@ -418,9 +318,6 @@
     .rot-dot[data-on="true"] { background:#d58c4b; transform:scale(1.25); box-shadow:0 0 0 4px rgba(213,140,75,.16); }
     @media (prefers-reduced-motion:reduce) { .rot, .win-title .wt, .rot-dots i { animation:none; } .rot.s1, .win-title .wt.s1 { opacity:1; } }
     .stage .win { transform:perspective(2400px) rotateX(2.2deg); }
-    /* THE ARROWS. Outside the window while there is room beside it, so they
-       never sit on the screenshot; over its edges once the stage fills the
-       width (see the 1240px rule). The ::after widens the hit area. */
     .rot-frame { position:relative; }
     .rot-arrow { position:absolute; top:50%; z-index:3; width:46px; height:46px; margin-top:-23px; padding:0;
       display:grid; place-items:center; border-radius:50%; cursor:pointer;
@@ -436,8 +333,6 @@
     .rot-arrow:focus-visible { outline:2px solid #f0c88f; outline-offset:3px; }
     @media (prefers-reduced-motion:reduce) { .rot-arrow, .rot-prev:hover, .rot-next:hover { transition:none; transform:none; } }
     .stage::after { content:""; position:absolute; left:8%; right:8%; bottom:-40px; height:110px; border-radius:50%; filter:blur(36px); background:rgba(0,0,0,.6); z-index:-1; }
-
-    /* ══ THE VISTA — hero to hook, on the three plates ════════════════ */
     .vista { position:relative; height:430px; overflow:hidden; background:#12100d; }
     .vista .pl { position:absolute; inset:-5% -3%; background-size:cover; background-position:center 60%; background-repeat:no-repeat; }
     .pl-sky  { background-image:url("../assets/site/scene1.jpg"); filter:saturate(.74) brightness(.6); animation:vista-a 62s ease-in-out infinite alternate; }
@@ -455,8 +350,6 @@
         linear-gradient(180deg, #1d1309 0%, rgba(29,19,9,.92) 12%, rgba(29,19,9,.45) 24%, transparent 42%),
         linear-gradient(0deg, var(--teal-deep) 0%, rgba(19,36,34,.88) 9%, rgba(19,36,34,.42) 20%, transparent 40%),
         linear-gradient(90deg, rgba(18,16,13,.55) 0%, transparent 26%, transparent 74%, rgba(18,16,13,.5) 100%); }
-
-    /* ══ HOOK ═════════════════════════════════════════════════════════ */
     .hook { position:relative; background:linear-gradient(180deg,var(--teal-deep) 0%,#152724 48%,var(--teal-mid) 100%); padding:74px 0 78px; overflow:hidden; }
     .hook::before { content:""; position:absolute; left:50%; top:-90px; width:1000px; height:420px; transform:translateX(-50%); filter:blur(50px); opacity:.4;
       background:radial-gradient(ellipse at 50% 50%, rgba(141,185,173,.22), transparent 70%); }
@@ -472,8 +365,6 @@
     .one-window { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:11px;
       border:1px solid rgba(213,140,75,.42); background:linear-gradient(150deg,rgba(140,88,42,.34),rgba(30,20,12,.6));
       font:700 13.5px/1 var(--ui); color:#f3cd97; box-shadow:0 12px 34px rgba(0,0,0,.4); }
-
-    /* ══ THE DASHBOARD ════════════════════════════════════════════════ */
     .dash { position:relative; background:linear-gradient(180deg,var(--teal-mid) 0%,#1b332f 40%,#1a3430 100%); padding:76px 0 82px; overflow:hidden; }
     .dash::before { content:""; position:absolute; left:50%; top:14%; width:1500px; height:820px; transform:translateX(-50%); filter:blur(64px); opacity:.5;
       background:radial-gradient(ellipse at 50% 50%, rgba(213,140,75,.2), transparent 66%); }
@@ -493,8 +384,6 @@
     .lockin-shot { margin:0; }
     .lockin-shot .win { border-radius:18px;
       box-shadow:0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.42); }
-
-    /* the one caution this page owes a student */
     .checknote { grid-column:1 / -1; position:relative; z-index:5; display:flex; gap:16px;
       margin-top:44px; padding:22px 26px; border-radius:16px; border:1px solid rgba(232,178,115,.26);
       background:linear-gradient(180deg, rgba(58,38,20,.42), rgba(30,20,12,.42));
@@ -504,15 +393,12 @@
     .checknote b { display:block; font:600 15px/1.4 var(--ui); color:#f0c88f; margin-bottom:6px; }
     .checknote p { font:400 14px/1.7 var(--ui); color:rgba(247,234,214,.72); max-width:92ch; }
     .checknote em { color:#f0c88f; font-style:normal; font-weight:600; }
-
     .dash-facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:20px; }
     .dfact { border:1px solid var(--line-soft); border-radius:16px; padding:20px 20px 22px; background:rgba(255,245,225,.045);
              transition:border-color .3s ease, background .3s ease, transform .3s cubic-bezier(.2,.8,.3,1); }
     .dfact:hover { transform:translateY(-4px); border-color:rgba(213,140,75,.34); background:rgba(255,245,225,.075); }
     .dfact b { display:flex; align-items:center; gap:9px; font:700 14px/1.3 var(--ui); color:var(--text); margin-bottom:7px; }
     .dfact span { font:400 13px/1.6 var(--ui); color:rgba(247,234,214,.64); }
-
-    /* ══ SELAH — the reward world ═════════════════════════════════════ */
     .selah { position:relative; overflow:hidden; padding:76px 0 84px;
       background:linear-gradient(180deg,#1a3430 0%,#1d3a33 26%,#20402f 58%,#1c3a2e 100%); }
     .selah::before { content:""; position:absolute; left:50%; top:16%; width:1500px; height:840px; transform:translateX(-50%); filter:blur(70px); opacity:.5;
@@ -541,19 +427,6 @@
     .sf-ico { font-size:16px; line-height:1; }
     .sfact span { font:400 13px/1.6 var(--ui); color:rgba(247,234,214,.64); }
     .selah-note { margin-top:26px; text-align:center; font:400 italic 15px/1.6 var(--display); color:rgba(207,230,168,.8); }
-
-    /* ── THE LIBRARY, STAGE BY STAGE ───────────────────────────────────────
-       The five sprites are the app's own art (src/game/assets/library in the
-       app repo), each on the SAME square canvas at the same scale -- which is
-       the whole point: the building visibly grows from a shack to a hall.
-       Since the v2.45.0 redraw the sprites are no longer drawn at one scale,
-       so each is cropped to its edges and sized by its footprint in the app
-       (selahAssets.js: 3/4/5/5/6 tiles), standing on one ground line at 96%
-       of a 640px square. Re-export them from the app whenever
-       it redraws the library (last: app v2.45.0, 2026-09-24 -- timber, then
-       bronze, gold, ruby, diamond). The hours are the app's own ladder
-       (selah-state.js STAGE_THRESHOLDS at ~2000 coins an hour), as the in-app
-       guide words it: roughly 3, 20, 60 and 150 hours of studying. */
     .grow { position:relative; margin-top:92px; padding:46px 40px 40px; border-radius:28px;
       border:1px solid rgba(190,220,140,.14);
       background:radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255,200,120,.1), transparent 70%),
@@ -564,13 +437,11 @@
     .grow-head p { margin:0; font:400 15px/1.7 var(--ui); color:rgba(247,234,214,.7); }
     .grow-track { position:relative; list-style:none; margin:0; padding:0;
       display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
-    /* the path the stages sit on, lit a little more with every step */
     .grow-track::before { content:""; position:absolute; left:10%; right:10%; top:calc(var(--plate) + 21px); height:2px; border-radius:2px;
       background:linear-gradient(90deg, rgba(207,230,168,.14), rgba(240,200,143,.75)); }
     .grow-track { --plate:200px; }
     .grow-step { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
     .grow-plate { position:relative; width:100%; max-width:var(--plate); aspect-ratio:1; }
-    /* painted ground under each building, and the lamplight it gives off */
     .grow-plate::before { content:""; position:absolute; left:4%; right:4%; bottom:-2%; height:20%; border-radius:50%;
       background:radial-gradient(ellipse at 50% 45%, rgba(126,166,86,.55), rgba(64,98,52,.28) 55%, transparent 72%); }
     .grow-plate::after { content:""; position:absolute; inset:18% 14% 16%; border-radius:50%; filter:blur(26px); z-index:0;
@@ -589,16 +460,7 @@
       background:rgba(213,140,75,.08); font:600 11.5px/1.2 var(--ui); color:#f0c88f; }
     .grow-foot { margin:30px auto 0; max-width:640px; text-align:center; font:400 13.5px/1.65 var(--ui); color:rgba(247,234,214,.58); }
     @media (hover:none), (prefers-reduced-motion:reduce) { .grow-step:hover .grow-plate img { transform:none; } }
-
-    /* ══ APPS ═════════════════════════════════════════════════════════ */
     .apps { position:relative; background:linear-gradient(180deg,#1c3a2e 0%,#1b3630 32%,#1c3630 66%,var(--pine-mid) 100%); padding:78px 0 88px; overflow:hidden; }
-    /* ── TDG's CARD LANGUAGE, ONCE ─────────────────────────────────────────
-       Lifted from src/hooks/useTilt.ts and the .card / .card__spot /
-       .card__edge rules in TDG's src/styles/base.css: 1100px of perspective,
-       3.2 degrees, an 8px lift, and a .5s settle on the same curve. The
-       settle lives here and not on each user, because a tilt target without
-       it does not merely look different -- it snaps flat in one frame the
-       moment the pointer goes. */
     [data-tilt] { transform:perspective(1100px) rotateY(0deg) rotateX(0deg) translateY(0);
       transform-style:preserve-3d; isolation:isolate;
       transition:transform .5s cubic-bezier(.2,.8,.2,1); }
@@ -615,12 +477,9 @@
       mask-composite:exclude; }
     [data-tilt][data-lit="true"] .tilt-spot,
     [data-tilt][data-lit="true"] .tilt-edge { opacity:1; }
-    /* A tap has no cursor to tilt toward; leave touch flat, and reduced
-       motion flat with it. */
     @media (hover:none), (prefers-reduced-motion:reduce) {
       [data-tilt] { transform:none !important; transition:none; }
       [data-tilt] .tilt-spot, [data-tilt] .tilt-edge { display:none; } }
-
     .apps-shot { margin-top:32px; max-width:920px; margin-left:auto; margin-right:auto; }
     .apps-shot .win { box-shadow:0 44px 96px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.42); }
     .apps-shot-note { margin-top:20px; text-align:center; font:400 14.5px/1.7 var(--ui); color:rgba(247,234,214,.62); max-width:64ch; margin-left:auto; margin-right:auto; }
@@ -633,7 +492,6 @@
     .show-art::before { content:""; position:absolute; inset:-8% -6% -14%; border-radius:40px; filter:blur(56px); opacity:.6; z-index:-1;
       background:radial-gradient(ellipse at 50% 50%, rgba(213,140,75,.22), transparent 70%); }
     .app-tag { display:inline-flex; align-items:center; gap:9px; margin-bottom:16px; }
-    /* The simple story's step numbers (2026-12-18): 1 your day, 2 Lock In, 3 your world, 4 friends. */
     .step-no { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:rgba(213,140,75,.16); border:1px solid rgba(213,140,75,.42); font:700 15px/1 var(--ui); color:#f0c88f; }
     .apps.story { background:linear-gradient(180deg,#1a2f2a 0%,#1c3a2e 100%); }
     .apps.story .show:first-of-type { margin-top:56px; }
@@ -645,10 +503,6 @@
     .pill.mkt   { background:rgba(213,140,75,.14); color:#e6ab72; border:1px solid rgba(213,140,75,.32); }
     .show h3 { font-size:42px; line-height:1.06; margin-bottom:16px; }
     .show > div > p { font:400 16.5px/1.72 var(--ui); color:rgba(247,234,214,.72); max-width:46ch; }
-    /* Study Hall has five tabs; three of them are worth a picture, and the
-       three read as one row of siblings rather than as a big one and two
-       afterthoughts. Overview keeps the wider column because it is the tab
-       that opens by default. */
     .sh-tabs { margin-top:16px; display:grid; gap:14px;
       grid-template-columns:repeat(3, minmax(0, 1fr)); }
     .sh-tabs figure { margin:0; min-width:0; }
@@ -662,7 +516,6 @@
     .fact svg { flex:none; margin-top:1px; }
     .fact b { display:block; font:700 13.5px/1.35 var(--ui); color:var(--text); }
     .fact span { display:block; margin-top:3px; font:400 12.5px/1.5 var(--ui); color:rgba(247,234,214,.6); }
-
     .quadgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
     .quad { margin:0; }
     .quad .win { border-radius:13px; box-shadow:0 22px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4);
@@ -676,8 +529,6 @@
     .shelf-note { width:400px; flex:none; }
     .shelf-note h4 { font-size:26px; margin:14px 0 12px; }
     .shelf-note p:last-of-type { font:400 15px/1.7 var(--ui); color:rgba(247,234,214,.7); }
-
-    /* ══ TOOLS ════════════════════════════════════════════════════════ */
     .tools { position:relative; background:linear-gradient(180deg,var(--pine-mid) 0%,#1a3227 26%,var(--pine-deep) 66%,#17291f 100%); padding:80px 0 88px; overflow:hidden; }
     .tools::before { content:""; position:absolute; left:-10%; right:-10%; top:0; height:280px; filter:blur(50px); opacity:.5;
       background:radial-gradient(ellipse at 50% 0%, rgba(141,185,173,.18), transparent 70%); }
@@ -699,15 +550,8 @@
     .tool-card:hover .tool-ico { box-shadow:0 0 26px rgba(213,140,75,.4); }
     .tool-card h4 { font-size:21px; margin-bottom:6px; }
     .tool-card p { font:400 14px/1.6 var(--ui); color:rgba(247,234,214,.68); }
-    /* The cap is what stops one portrait capture setting the row's height.
-       The window keeps its own aspect; it is the frame that is bounded. */
     .tool-shot { margin:18px -26px 0; padding:0 26px; max-height:330px; overflow:hidden; }
     .tool-shot .win { border-radius:12px 12px 0 0; border-bottom:0; box-shadow:0 -2px 0 rgba(255,236,203,.05), 0 30px 60px rgba(0,0,0,.5); }
-
-    /* ══ THEMES — the browser ═════════════════════════════════════════
-       Nine rows on the left; picking one slides its screenshots in from
-       the right. Pure CSS: one hidden radio per theme, `:checked ~` drives
-       both the rail row and the panel. Nothing to load, nothing to script. */
     .themes { position:relative; background:linear-gradient(180deg,#17291f 0%,#152219 26%,#1b1f16 58%,#241a10 86%,var(--ember) 100%); padding:80px 0 86px; overflow:hidden; }
     .themes::before { content:""; position:absolute; left:50%; top:38%; width:1500px; height:700px; transform:translateX(-50%); filter:blur(64px); opacity:.44;
       background:radial-gradient(ellipse at 50% 50%, rgba(213,140,75,.24), transparent 68%); }
@@ -746,12 +590,6 @@
     #t1:checked ~ .rail .r1 .row-go, #t2:checked ~ .rail .r2 .row-go, #t3:checked ~ .rail .r3 .row-go,
     #t4:checked ~ .rail .r4 .row-go, #t5:checked ~ .rail .r5 .row-go, #t6:checked ~ .rail .r6 .row-go,
     #t7:checked ~ .rail .r7 .row-go, #t8:checked ~ .rail .r8 .row-go, #t9:checked ~ .rail .r9 .row-go { opacity:1; transform:none; }
-
-    /* == THEME BUNDLES - a door on the way past ====================== */
-    /* Sitting inside .themes now, so it needs a rule off the section above
-       it rather than a section's padding, and it keeps the violet bloom that
-       used to be the band's -- that glow is what separated the bundles from
-       the nine rooms, and without it the two runs of shots read as one. */
     .bundles-tail { margin-top:48px; padding-top:40px; border-top:1px solid rgba(255,236,203,.1); }
     .bundles-tail::before { content:""; position:absolute; left:50%; top:-8%; width:1300px; height:420px; transform:translateX(-50%); filter:blur(60px); opacity:.34; z-index:0; pointer-events:none;
       background:radial-gradient(ellipse at 50% 50%, rgba(160,110,150,.16), transparent 68%); }
@@ -768,8 +606,6 @@
     .bundles-inner:hover .p-a { transform:rotate(-8deg) translate(-16px,-6px); }
     .bundles-inner:hover .p-c { transform:rotate(9deg) translate(16px,-6px); }
     .bundles-cta { grid-column:1; justify-self:start; }
-
-    /* == FAITH ======================================================== */
     .faith { position:relative; overflow:hidden; text-align:center; padding:80px 0 88px;
       background:linear-gradient(180deg,#33210f 0%,#2a1a0d 34%,#221408 68%,#2b1b0e 100%); }
     .faith .cross { position:absolute; left:50%; bottom:-40px; width:520px; height:760px; transform:translateX(-50%); pointer-events:none; }
@@ -792,12 +628,6 @@
     .faith-card b { display:block; font:700 14.5px/1.3 var(--ui); color:var(--text); margin-bottom:6px; }
     .faith-card span:not(.faith-ico) { display:block; font:400 13px/1.6 var(--ui); color:rgba(247,234,214,.64); }
     .faith-foot { margin-top:38px; font:600 12px/1 var(--ui); letter-spacing:.14em; text-transform:uppercase; color:rgba(200,177,137,.6); }
-
-    /* ══ SOUND ════════════════════════════════════════════════════════ */
-    /* Inside .tools now, so it takes a rule off the grid above it instead of
-       a section's padding and its own gradient. Dropping that gradient is
-       also what lets .themes (ends --ember) meet .workbench (starts --ember)
-       directly, which is the join the chain was always describing. */
     .sound-tail { margin-top:46px; padding-top:40px; border-top:1px solid rgba(255,236,203,.1); }
     .sound { display:grid; grid-template-columns:minmax(0,1fr) 560px; gap:52px; align-items:center; position:relative; z-index:2; }
     .radio-stack { position:relative; padding-bottom:64px; max-width:620px; }
@@ -807,9 +637,6 @@
       transform:rotate(2.6deg); transition:transform .5s cubic-bezier(.2,.8,.3,1); }
     .radio-inset:hover .win { transform:rotate(0deg) translateY(-5px); }
     .radio-inset figcaption { margin-top:11px; font:400 12.5px/1.6 var(--ui); color:rgba(247,234,214,.6); }
-
-
-    /* ══ WORKBENCH ════════════════════════════════════════════════════ */
     .workbench { position:relative; overflow:visible; background:linear-gradient(180deg,var(--ember) 0%,#2e1d10 40%,#331f10 100%); padding:76px 0 82px; }
     .workbench-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px; }
     .workbench-card { border:1px dashed rgba(255,236,203,.16); border-radius:20px; padding:26px; background:rgba(255,245,225,.035); display:flex; flex-direction:column; gap:13px;
@@ -821,8 +648,6 @@
     .wb-sub { display:block; margin-top:5px; font-style:normal; font:600 11px/1 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:#9fcabd; }
     .workbench-card p { font:400 14px/1.62 var(--ui); color:rgba(247,234,214,.64); }
     .workbench-card .pill { margin-top:4px; }
-
-    /* ══ DOWNLOAD ═════════════════════════════════════════════════════ */
     .download { position:relative; background:linear-gradient(180deg,#2b1b0e 0%,var(--ember-lit) 20%,#341f0e 48%,#241608 76%,#1a1109 100%); padding:84px 0 200px; overflow:hidden; }
     .download .cabin, .download .cabin-fore { position:absolute; right:-2%; bottom:0; left:-2%; height:560px;
       background-size:cover; background-repeat:no-repeat;
@@ -833,7 +658,6 @@
       background:radial-gradient(ellipse 12% 26% at 75% 62%, rgba(240,178,92,.5), rgba(190,120,54,.14) 44%, transparent 74%); animation:breathe 8s ease-in-out infinite alternate; }
     @keyframes cabindrift { from { transform:translate3d(0,0,0) scale(1.02); } to { transform:translate3d(-16px,-4px,0) scale(1.05); } }
     @keyframes cabindriftfore { from { transform:translate3d(0,0,0) scale(1.03); } to { transform:translate3d(-30px,3px,0) scale(1.06); } }
-    /* the sky the trees were standing in front of, and the ground under them */
     .download .dl-sky { position:absolute; right:-2%; bottom:0; left:-2%; height:620px; pointer-events:none;
       background:url("../assets/site/scene1.jpg") center 62% / cover no-repeat; opacity:.5; filter:saturate(.62) brightness(.5);
       mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.7) 26%, rgba(0,0,0,.9) 62%, rgba(0,0,0,.5) 100%);
@@ -845,32 +669,11 @@
       background:linear-gradient(180deg, #331f10 0%, rgba(51,31,14,.24) 16%, rgba(40,25,11,.1) 46%, rgba(26,17,9,.32) 82%, rgba(19,13,8,.88) 100%); }
     .download::before { content:""; position:absolute; left:50%; top:6%; width:1200px; height:620px; transform:translateX(-50%); filter:blur(56px); opacity:.55;
       background:radial-gradient(ellipse at 50% 40%, rgba(235,166,84,.24), transparent 66%); }
-    /* ── THE TRAIL ─────────────────────────────────────────────────────────
-       The app is not code-signed, so the download button was never the hard
-       part -- the sixty seconds AFTER it were. This section is that minute,
-       written out: why the warning is coming, then one numbered stop per
-       screen the reader will actually meet, each with a drawing of it.
-
-       THE PLATFORM PICKER IS RADIO INPUTS, NOT BUTTONS. Three hidden radios
-       and a CSS sibling selector show one trail at a time, so switching works
-       with scripts off -- the same checked-radio trick the theme rails on this
-       page already use. download.js only moves the checked one to match the
-       visitor's system and fills in the real file name; it never builds any of
-       this, so a reader with a blocked script still gets every instruction.
-
-       NO DRAWING CONTAINS ANY WORDS OF ITS OWN beyond what the real dialog
-       says. Text inside an SVG scales with the picture: it runs past the frame
-       on a wide screen and shrinks to nothing on a phone. So the drawings
-       carry only rings, arrows and numbered beads, in a colour that appears
-       nowhere in Windows or macOS chrome, and what each mark MEANS is ordinary
-       page text in the caption underneath, where it wraps and stays legible. */
     .dl-inner { position:relative; z-index:2; }
     .dl-body { width:min(980px, 100%); margin:0 auto; }
     .dl-head { text-align:center; }
     .dl-head h2 { font-size:46px; margin:16px 0 14px; }
     .dl-head > p { font:400 16px/1.72 var(--ui); color:rgba(247,234,214,.74); max-width:56ch; margin:0 auto; }
-
-    /* the honest note: the reason, before any instruction */
     .dl-why { display:flex; gap:14px; align-items:flex-start; margin:26px auto 0; max-width:660px;
       padding:15px 18px; border-radius:16px; border:1px solid rgba(213,140,75,.3);
       background:linear-gradient(140deg, rgba(213,140,75,.13), rgba(36,22,12,.5)); }
@@ -878,8 +681,6 @@
       background:rgba(213,140,75,.2); border:1px solid rgba(255,220,170,.22); }
     .dl-why b { display:block; font:700 14px/1.4 var(--ui); color:#f0c88f; margin-bottom:5px; }
     .dl-why p { font:400 13px/1.68 var(--ui); color:rgba(247,234,214,.68); }
-
-    /* ── the picker ─────────────────────────────────────────────────────── */
     .dl-plat { position:relative; margin-top:24px; }
     .dl-plat > input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
     .dl-plat-rail { display:flex; justify-content:center; }
@@ -897,8 +698,6 @@
     #dlp-mac:checked ~ .dl-plat-rail .dl-plat-btn[for="dlp-mac"],
     #dlp-lin:checked ~ .dl-plat-rail .dl-plat-btn[for="dlp-lin"] {
       color:#2a1403; background:linear-gradient(140deg,#f0c88f,#d58c4b); }
-    /* The radio is off-screen, so its focus ring has to be drawn on the label
-       the reader can actually see, or keyboard tabbing goes silent. */
     #dlp-win:focus-visible ~ .dl-plat-rail .dl-plat-btn[for="dlp-win"],
     #dlp-mac:focus-visible ~ .dl-plat-rail .dl-plat-btn[for="dlp-mac"],
     #dlp-lin:focus-visible ~ .dl-plat-rail .dl-plat-btn[for="dlp-lin"] {
@@ -907,8 +706,6 @@
     #dlp-win:checked ~ .dl-trail[data-plat="win"],
     #dlp-mac:checked ~ .dl-trail[data-plat="mac"],
     #dlp-lin:checked ~ .dl-trail[data-plat="lin"] { display:block; }
-
-    /* ── the trail ──────────────────────────────────────────────────────── */
     .dl-trail { position:relative; margin-top:26px; padding-left:52px; }
     .dl-trail::before { content:""; position:absolute; left:19px; top:10px; bottom:36px; width:2px;
       border-radius:2px;
@@ -916,8 +713,6 @@
     .dl-stop { position:relative; padding-bottom:24px; display:grid; gap:10px 26px;
       grid-template-columns:minmax(0,1fr) minmax(0,380px); align-items:start; }
     .dl-stop:last-child { padding-bottom:0; }
-    /* A stop with no drawing, and the one stop whose drawing IS the lesson,
-       both take the full width -- for opposite reasons. */
     .dl-stop.is-solo, .dl-stop.is-full { grid-template-columns:minmax(0,1fr); }
     .dl-lamp { position:absolute; left:-52px; top:0; width:40px; height:40px; border-radius:14px;
       display:grid; place-items:center; font:800 17px/1 var(--ui); color:#2a1403;
@@ -932,25 +727,17 @@
     .dl-meta b { color:var(--muted); font-weight:700; }
     .dl-alt { font:400 12.5px/1.6 var(--ui); color:rgba(200,177,137,.56); margin-top:4px; }
     .dl-alt a { color:#f0c88f; font-weight:700; border-bottom:1px solid rgba(240,200,143,.3); }
-
-    /* ── the heads-up under every Download button ─────────────────────────
-       The trail explains the warning three stops further down, and people do
-       not read that far before they open the file. This says it in one line
-       right under the button they are about to press. */
     .dl-heads { display:flex; gap:10px; align-items:flex-start; margin-top:12px; max-width:560px; padding:11px 14px;
       border-radius:13px; border:1px solid rgba(255,154,60,.36); background:rgba(255,154,60,.09);
       font:400 13px/1.6 var(--ui); color:rgba(247,234,214,.78); }
     .dl-heads-ico { flex:none; color:#ff9a3c; font-size:15px; line-height:1.4; }
     .dl-heads b { display:block; color:#ffc58a; font-weight:700; margin-bottom:2px; }
     .dl-heads em { font-style:normal; font-weight:700; color:#f0c88f; }
-
-    /* ── the guide that opens on Download ─────────────────────────────────── */
     .dl-guide { width:min(760px, calc(100% - 32px)); max-height:calc(100% - 24px); padding:0; margin:auto;
       border-radius:22px; border:1px solid rgba(240,200,143,.28); color:var(--text);
       background:linear-gradient(180deg,#2b1b0e,#1a1109); box-shadow:0 40px 120px rgba(0,0,0,.7); overflow:auto; }
     .dl-guide::backdrop { background:rgba(8,6,4,.72); backdrop-filter:blur(4px); }
     .dl-guide[open] { animation:dl-guide-in .35s cubic-bezier(.2,.8,.3,1) both; }
-    /* site.js moves the dialog down only when the download pointer would sit on it */
     .dl-guide { transition:translate .45s cubic-bezier(.2,.8,.3,1); }
     @media (prefers-reduced-motion:reduce) { .dl-guide { transition:none; } }
     @keyframes dl-guide-in { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
@@ -962,7 +749,6 @@
     .dl-guide-ok[hidden], .dl-guide-acts [hidden] { display:none; }
     .dl-guide h3 { font-size:25px; line-height:1.25; margin:0 44px 18px 0; }
     .dl-guide h3 em { font-style:italic; color:#cfe6a8; }
-    /* each step is a card: the words on top, the picture of that exact screen under them */
     .dl-guide-steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
     .dl-guide-steps li { display:flex; flex-direction:column; border-radius:16px; overflow:hidden;
       background:rgba(255,245,225,.05); border:1px solid var(--line-soft); }
@@ -981,10 +767,6 @@
     .dl-guide-more { padding:6px 2px; border:0; background:none; cursor:pointer; font:600 13.5px/1 var(--ui);
       color:rgba(247,234,214,.6); text-decoration:underline; text-underline-offset:3px; }
     .dl-guide-more:hover { color:#f0c88f; }
-    /* the pointer to the browser's own download icon */
-    /* card to the LEFT of the arrow, not under it: the arrow's tail starts at
-       the card's edge, and the pair stays short enough to leave the dialog
-       where it is on most screens */
     .dl-where { position:fixed; inset:4px 12px auto auto; margin:0; padding:0; border:0; background:transparent;
       overflow:visible; color:inherit; max-width:calc(100vw - 24px);
       display:flex; flex-direction:row; align-items:flex-start; pointer-events:none; }
@@ -1013,8 +795,6 @@
       .dl-guide-art .dl-shot { max-height:170px; }
       .dl-guide-acts .btn { width:100%; justify-content:center; }
     }
-
-    /* ── a figure: the drawing, then the numbered lines that read it ─────── */
     .dl-figs { display:grid; gap:12px; }
     .dl-stop.is-full .dl-figs { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:4px; }
     .dl-fig { margin:0; border-radius:15px; overflow:hidden;
@@ -1030,8 +810,6 @@
       display:grid; place-items:center; font:800 11px/1 var(--ui); color:#2a1403; background:#ff9a3c; }
     .dl-cap.is-no { color:#ffc3bb; } .dl-cap.is-no b { color:#ff8d80; }
     .dl-cap-n.is-no { background:#ff6b5c; }
-
-    /* the marks inside a drawing -- the only things this page adds to a dialog */
     .dl-ring { animation:dl-pulse 2.4s ease-in-out infinite;
       transform-box:fill-box; transform-origin:center; }
     .dl-arrow { animation:dl-fade 2.4s ease-in-out infinite; }
@@ -1040,8 +818,6 @@
     @keyframes dl-fade { 0%,100% { opacity:.6; } 50% { opacity:1; } }
     @media (prefers-reduced-motion:reduce) {
       .dl-ring, .dl-arrow { animation:none; opacity:1; } }
-
-    /* ── the one screen where habit points at the wrong button ───────────── */
     .dl-trap { display:flex; gap:11px; align-items:flex-start; margin-top:12px; padding:11px 14px;
       border-radius:13px; border:1px solid rgba(255,141,128,.32); background:rgba(255,141,128,.09); }
     .dl-trap b { display:block; font:700 13px/1.4 var(--ui); color:#ff8d80; margin-bottom:3px; }
@@ -1055,30 +831,15 @@
     .dl-stop.is-full > .dl-note { grid-column:1 / -1; }
     .dl-stop code { font:500 11.5px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
       color:#e8c79a; background:rgba(0,0,0,.34); padding:3px 7px; border-radius:6px; word-break:break-all; }
-    /* Makullveny is desktop software; a phone visitor is told so rather than
-       handed a file that cannot run. download.js reveals this. */
     .dl-mobile { display:flex; gap:12px; align-items:flex-start; margin:18px auto 0; max-width:660px;
       padding:14px 17px; border-radius:15px; border:1px solid var(--line-soft);
       background:rgba(255,245,225,.05); font:400 13px/1.66 var(--ui); color:rgba(247,234,214,.7); }
-    /* display:flex above outranks the browser's own [hidden] rule, which had
-       this phone-only note showing on every desktop. */
     .dl-mobile[hidden] { display:none; }
     .dl-foot { position:relative; z-index:3; margin-top:26px; padding-top:18px;
       border-top:1px solid var(--line-soft); display:flex; gap:16px; flex-wrap:wrap;
       align-items:center; justify-content:space-between;
       font:400 12.5px/1.65 var(--ui); color:rgba(200,177,137,.6); }
     .dl-foot a { color:#f0c88f; font-weight:700; border-bottom:1px solid rgba(240,200,143,.32); }
-
-    /* ── the one-line alternative, offered and never prescribed ──────────
-       Most students should use System Settings: visible, reversible, and
-       nothing has to be typed correctly. The Terminal line does the same job
-       in one move, so it sits UNDER the steps and smaller than them -- an
-       aside for somebody who already lives in a terminal, not a second set
-       of instructions for somebody who does not. */
-    /* The optional one-liner, after the trail rather than inside it. It sits
-       off the numbered rail on purpose -- pulled back out of the lamp gutter,
-       quieter than a step, and introduced by a line that tells anybody who
-       already succeeded to walk past it. */
     .dl-otherway { margin:26px 0 0 -38px; padding:16px 18px 18px; border-radius:15px;
       border:1px dashed rgba(255,236,203,.16); background:rgba(255,241,205,.028); }
     .dl-otherway-lead { font:700 12px/1.5 var(--ui); letter-spacing:.07em; text-transform:uppercase;
@@ -1095,8 +856,6 @@
     kbd { font:700 10.5px/1 var(--ui); padding:4px 6px; border-radius:5px; color:var(--muted);
       background:rgba(255,236,203,.1); border:1px solid rgba(255,236,203,.2);
       box-shadow:0 1px 0 rgba(0,0,0,.35); white-space:nowrap; }
-    /* The command and its copy button share one box, so it reads as one
-       thing to take rather than as text with a button beside it. */
     .dl-copy { display:flex; align-items:stretch; gap:0; margin-top:10px; border-radius:10px;
       overflow:hidden; border:1px solid rgba(255,236,203,.16); background:rgba(0,0,0,.4); }
     .dl-copy code { flex:1; min-width:0; overflow-x:auto; white-space:nowrap; background:none;
@@ -1108,8 +867,6 @@
       transition:filter .25s ease; }
     .dl-copy-btn:hover { filter:brightness(1.06); }
     .dl-copy-btn.is-copied { background:linear-gradient(140deg,#bcdcd3,#8db9ad); }
-
-    /* ══ NEWS ═════════════════════════════════════════════════════════ */
     .news { background:linear-gradient(180deg,#1a1109 0%,#171009 44%,#131009 78%,#100d0a 100%); padding:78px 0 84px; }
     .news-head { display:flex; align-items:flex-end; justify-content:space-between; gap:40px; margin-bottom:24px; }
     .feed-more { display:flex; align-items:center; justify-content:space-between; gap:26px; margin-top:24px; padding:22px 26px;
@@ -1125,12 +882,6 @@
     .entry h3 { font-size:20px; margin-bottom:7px; }
     .entry p { font:400 14.5px/1.65 var(--ui); color:rgba(247,234,214,.66); max-width:70ch; }
     .entry-tag { padding:5px 11px; border-radius:999px; font:700 10.5px/1 var(--ui); letter-spacing:.09em; text-transform:uppercase; background:rgba(200,177,137,.1); color:#c8b189; border:1px solid rgba(200,177,137,.22); white-space:nowrap; }
-
-    /* ══ PRIVACY + FOOTER ═════════════════════════════════════════════ */
-    /* .privacy is gone as a section; its ground was #131009 -> #100d0a and
-       .newhere already starts at --espresso (#100d0a), so .news now has to
-       hand off to that directly -- see the .news gradient, whose tail moved
-       to #100d0a for exactly this reason. */
     .priv-grid { display:grid; grid-template-columns:380px minmax(0,1fr); gap:54px; align-items:start; }
     .priv-tail { margin-top:44px; padding-top:38px; border-top:1px solid rgba(255,236,203,.1); }
     .priv-row { display:flex; gap:18px; padding:22px 2px; border-top:1px solid var(--line-soft); }
@@ -1150,70 +901,24 @@
     .foot-bottom > span { font:500 12.5px/1 var(--ui); color:rgba(200,177,137,.6); }
     .foot-links { display:flex; gap:22px; } .foot-links a { font:600 12.5px/1 var(--ui); color:rgba(200,177,137,.8); transition:color .25s ease; }
     .foot-links a:hover { color:#f0c88f; }
-    /* ── WHAT download.js TOUCHES ──────────────────────────────────────────
-       It no longer builds any DOM. The trail above is real HTML that works on
-       its own; download.js reads the releases feed and fills in what only the
-       feed can know -- the direct file URL, its name, its size and the version
-       -- then moves the checked platform radio to match the visitor. Every one
-       of those is an ENHANCEMENT of markup that already said something true,
-       so a blocked script costs the reader the file name, not the way in.
-
-       The one class it adds: a build the current release does not carry. */
     .dl-get.is-missing { filter:saturate(.55) brightness(.86); }
     .dl-meta span:not(:empty)::before { content:" \00b7 "; }
-
-    /* NO content-visibility HERE, AND THAT IS A DECISION. It skips the work
-       of off-screen sections, which on a 20,000px page is exactly the saving
-       it sounds like -- but it implies `contain: layout`, and this page is
-       built out of sections that deliberately overlap: the hero's stage hangs
-       200px into the vista, the boughs hang past their own edges, the night
-       inset sits outside the Selah plate. Containing them added ten thousand
-       pixels to the document. The lazy loading below is where the real win
-       was anyway: 8.0 MB before a reader has scrolled became 1.8 MB. */
-
-    /* ══════════════════════════════════════════════════════════════════════
-       KEYBOARD, AND EVERY SCREEN
-
-       Nothing above this block set a breakpoint or a focus ring: the page was
-       drawn at 1180 and clicked with a mouse. Both are added here rather than
-       threaded through each section so the desktop rules stay readable and
-       there is exactly one place to look when something reflows wrong.
-       ══════════════════════════════════════════════════════════════════════ */
-
-    /* ── the ring ──────────────────────────────────────────────────────────
-       :focus-visible only, so a mouse press never draws it, and on the whole
-       run of interactive things rather than a list that will drift. */
     a:focus-visible, button:focus-visible, [tabindex]:focus-visible,
     summary:focus-visible, input:focus-visible + label {
       outline:2px solid #f0c88f; outline-offset:3px; border-radius:6px; }
-    /* The theme rail and the collection rail hide their radio off-screen and
-       paint the label, so the ring has to follow the input onto the label. */
     .row:has(input:focus-visible), .crow:has(input:focus-visible),
     .browser input:focus-visible ~ .rail .row, .coll input:focus-visible ~ .coll-rail .crow {
       outline:2px solid #f0c88f; outline-offset:-2px; }
     .rot-dot:focus-visible { outline:2px solid #f0c88f; outline-offset:4px; }
-
-    /* Landing on an anchor should not park the heading under the sticky bar. */
     :target, section[id] { scroll-margin-top:96px; }
-    /* Same clearance for the theme picker, which scrolls its own stage into
-       view on a phone -- see site.js. */
     .stagewrap { scroll-margin-top:96px; }
-
-    /* Straight to the content, for anyone arriving on the keyboard. */
     .skip { position:absolute; left:14px; top:-60px; z-index:300; padding:11px 16px; border-radius:10px;
       background:#f0c88f; color:#241505; font:700 13px/1 var(--ui); text-decoration:none;
       transition:top .2s ease; }
     .skip:focus { top:14px; color:#241505; }
-
-    /* ── fluid to the edges ────────────────────────────────────────────────
-       .wrap was a hard 1180px, which is what put a horizontal scrollbar on
-       every screen narrower than that. */
     .wrap { width:min(1180px, calc(100% - 48px)); }
-
     @media (max-width:1240px) {
       .stage { width:min(900px, 100%); }
-      /* no room beside the window any more: the arrows move onto its edges,
-         below the title bar's height so they never cover the window's title */
       .rot-frame .rot-arrow { top:calc(50% + 18px); }
       .rot-prev { left:12px; }
       .rot-next { right:12px; }
@@ -1226,7 +931,6 @@
       .browser { grid-template-columns:280px minmax(0,1fr); }
       .peek { width:min(340px, 92%); }
     }
-
     @media (max-width:1040px) {
       h1 { font-size:60px; }
       .hero-inner p { font-size:16px; }
@@ -1236,12 +940,10 @@
       .browser { grid-template-columns:minmax(0,1fr); gap:26px; }
       .rail { max-height:none; }
       .dash-facts, .selah-facts, .faith-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      /* Words over picture, and the trail's rail pulls in. */
       .dl-stop { grid-template-columns:minmax(0,1fr); }
       .dl-figs { max-width:520px; }
       .workbench-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .sh-tabs { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-      /* The night inset stops overlapping and becomes the next thing down. */
       .selah-night { position:static; width:100%; margin-top:26px; }
       .selah-night .win { transform:none; }
       .selah-facts { margin-top:34px; }
@@ -1252,18 +954,7 @@
       .bundles-peek { height:auto; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
       .peek { position:static; transform:none !important; width:min(320px, 46%); }
     }
-
-    /* ── THE BAR STOPS BEING A DESKTOP BAR HERE ──────────────────────────
-       The drawer used to arrive at 820, the width phones start at, rather than
-       at the width the row stops fitting: eight links, a button and the
-       wordmark need about 1030px of bar, so every tablet between those two
-       numbers got a squeezed, nearly touching row. It arrives at 980 now. The
-       other half of the tablet problem -- the wordmark sitting an eighth of
-       the window in from the edge -- was the bar's flat 130px gutter, fixed
-       where .topbar is declared. */
     @media (max-width:980px) {
-      /* The nav becomes a drawer under the bar: the toggle button shows, and
-         the links move from a horizontal row to a dropped-down list. */
       .topbar { gap:14px; }
       .nav-toggle { display:inline-flex; }
       .topbar nav { position:absolute; top:100%; left:0; right:0; z-index:59;
@@ -1279,11 +970,8 @@
       .topbar nav a:not(.btn)::after { display:none; }
       .topbar nav .btn-primary { width:100%; justify-content:center; margin-top:14px; border-top:0; }
     }
-
     @media (max-width:820px) {
       h1 { font-size:44px; }
-      /* The five stages become a climb read top to bottom: picture left,
-         words right, the path running down the side. */
       .grow-track { --plate:108px; grid-template-columns:minmax(0,1fr); gap:6px; }
       .grow-track::before { left:calc(var(--plate) + 22px); right:auto; top:28px; bottom:28px; width:2px; height:auto;
         background:linear-gradient(180deg, rgba(207,230,168,.14), rgba(240,200,143,.75)); }
@@ -1298,8 +986,6 @@
       .dash-facts, .selah-facts, .faith-cards, .workbench-grid,
       .facts, .quadgrid, .tool-grid {
         grid-template-columns:minmax(0,1fr); }
-      /* The before/after pair stacks: side by side at this width each box
-         is too small to read the words inside the dialog. */
       .dl-stop.is-full .dl-figs { grid-template-columns:minmax(0,1fr); }
       .dl-figs { max-width:none; }
       .dl-head h2 { font-size:34px; }
@@ -1309,34 +995,24 @@
       .dl-words h3 { font-size:20px; }
       .dl-plat-rail > div { width:100%; }
       .dl-plat-btn { flex:1; justify-content:center; padding:10px 8px; min-height:44px; }
-      /* 38px is a mouse target. Everything from here down is a thumb. */
       .btn-sm { min-height:44px; }
-      /* The three theme tiles stay in a row here: stacking them turns one
-         panel into two thousand pixels of scrolling for no extra detail,
-         and every tile opens full size on a tap anyway. */
       .panel-shots { gap:9px; }
       .shot-cap { font-size:10px; letter-spacing:.06em; }
       .dl-get { width:100%; justify-content:center; }
       .entry { grid-template-columns:minmax(0,1fr); gap:8px; }
-      /* The footer's 130px side padding was never overridden below desktop,
-         which is what squeezed everything into a sliver on a phone. */
       footer { padding:28px 20px 24px; }
       .foot-top { flex-direction:column; align-items:flex-start; gap:22px; }
       .foot-bottom { flex-direction:column; align-items:flex-start; gap:14px; }
       .foot-links { flex-wrap:wrap; gap:14px 18px; }
       .peek { width:min(320px, 100%); }
       .bundles-peek { flex-direction:column; align-items:center; }
-      /* The bar of claims and the platform row are both dot-separated flex
-         runs; on a phone they wrap into a column and the dots go. */
       .trustbar, .plats { flex-wrap:wrap; gap:10px 16px; text-align:center; }
       .trustbar i, .plats i { display:none; }
       .trustbar { padding-left:16px; padding-right:16px; }
       .newhere-say h2 { font-size:27px; }
     }
-
     @media (max-width:560px) {
       .wrap { width:calc(100% - 32px); }
-      /* the wrap's gutter tightens here, so the bar's does too */
       .topbar { padding-left:16px; padding-right:16px; }
       .topbar nav { padding-left:16px; padding-right:16px; }
       footer { padding:24px 18px 22px; }
@@ -1344,7 +1020,6 @@
       h2 { font-size:26px !important; }
       .hero { padding-top:96px; }
       .stage { margin:32px auto -70px; }
-      /* the pitch, not the dot, is what the thumb is aiming at */
       .rot-dots { gap:26px; }
       .rot-arrow { width:38px; height:38px; margin-top:-19px; }
       .rot-prev { left:8px; }
@@ -1354,15 +1029,11 @@
       .cta-row .btn, .newhere-acts .btn { width:100%; justify-content:center; }
       .trustbar, .plats { flex-direction:column; gap:9px; }
       .dl-foot { flex-direction:column; align-items:flex-start; gap:8px; }
-      /* Two 130px thumbnails say less than one readable one. */
       .sh-tabs { grid-template-columns:minmax(0,1fr); }
       .checknote { flex-direction:column; gap:12px; padding:18px 18px 20px; }
       .panel-shots { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .newhere-acts .btn { width:100%; }
     }
-
-
-      /* ══ FEATURES PAGE — the masthead, and the Import Desk row ═════════ */
     .fp-mast { position:relative; overflow:hidden; padding:118px 0 34px; text-align:center;
       background:linear-gradient(180deg,#100d0a 0%,#15201b 60%,#1c3a2e 100%); }
     .fp-mast::before { content:""; position:absolute; left:50%; top:-10%; width:1300px; height:620px; transform:translateX(-50%); filter:blur(70px); opacity:.55;
@@ -1401,8 +1072,6 @@
     [id] { scroll-margin-top:96px; }
     @media (max-width:1040px) { .import-row { grid-template-columns:minmax(0,1fr); } }
     @media (max-width:820px) { .fp-mast h1 { font-size:40px; } .fp-mast { padding-top:96px; } }
-  
-    /* ══ MOVED FROM THE FRONT PAGE (2026-12-19), with the sections that wear them ══ */
     .bloom { margin-top:72px; }
     .bloom-intro { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:52px; align-items:center; }
     .bloom-say h3 { font:500 34px/1.12 var(--display); color:var(--text); margin:12px 0 14px; }
@@ -1567,10 +1236,8 @@
       .friends-facts { grid-template-columns:minmax(0,1fr); }
       .share-say h3 { font-size:25px; }
     }
-    
       @keyframes bb-sway { from { transform:rotate(-1.6deg); } to { transform:rotate(1.6deg); } }
     @keyframes fl-twinkle { from { opacity:.25; transform:translateY(2px); } to { opacity:1; transform:translateY(-3px); } }
-      /* the iPhone section, moved from the front page (2026-12-19) */
     .iphone { position:relative; overflow:hidden; padding:84px 0 92px;
           background:linear-gradient(180deg,#1a3430 0%,#172b28 34%,#1a2f2b 70%,#1a3430 100%); }
     .iphone::before { content:""; position:absolute; left:50%; top:4%; width:1400px; height:62%; transform:translateX(-50%); filter:blur(80px); opacity:.45;
