@@ -82,6 +82,8 @@
   var TICK_SLACK_MS = 20;
   var REQUEST_TIMEOUT_MS = 20000;
   var BUBBLE_MS = 2400;
+  /* "Sent." and friends leave by themselves; "Reconnecting…" stays. */
+  var TOAST_MS = 4000;
   var SEAT_KEY = "makullveny.room.seat";
   var REMOVED_KEY = "makullveny.room.removed";
 
@@ -173,7 +175,6 @@
     "Join Lock In session": "Unirme al Lock In",
     "Joining…": "Uniéndote…",
     "Opening the room…": "Abriendo la sala…",
-    "Study Place": "Lugar de estudio",
     "{team} is locking in here.": "{team} está haciendo Lock In aquí.",
     "Be the first one here.": "Sé la primera persona aquí.",
     "1 person studying now": "1 persona estudiando ahora",
@@ -267,7 +268,16 @@
     "This room could not open. Refresh the page to try again.": "Esta sala no pudo abrirse. Recarga la página para intentarlo de nuevo.",
     "{name} (you)": "{name} (tú)",
     "just joined": "acaba de entrar",
-    "Try again in a little while.": "Inténtalo de nuevo en un rato."
+    "Try again in a little while.": "Inténtalo de nuevo en un rato.",
+    "{place} — a Study Place on Makullveny": "{place} — un lugar de estudio en Makullveny",
+    "Turtle duck": "Pato tortuga",
+    "Frog": "Rana",
+    "Duck on water": "Pato en el agua",
+    "Glider": "Avión de papel",
+    "Tree": "Árbol",
+    "Jellyfish": "Medusa",
+    "Mushroom": "Hongo",
+    "Dove": "Paloma"
   };
 
   function langOf(language) { return /^es(?:\b|[-_])/i.test(String(language || "")) ? "es" : "en"; }
@@ -391,6 +401,11 @@
     if (n >= 1 && n <= 7) return n;
     return DEFAULT_FACE;
   }
+
+  /* The same picture as WebP (tools/make-room-art.mjs writes one beside every
+     JPEG and PNG). The <img> keeps the original as its src, so a browser that
+     cannot read WebP, or a copy that is missing, still draws it. */
+  function webpOf(src) { return String(src).replace(/\.(?:jpg|png)$/, ".webp"); }
 
   function avatarSrc(id, base) {
     return (base == null ? "./" : base) + "avatars/" + AVATAR_FILES[faceId(id, "")];
@@ -826,6 +841,7 @@
     var offset = 0;           // server clock minus this device's clock
     var artShown = "";
     var artPlace = "";
+    var artWidth = 0;
     var pollTimer = null;
     var tickTimer = null;
     var polling = false;
@@ -840,6 +856,7 @@
     var dead = false;
     var room = null;          // the room's own nodes while it is drawn
     var doorTimer = null;     // the door's own 1 s clock
+    var toastTimer = null;    // clears the room's last short message
     var doorClock = null;     // { node, peek } while the door shows a timer
     var lastPeek = null;      // the door last drawn (Back from the name step)
     var step = "";            // "door" | "name" while not seated
@@ -866,6 +883,15 @@
       return me.username || me.displayName ? me : null;
     }
     function say(english, vars) { return wordsFor(lang, english, vars); }
+
+    // The page is written in English; a Spanish browser gets it named so, and
+    // the footer's words (index.html data-es) with it.
+    if (lang === "es" && doc && doc.documentElement && typeof doc.querySelectorAll === "function") {
+      doc.documentElement.lang = "es";
+      Array.prototype.forEach.call(doc.querySelectorAll("[data-es]"), function (node) {
+        node.textContent = node.getAttribute("data-es");
+      });
+    }
 
     var art = el("div", "rm-art");
     art.setAttribute("aria-hidden", "true");
@@ -904,13 +930,24 @@
       var ground = AVATAR_GROUNDS[faceId(avatar, "")];
       if (ground) disc.style.setProperty("--rm-face-ground", ground);
       var img = el("img");
-      img.src = avatarSrc(avatar, base);
       img.alt = "";
       img.width = 192;
       img.height = 192;
       img.draggable = false;
-      disc.append(img);
+      disc.append(picture(img, avatarSrc(avatar, base)));
       return disc;
+    }
+
+    /* <picture> with the WebP first. The img goes in BEFORE its src is set, so
+       the browser fetches one file, never both. */
+    function picture(img, src) {
+      var box = el("picture");
+      var source = el("source");
+      source.type = "image/webp";
+      source.srcset = webpOf(src);
+      box.append(source, img);
+      img.src = src;
+      return box;
     }
 
     function serverNow() { return now() + offset; }
@@ -929,7 +966,7 @@
     }
 
     function setTitle(placeName) {
-      if (doc) doc.title = placeName ? placeName + " — a Study Place on Makullveny" : "Makullveny — a Study Place";
+      if (doc) doc.title = placeName ? say("{place} — a Study Place on Makullveny", { place: say(placeName) }) : "Makullveny — a Study Place";
     }
 
     /* The place's art, full page: landscape on a wide screen, portrait on a
@@ -937,16 +974,17 @@
     function setArt(placeKey) {
       artPlace = placeKey || artPlace;
       var size = viewport();
+      artWidth = size.width;
       var src = artSrc(placeKey, size.height > size.width, base);
       if (!src || src === artShown) return;
       artShown = src;
       var img = el("img", "rm-art-img");
       img.alt = "";
-      img.src = src;
+      var box = picture(img, src);
       var show = function () {
         if (artShown !== src || dead) return;
         art.textContent = "";
-        art.append(img);
+        art.append(box);
       };
       if (typeof img.decode === "function") img.decode().then(show, show); else show();
     }
@@ -964,7 +1002,7 @@
       var card = el("section", "rm-card rm-card--solo");
       var head = el("h1", "", title);
       head.tabIndex = -1;
-      card.append(el("p", "rm-kicker", "Makullveny"), head);
+      card.append(head);
       if (name !== "loading" && name !== "joining") step = "";
       if (lead) card.append(el("p", "rm-lead", lead));
       if (doors && doors.length) {
@@ -1065,7 +1103,7 @@
        everyone already there. */
     function hereBlock(peek, compact) {
       var here = el("div", compact ? "rm-here rm-here--compact" : "rm-here");
-      here.append(el("p", "rm-kicker", say("Study Place")), el("h1", "rm-place", say(peek.place.name)));
+      here.append(el("h1", "rm-place", say(peek.place.name)));
       if (peek.banner) paintBanner(here, peek.banner);
       if (peek.teamName) here.append(el("p", "rm-team", say("{team} is locking in here.", { team: peek.teamName })));
       var timer = el("p", "rm-door-timer");
@@ -1341,7 +1379,7 @@
       SP.GUEST_AVATARS.forEach(function (id, index) {
         var b = button("rm-pick", null, function () { pick(id, false); });
         b.setAttribute("role", "radio");
-        b.setAttribute("aria-label", AVATAR_NAMES[id]);
+        b.setAttribute("aria-label", say(AVATAR_NAMES[id]));
         b.setAttribute("data-avatar", String(id));
         b.append(face(id));
         b.addEventListener("keydown", function (event) {
@@ -1417,6 +1455,7 @@
     function stopRoom() {
       if (pollTimer != null) { T.clearTimeout(pollTimer); pollTimer = null; }
       if (tickTimer != null) { T.clearTimeout(tickTimer); tickTimer = null; }
+      if (toastTimer != null) { T.clearTimeout(toastTimer); toastTimer = null; }
       room = null;
       tiles = {};
       lastOrder = "";
@@ -1470,12 +1509,15 @@
       if (answer.ok) { applyState(answer); return; }
       if (answer.code === "removed") { showRemoved(); return; }
       if (answer.code === "ended") { showEnd(); return; }
-      if (answer.code === "offline" || answer.code === "too_fast") { toast(say("Reconnecting…")); return; }
+      if (answer.code === "offline" || answer.code === "too_fast") { toast(say("Reconnecting…"), true); return; }
       showGone();
     }
 
-    function toast(words) {
-      if (room) room.toast.textContent = words || "";
+    function toast(words, keep) {
+      if (toastTimer != null) { T.clearTimeout(toastTimer); toastTimer = null; }
+      if (!room) return;
+      room.toast.textContent = words || "";
+      if (words && !keep) toastTimer = T.setTimeout(function () { toastTimer = null; toast(""); }, TOAST_MS);
     }
 
     function tileBox() {
@@ -1647,9 +1689,12 @@
 
     // ---- a tile's three reactions and Report: presets only, no typing ----
 
-    function closeSheet() {
+    /* `back`: a person closed it, so the keyboard goes back to their tile. */
+    function closeSheet(back) {
+      var from = back && sheetFor ? tiles[sheetFor] : null;
       sheetFor = "";
       if (room) { room.sheet.hidden = true; room.sheet.textContent = ""; }
+      if (from && typeof from.node.focus === "function") from.node.focus();
     }
 
     function personById(id) {
@@ -1668,7 +1713,7 @@
       head.tabIndex = -1;
       var row = el("div", "rm-reacts");
       SP.REACTIONS.forEach(function (r) {
-        var b = button("rm-react", null, function () { react(r.key, id); closeSheet(); });
+        var b = button("rm-react", null, function () { react(r.key, id); closeSheet(true); });
         b.setAttribute("aria-label", say("{label} for {name}", { label: say(r.label), name: p.name }));
         b.setAttribute("data-kind", r.key);
         b.append(el("span", "rm-react-emoji", r.emoji), el("span", "rm-react-word", say(r.label)));
@@ -1690,7 +1735,7 @@
       head.tabIndex = -1;
       var list = el("div", "rm-reasons");
       REPORT_REASONS.forEach(function (reason) {
-        var b = button("rm-reason", say(reason.label), function () { report(id, reason.key); closeSheet(); });
+        var b = button("rm-reason", say(reason.label), function () { report(id, reason.key); closeSheet(true); });
         b.setAttribute("data-reason", reason.key);
         list.append(b);
       });
@@ -1839,7 +1884,7 @@
       if (wasRemoved(storage, token)) { showRemoved(); return Promise.resolve(); }
       var demoSeated = demo && /(?:^\?|&)view=(?:room|end)(?:&|$)/.test(String(loc.search || ""));
       var kept = demoSeated ? { seat: DEMO_SEAT, secret: DEMO_SECRET, token: token } : readSeat(storage, token);
-      showCard("loading", "Opening the room…", "", []);
+      showCard("loading", say("Opening the room…"), "", []);
       if (!kept) return peek();
       seat = kept;
       return call("state", seatBody()).then(function (answer) {
@@ -1875,12 +1920,14 @@
     function onPageHide() { if (appTry) appTry.left = true; }
 
     function onResize() {
-      if (artPlace) setArt(artPlace);
+      /* A phone's keyboard shrinks the height only; that must not swap the
+         painting under the name field (and fetch a second one). */
+      if (artPlace && viewport().width !== artWidth) setArt(artPlace);
       if (view === "room") drawPeople();
     }
 
     function onKey(event) {
-      if (event && event.key === "Escape" && sheetFor) closeSheet();
+      if (event && event.key === "Escape" && sheetFor) closeSheet(true);
     }
     if (doc && typeof doc.addEventListener === "function") doc.addEventListener("visibilitychange", function () { bannerMotion(); });
 
@@ -1901,7 +1948,14 @@
       if (view === "door" && lastPeek) showDoor(lastPeek);
     }
 
+    // The connection came back: read now rather than at the next turn.
+    function onOnline() {
+      if (view === "room") poll();
+      else if (view === "offline") boot();
+    }
+
     if (win && typeof win.addEventListener === "function") {
+      win.addEventListener("online", onOnline);
       win.addEventListener("resize", onResize);
       win.addEventListener("pagehide", onPageHide);
       win.addEventListener("popstate", onPop);
@@ -1926,6 +1980,7 @@
         }
         stopDoorTick();
         if (win && typeof win.removeEventListener === "function") {
+          win.removeEventListener("online", onOnline);
           win.removeEventListener("resize", onResize);
           win.removeEventListener("pagehide", onPageHide);
           win.removeEventListener("popstate", onPop);

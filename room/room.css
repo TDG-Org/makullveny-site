@@ -6,8 +6,10 @@
   only.
 
   CALM ON PURPOSE: nothing loops. Two things move, once each: the art fades
-  in after it has decoded, and a reaction floats up off its tile. Both are
-  switched off under prefers-reduced-motion.
+  in after it has decoded, and a reaction floats up off its tile. A press
+  answers with a small transform. All of it is switched off under
+  prefers-reduced-motion. No blur anywhere: the cards are near-solid, so the
+  painting is never re-blurred when the clock turns.
 
   THE PHONE (402 px wide): the room is one screen tall. The timer sits on
   top, the people scroll in their own grid below it, Leave never scrolls
@@ -21,13 +23,13 @@
   color-scheme: dark;
   --bg: #15120f;
   --bg-warm: #3a2819;
-  --card: rgba(28, 21, 16, 0.78);
+  --card: rgba(29, 22, 16, 0.9);
   --card-solid: #241b14;
   --tile: 132px;
   --line: rgba(255, 226, 196, 0.16);
   --ink: #f5e7cf;
   --muted: rgba(247, 234, 214, 0.78);
-  --faint: rgba(247, 234, 214, 0.6);
+  --faint: rgba(247, 234, 214, 0.66);
   --accent: #d58c4b;
   --accent-hi: #f0b27a;
   --teal: #8db9ad;
@@ -60,6 +62,10 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+::selection { background: rgba(240, 178, 122, 0.34); color: #fff6e6; }
+h1, h2, .rm-ask { text-wrap: balance; }
+p { text-wrap: pretty; }
+
 a { color: var(--accent-hi); }
 a:hover { color: #ffd2a6; }
 button { font: inherit; color: inherit; }
@@ -68,6 +74,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline-offset: 2px;
 }
 h1:focus, h2:focus { outline: none; }
+/* A press answers at once; the release eases back. */
+.rm-btn, .rm-ghost, .rm-leave, .rm-pick, .rm-react, .rm-reason, button.rm-tile, .rm-linkbtn {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rm-btn:active:not(:disabled), .rm-ghost:active, .rm-leave:active, .rm-pick:active,
+.rm-react:active, .rm-reason:active, button.rm-tile:active, .rm-linkbtn:active { transform: scale(0.97); }
 
 /* ── the brand row and the footer ───────────────────────────────────── */
 
@@ -76,8 +89,8 @@ h1:focus, h2:focus { outline: none; }
   z-index: 2;
   display: flex;
   align-items: center;
-  padding: 16px var(--gutter) 8px;
-  padding-top: max(16px, env(safe-area-inset-top));
+  padding: 8px var(--gutter) 4px;
+  padding-top: max(8px, env(safe-area-inset-top));
 }
 .rm-brand {
   display: inline-flex;
@@ -86,6 +99,7 @@ h1:focus, h2:focus { outline: none; }
   color: var(--ink);
   text-decoration: none;
   font: 600 19px/1 var(--serif);
+  min-height: 44px;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 .rm-brand img { border-radius: 8px; }
@@ -164,21 +178,15 @@ h1:focus, h2:focus { outline: none; }
 
 /* ── words ──────────────────────────────────────────────────────────── */
 
-.rm-kicker {
-  margin: 0 0 10px;
-  color: var(--teal);
-  font: 700 12.5px/1.4 var(--ui);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
 .rm-place {
   margin: 0 0 8px;
   font: 600 clamp(36px, 6vw, 60px)/1.04 var(--serif);
   letter-spacing: -0.01em;
   text-shadow: 0 2px 22px rgba(0, 0, 0, 0.65);
+  overflow-wrap: anywhere;
 }
 .rm-team, .rm-count { margin: 0; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75); }
-.rm-team { font-weight: 600; }
+.rm-team { font-weight: 600; overflow-wrap: anywhere; }
 .rm-count { color: var(--muted); font-size: 14.5px; }
 .rm-lead { margin: 0 0 4px; color: var(--muted); }
 .rm-fine { margin: 0; color: var(--faint); font-size: 13.5px; }
@@ -191,8 +199,6 @@ h1:focus, h2:focus { outline: none; }
   border-radius: 22px;
   padding: clamp(20px, 4vw, 32px);
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 226, 196, 0.07);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 .rm-card--solo {
   width: 100%;
@@ -200,7 +206,7 @@ h1:focus, h2:focus { outline: none; }
   margin: 0 auto;
   text-align: left;
 }
-.rm-card--solo h1 { margin: 0 0 10px; font: 600 clamp(26px, 5vw, 34px)/1.12 var(--serif); }
+.rm-card--solo h1 { margin: 0 0 10px; font: 600 clamp(26px, 5vw, 34px)/1.16 var(--serif); overflow-wrap: anywhere; }
 .rm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
 
 .rm-btn {
@@ -208,12 +214,13 @@ h1:focus, h2:focus { outline: none; }
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0 26px;
+  padding: 6px 26px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, #e7a061, var(--accent));
   color: #241505;
-  font: 800 15.5px/1 var(--ui);
+  font: 800 15.5px/1.25 var(--ui);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 14px 30px -14px rgba(213, 140, 75, 0.8);
@@ -228,23 +235,21 @@ h1:focus, h2:focus { outline: none; }
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0 20px;
+  padding: 6px 20px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
+  border: 1px solid rgba(255, 226, 196, 0.28);
+  background: rgba(255, 226, 196, 0.04);
   color: var(--ink);
-  font: 700 14.5px/1 var(--ui);
+  font: 700 14.5px/1.25 var(--ui);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-.rm-ghost:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); }
+.rm-ghost:hover { border-color: var(--accent-hi); background: rgba(255, 226, 196, 0.1); color: var(--ink); }
 .rm-ghost--small { min-height: 44px; padding: 0 18px; }
-/* A press answers on every room button (self-check, 2026-12-19), and the
-   quiet "Maybe later" answers a hover. */
-.rm-btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.97); }
-.rm-ghost:active { transform: translateY(1px); }
-.rm-linkbtn:hover { color: var(--ink); }
-.rm-linkbtn:active { color: var(--ink); transform: translateY(1px); }
+/* The quiet "Maybe later" answers a hover (self-check, 2026-12-19). */
+.rm-btn:active:not(:disabled) { filter: brightness(0.96); }
+.rm-linkbtn:hover, .rm-linkbtn:active { color: var(--ink); }
 .rm-soft { color: var(--muted); font-size: 14.5px; text-underline-offset: 3px; }
 .rm-linkbtn {
   min-height: 44px;
@@ -295,14 +300,10 @@ h1:focus, h2:focus { outline: none; }
 .rm-offer .rm-btn--big { width: 100%; }
 .rm-offer .rm-ghost { width: 100%; min-height: 50px; }
 .rm-offer.is-folded { gap: 0; }
-.rm-later { min-height: 40px; }
-.rm-here--compact .rm-kicker { display: none; }
 .rm-here--compact .rm-place { font-size: clamp(26px, 6vw, 34px); }
 @media (max-width: 520px) {
   .rm-join:not(.rm-door) .rm-faces { max-width: 248px; gap: 10px; }
 }
-
-
 
 .rm-face {
   display: block;
@@ -315,6 +316,7 @@ h1:focus, h2:focus { outline: none; }
   background: var(--rm-face-ground, #2f241b);
   box-shadow: 0 0 0 2px rgba(255, 226, 196, 0.22), 0 8px 18px -8px rgba(0, 0, 0, 0.8);
 }
+.rm-face picture, .rm-art picture { display: contents; }
 .rm-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .rm-name {
@@ -379,6 +381,7 @@ h1:focus, h2:focus { outline: none; }
   color: var(--ink);
   font: 600 18px/1 var(--ui);
 }
+.rm-input:hover { border-color: rgba(240, 178, 122, 0.45); }
 .rm-input:focus { outline: 2px solid rgba(240, 178, 122, 0.6); outline-offset: 1px; border-color: transparent; }
 .rm-hint { margin: 8px 0 0; min-height: 1.5em; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
 .rm-hint[data-kind="ok"] { color: var(--teal); }
@@ -449,6 +452,9 @@ body[data-view="room"] .rm-stage { justify-content: flex-start; padding-top: 4px
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, var(--tile)));
+  /* A row is as tall as its tiles. Left to "auto", a short screen or a full
+     room squeezed every row until the faces lay on top of each other. */
+  grid-auto-rows: max-content;
   gap: var(--gap, 12px);
   align-content: start;
   justify-content: start;
@@ -476,9 +482,11 @@ body[data-view="room"] .rm-stage { justify-content: flex-start; padding-top: 4px
   text-align: center;
 }
 button.rm-tile { cursor: pointer; }
-button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
+button.rm-tile:hover { border-color: var(--accent-hi); background: #2e231a; }
 .rm-tile.is-me { border-color: rgba(141, 185, 173, 0.6); }
 .rm-tile .rm-face { width: 72%; margin-bottom: 4px; }
+/* A long name takes a second line before it is cut. */
+.rm-tile .rm-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .rm-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-height: 18px; }
 .rm-time { color: var(--muted); font: 600 12.5px/1.3 var(--ui); font-variant-numeric: tabular-nums; }
 .rm-grid[data-size="s"] .rm-name { font-size: 12.5px; }
@@ -518,21 +526,18 @@ button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
   padding: 26px 22px;
   text-align: center;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 226, 196, 0.07);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 .rm-timer-label {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--teal);
-  font: 700 12.5px/1.4 var(--ui);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 700 14px/1.4 var(--ui);
 }
 .rm-clock {
   margin: 0 0 10px;
   font: 600 clamp(54px, 7vw, 84px)/1 var(--serif);
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.01em;
+  contain: layout;          /* the turning second lays out nothing but itself */
 }
 
 .rm-toast {
@@ -560,6 +565,10 @@ button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
   right: 0;
   bottom: max(16px, env(safe-area-inset-bottom));
   width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0 auto;
   padding: 20px;
   border-radius: 22px;
@@ -580,7 +589,7 @@ button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
   background: rgba(255, 226, 196, 0.06);
   cursor: pointer;
 }
-.rm-react:hover { border-color: var(--accent-hi); }
+.rm-react:hover { border-color: var(--accent-hi); background: rgba(255, 226, 196, 0.12); }
 .rm-react-emoji { font-size: 30px; line-height: 1; }
 .rm-react-word { font: 700 13px/1.2 var(--ui); color: var(--muted); }
 .rm-sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
@@ -595,7 +604,7 @@ button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
   text-align: left;
   cursor: pointer;
 }
-.rm-reason:hover { border-color: var(--accent-hi); }
+.rm-reason:hover { border-color: var(--accent-hi); background: rgba(255, 226, 196, 0.12); }
 
 /* ── narrow: stacked. In the room the timer is on top, people scroll ── */
 
@@ -622,13 +631,64 @@ button.rm-tile:hover { border-color: rgba(240, 178, 122, 0.55); }
   .rm-leave { min-height: 44px; padding: 0 18px; }
 }
 
+/* A small phone, upright: the name step keeps Join near the thumb. */
+@media (max-width: 759px) and (max-height: 700px) {
+  .rm-join:not(.rm-door) .rm-place { font-size: 24px; margin-bottom: 2px; }
+  .rm-join:not(.rm-door) { gap: 12px; }
+  .rm-join:not(.rm-door) .rm-card { padding: 16px; }
+  .rm-ask { font-size: 19px; }
+  .rm-ask--small { margin-top: 12px; }
+  .rm-join:not(.rm-door) .rm-faces { max-width: 232px; gap: 8px; }
+  .rm-status { margin: 8px 0; }
+}
+
+@media (max-width: 360px) {
+  .rm-brand { font-size: 17px; gap: 8px; }
+  .rm-demo { max-width: 128px; padding: 4px 10px; font-size: 10.5px; }
+}
+
+/* A phone on its side (or a very short window): two columns, no spare air. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .rm-top { padding-top: max(2px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .rm-stage { justify-content: flex-start; padding-top: 4px; }
+  .rm-demo { max-width: none; }
+  .rm-join { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 20px; align-items: start; }
+  .rm-place { font-size: 30px; margin-bottom: 4px; }
+  .rm-people { display: flex; margin-top: 12px; max-width: none; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .rm-person { flex: none; max-width: 190px; padding: 6px 12px 6px 6px; }
+  .rm-person .rm-face { width: 36px; }
+  .rm-person--more { min-height: 50px; }
+  .rm-card { padding: 16px; }
+  .rm-card--door { gap: 8px; }
+  .rm-doors { gap: 8px; }
+  .rm-btn--big, .rm-doors .rm-ghost, .rm-doors .rm-app-door { min-height: 48px; }
+  .rm-card > .rm-fine { margin-top: 0; }
+  .rm-card--solo { padding: 18px 22px; }
+  .rm-card--solo h1 { font-size: 24px; margin-bottom: 4px; }
+  .rm-offer { margin-top: 10px; padding-top: 10px; gap: 4px; }
+  .rm-five { margin-top: 4px; }
+
+  body[data-view="room"] .rm-top { display: none; }
+  /* With the top bar gone, the demo note would sit on Leave. */
+  body[data-view="room"] .rm-demo { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); }
+  body[data-view="room"] .rm-stage { padding-top: max(8px, env(safe-area-inset-top)); }
+  .rm-room { gap: 8px; }
+  .rm-place--bar { font-size: 24px; }
+  .rm-floor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 14px; }
+  .rm-timer { order: 0; align-self: start; padding: 12px; }
+  .rm-timer .rm-fine { display: none; }
+  .rm-clock { margin: 0; font-size: 46px; }
+  .rm-leave { min-height: 44px; }
+  .rm-grid { justify-content: center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rm-art-img, .rm-bubble { animation: none; }
+  .rm-btn, .rm-ghost, .rm-leave, .rm-pick, .rm-react, .rm-reason, button.rm-tile, .rm-linkbtn { transition: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .rm-card, .rm-timer, .rm-tile, .rm-person { background: var(--card-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .rm-leave, .rm-toast { background: var(--card-solid); }
+  .rm-card, .rm-timer, .rm-tile, .rm-person, .rm-leave, .rm-toast { background: var(--card-solid); }
 }
 
 /* ── a study room's class banner (2026-12-18, N9) ────────────────────────
