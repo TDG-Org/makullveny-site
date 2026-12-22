@@ -231,8 +231,8 @@ function head(page) {
          cabin-icon.png is a ROUND crop and is wrong for every install surface:
          iOS composites apple-touch-icon on BLACK before applying its own mask,
          so those transparent corners come back as black wedges. -->
-    <link rel="icon" href="${u}assets/icons/icon.svg" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="32x32" href="${u}assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="${u}assets/icons/icon-192.png">
     <link rel="icon" type="image/png" sizes="16x16" href="${u}assets/icons/favicon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="${u}assets/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#100d0a">
