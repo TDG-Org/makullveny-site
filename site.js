@@ -241,6 +241,46 @@
     [].forEach.call(parts, function (el) { watch.observe(el); });
   })();
 
+  // ── the clearing that grows ───────────────────────────────────────────────
+  // The scene holds still while four marks pass the middle of the screen; the
+  // one there sets data-step, and the CSS does all the drawing. No scroll
+  // handler, so nothing runs while the page moves. The buttons under it, and
+  // the keyboard on them, go to the same four places.
+  (function () {
+    var scene = document.querySelector("[data-grow]");
+    if (!scene || !("IntersectionObserver" in window)) return;
+    var marks = [].slice.call(scene.querySelectorAll(".glade-marks i"));
+    var buttons = [].slice.call(scene.querySelectorAll("[data-grow-to]"));
+    if (!marks.length) return;
+    function turn(step) {
+      scene.setAttribute("data-step", String(step));
+      buttons.forEach(function (b, k) {
+        b.classList.toggle("is-done", k < step);
+        if (k + 1 === step) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+      });
+    }
+    turn(1);
+    scene.classList.add("is-live");
+    var at = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) turn(marks.indexOf(e.target) + 1);
+      });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+    marks.forEach(function (m) { at.observe(m); });
+    new IntersectionObserver(function (entries) {
+      scene.classList.toggle("is-near", entries[entries.length - 1].isIntersecting);
+    }, { rootMargin: "300px" }).observe(scene);
+    buttons.forEach(function (b, k) {
+      b.addEventListener("click", function () {
+        var r = marks[k].getBoundingClientRect();
+        var top = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+        var first = window.scrollY + scene.getBoundingClientRect().top;
+        window.scrollTo({ top: Math.max(first, top), behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+  })();
+
   // ── 5. the top bar ────────────────────────────────────────────────────────
   // Its ground is legibility, not decoration, so this runs whatever the motion
   // setting is. At the very top of the page there is nothing behind the links;
