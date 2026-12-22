@@ -38,20 +38,27 @@
     -->
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
     <title>Makullveny — back to the app</title>
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="./auth.css">
   </head>
-  <body>
-    <main>
+  <body class="sm">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+    </header>
+    <main class="sm-main">
+      <div class="sm-card">
+
       <!--
         EVERY WORD HERE IS THE FALLBACK, and that is deliberate. If auth.js
         fails to load or throws, a student still lands on a page that tells
         them the truth and gives them a way onward. The script only ever makes
         this MORE specific.
       -->
-      <div class="mark" id="mark" aria-hidden="true">&#10022;</div>
       <h1 id="title">You&#8217;re all set</h1>
       <p class="lead" id="lead">Go back to Makullveny &mdash; you&#8217;re signed in.</p>
 
@@ -60,12 +67,18 @@
            is not a dead end. Hidden until auth.js sees a recovery link; with
            no script it stays hidden and the hand-off below still works. -->
       <form class="newpass" id="newpass" hidden novalidate>
-        <label for="pw1">New password</label>
-        <input id="pw1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-        <label for="pw2">Type it again</label>
-        <input id="pw2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-        <p class="note" id="pwnote" role="status" aria-live="polite"></p>
+        <div class="sm-field">
+          <label for="pw1">New password</label>
+          <input id="pw1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="pw1note">
+          <small class="sm-hint" id="pw1note" aria-live="polite">At least 8 characters.</small>
+        </div>
+        <div class="sm-field">
+          <label for="pw2">Type it again</label>
+          <input id="pw2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="pw2note">
+          <small class="sm-hint" id="pw2note" aria-live="polite"></small>
+        </div>
         <button class="button" id="pwsave" type="submit">Save new password</button>
+        <p class="note" id="pwnote" role="status" aria-live="polite"></p>
       </form>
 
       <a class="button" id="open" href="makullveny://auth-callback">Open Makullveny</a>
@@ -79,7 +92,11 @@
       <p class="fine" id="fine">
         You can close this tab.
       </p>
+      </div>
     </main>
+    <footer class="sm-foot">
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+    </footer>
     <script src="./auth.js"></script>
   </body>
 </html>

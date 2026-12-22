@@ -52,7 +52,6 @@
   if (errorCode || errorText) {
     copy = expired
       ? {
-          mark: "↻",
           title: "That link has expired",
           lead:
             "Email links only last a short while, and each one can be used once. " +
@@ -62,7 +61,6 @@
             "account was still created — just ask for a fresh link, or log in."
         }
       : {
-          mark: "!",
           title: "That link did not work",
           lead: errorText
             ? "The account server said: " + errorText
@@ -74,21 +72,18 @@
        phone, or a browser that refuses makullveny://, is not a dead end. The
        app hand-off stays below as the other way. */
     copy = {
-      mark: "✦",
       title: "Choose a new password",
       lead: "Type it twice, then log in to Makullveny with it.",
       fine: "Rather do it in the app? Press Set it in the app instead."
     };
   } else if (type === "recovery") {
     copy = {
-      mark: "✦",
       title: "Let’s set a new password",
       lead: "Go back to Makullveny — it’s ready for your new password.",
       fine: "You can close this tab once the app is open."
     };
   } else if (type === "email_change") {
     copy = {
-      mark: "✦",
       title: "Email address confirmed",
       lead: "Go back to Makullveny — your new address is on your account.",
       fine: "You can close this tab."
@@ -104,7 +99,6 @@
        real person does when they are curious about a URL, and the first thing
        a stale bookmark does by itself. */
     copy = {
-      mark: "\u2726",
       title: "Nothing to finish here",
       lead:
         "This is where email links from Makullveny land. Open the link we sent " +
@@ -115,7 +109,6 @@
     /* signup / magiclink / invite, and the no-type case a provider return
        produces. All four mean the same thing to a student: it worked. */
     copy = {
-      mark: "✦",
       title: "You’re all set",
       lead: "Go back to Makullveny — you’re signed in.",
       fine: "You can close this tab."
@@ -123,7 +116,6 @@
   }
 
   document.title = "Makullveny — " + copy.title;
-  document.getElementById("mark").textContent = copy.mark;
   document.getElementById("title").textContent = copy.title;
   document.getElementById("lead").textContent = copy.lead;
   document.getElementById("fine").textContent = copy.fine;
@@ -203,6 +195,9 @@
     var two = document.getElementById("pw2");
     var note = document.getElementById("pwnote");
     var save = document.getElementById("pwsave");
+    var line1 = document.getElementById("pw1note");
+    var line2 = document.getElementById("pw2note");
+    var plain1 = line1 ? line1.textContent : "";
     if (!form || !one || !two || !note || !save) return;
     form.hidden = false;
     document.body.setAttribute("data-state", "recovery");
@@ -222,15 +217,35 @@
       note.textContent = text;
       if (bad) note.setAttribute("data-tone", "bad"); else note.removeAttribute("data-tone");
     }
+    /* A problem with a password is said under that box, which is marked and
+       focused; typing again puts the box's own line back. */
+    function under(input, line, text) {
+      tell("", false);
+      input.setAttribute("aria-invalid", "true");
+      line.textContent = text;
+      line.setAttribute("data-kind", "error");
+      input.focus();
+    }
+    function fine(input, line, words) {
+      input.removeAttribute("aria-invalid");
+      line.textContent = words;
+      line.removeAttribute("data-kind");
+    }
+    one.addEventListener("input", function () { fine(one, line1, plain1); });
+    two.addEventListener("input", function () { fine(two, line2, ""); });
     try { one.focus(); } catch (_error) { /* a page without focus still works */ }
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var password = String(one.value || "");
-      if (password.length < MIN) return tell(said.short_password, true);
-      if (password.length > MAX) return tell(said.long_password, true);
-      if (password !== String(two.value || "")) return tell("The two do not match. Type them again.", true);
+      if (save.disabled) return;
+      fine(one, line1, plain1);
+      fine(two, line2, "");
+      if (password.length < MIN) return under(one, line1, said.short_password);
+      if (password.length > MAX) return under(one, line1, said.long_password);
+      if (password !== String(two.value || "")) return under(two, line2, "The two do not match. Type them again.");
       save.disabled = true;
-      tell("Saving…", false);
+      save.textContent = "Saving…";
+      tell("", false);
       fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -245,7 +260,6 @@
             two.value = "";
             form.hidden = true;
             document.body.removeAttribute("data-state");
-            document.getElementById("mark").textContent = "✓";
             document.getElementById("title").textContent = "Password changed";
             document.getElementById("lead").textContent = "Open Makullveny and log in with your new password.";
             document.getElementById("fine").textContent = "You can close this tab.";
@@ -257,11 +271,14 @@
             return;
           }
           save.disabled = false;
+          save.textContent = "Save new password";
           var code = answer && answer.error;
+          if (/_password$/.test(String(code)) && said[code]) return under(one, line1, said[code]);
           tell(said[code] || said.server_error, true);
         })
         .catch(function () {
           save.disabled = false;
+          save.textContent = "Save new password";
           tell(said.offline, true);
         });
     });

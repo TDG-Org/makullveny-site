@@ -27,17 +27,21 @@
     -->
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
     <title>Makullveny — checkout</title>
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="./pay.css">
   </head>
-  <body>
-    <main>
-      <div class="brand">
-        <img src="../assets/icons/icon-192.png" alt="" width="40" height="40">
-        <span>Makullveny</span>
-      </div>
+  <body class="sm">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+    </header>
+    <main class="sm-main">
+      <div class="sm-card pay-card" id="card">
+
 
       <h1 id="title">Getting your checkout ready&#8230;</h1>
       <p class="lead" id="lead">One moment.</p>
@@ -49,15 +53,18 @@
       </div>
 
       <a class="button" id="go" href="../" hidden>Continue to secure checkout</a>
+      <button class="button" id="retry" type="button" hidden>Try again</button>
       <a class="button quiet" id="back" href="makullveny://checkout/cancel" hidden>Back to Makullveny</a>
-      <button class="button quiet" id="retry" type="button" hidden>Try again</button>
 
       <hr id="rule">
       <p class="fine" id="fine">
         Card or Apple Pay, on Stripe's secure page. Makullveny never sees your card.
       </p>
+      </div>
     </main>
-    <noscript><p class="fine noscript">This page needs JavaScript to open checkout. Go back to Makullveny and buy there.</p></noscript>
+    <footer class="sm-foot">
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+    </footer>
     <script src="../read/config.js"></script>
     <script src="./pay.js"></script>
   </body>

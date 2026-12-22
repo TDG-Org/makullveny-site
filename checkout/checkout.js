@@ -67,6 +67,9 @@
     copy.button = ES[copy.button];
     copy.lead = success ? ES_PAID : ES_CANCELLED;
     document.getElementById("fine").textContent = ES_STILL;
+    var links = document.querySelectorAll ? document.querySelectorAll(".sm-foot a") : [];
+    var spanish = { Support: "Ayuda", Privacy: "Privacidad", Terms: "Términos" };
+    for (var i = 0; i < links.length; i += 1) links[i].textContent = spanish[links[i].textContent] || links[i].textContent;
   }
 
   document.title = "Makullveny — " + copy.title;
