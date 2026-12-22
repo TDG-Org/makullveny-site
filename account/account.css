@@ -1,278 +1,128 @@
 /*
-  THE SIGN-UP PAGE (account/). The cabin's warm dark: espresso ground, amber
-  light from the upper left, parchment ink. Lora and Manrope come from the
-  site's own assets/site/fonts/ because the CSP allows fonts from 'self' only.
-  On a phone the pitch sits above the form.
+  THE SIGN-UP PAGE (account/), on top of ../small.css: the two columns, the
+  tabs, the @ and Show inside their fields, and the cross-fade between the
+  faces. On a phone the form comes straight after the first words.
 */
-
-@font-face { font-family: "Lora"; src: url("../assets/site/fonts/lora.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Lora"; src: url("../assets/site/fonts/lora-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
-@font-face { font-family: "Manrope"; src: url("../assets/site/fonts/manrope.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
-
-:root {
-  color-scheme: dark;
-  --bg: #15120f;
-  --bg-warm: #3a2819;
-  --card: rgba(36, 27, 20, 0.92);
-  --line: rgba(255, 226, 196, 0.14);
-  --ink: #f5e7cf;
-  --muted: rgba(247, 234, 214, 0.7);
-  --faint: rgba(247, 234, 214, 0.5);
-  --accent: #d58c4b;
-  --accent-hi: #f0b27a;
-  --teal: #8db9ad;
-  --bad: #f0a08a;
-  --field: rgba(10, 7, 5, 0.45);
-  --serif: "Lora", Georgia, serif;
-  --ui: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-[hidden] { display: none !important; }
-
-body {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(900px 620px at 12% -6%, rgba(213, 140, 75, 0.22), transparent 70%),
-    radial-gradient(1100px 700px at 100% 110%, rgba(36, 68, 54, 0.45), transparent 70%),
-    linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 46%);
-  background-color: var(--bg);
-  color: var(--ink);
-  font: 400 16px/1.6 var(--ui);
-}
-
-a { color: var(--accent-hi); }
-a:hover { color: #ffd2a6; }
-
-.ac-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px clamp(16px, 5vw, 56px);
-}
-.ac-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  text-decoration: none;
-  font: 600 20px/1 var(--serif);
-}
-.ac-brand img { border-radius: 8px; }
-.ac-get {
-  color: var(--ink);
-  text-decoration: none;
-  font: 700 14px/1 var(--ui);
-  padding: 11px 18px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-/* Signed in, the avatar and sign-out join this row (me.css); keep it one line. */
-@media (max-width: 640px) {
-  .ac-top { gap: 8px; }
-  .ac-get { padding: 10px 14px; font-size: 13px; }
-}
-.ac-get:hover { border-color: rgba(240, 178, 122, 0.5); color: var(--ink); }
 
 .ac-main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1152px;
   margin: 0 auto;
-  padding: clamp(12px, 4vw, 48px) clamp(16px, 5vw, 56px) 56px;
+  padding: clamp(4px, 4vh, 40px) 16px 40px;
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   gap: clamp(28px, 5vw, 72px);
-  align-items: center;
+  align-items: start;
 }
 
-.ac-eyebrow {
-  margin: 0 0 14px;
-  color: var(--teal);
-  font: 700 12.5px/1.4 var(--ui);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.ac-say h1 {
-  margin: 0 0 18px;
-  font: 600 clamp(34px, 5vw, 52px)/1.06 var(--serif);
-  letter-spacing: -0.01em;
-}
-.ac-say h1 em { display: block; font-style: italic; color: var(--accent-hi); font-weight: 500; }
-.ac-lead { margin: 0 0 22px; color: var(--muted); font-size: 17px; max-width: 46ch; }
+.ac-left { display: grid; padding-top: 8px; }
+.sm .ac-say h1 { margin: 0 0 18px; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.1; }
+.sm .ac-lead { margin-bottom: 22px; font-size: 17px; max-width: 48ch; }
 .ac-perks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
-.ac-perks li {
-  position: relative;
-  padding-left: 28px;
-  color: var(--muted);
-}
+.ac-perks li { position: relative; padding-left: 26px; color: var(--sm-muted); }
 .ac-perks li::before {
   content: "";
   position: absolute;
   left: 2px;
   top: 7px;
-  width: 12px;
-  height: 7px;
-  border-left: 2.4px solid var(--teal);
-  border-bottom: 2.4px solid var(--teal);
+  width: 11px;
+  height: 6px;
+  border-left: 2px solid var(--sm-sage);
+  border-bottom: 2px solid var(--sm-sage);
   transform: rotate(-45deg);
 }
-.ac-perks b { color: var(--ink); font-weight: 700; }
-.ac-fine { margin: 0; color: var(--faint); font-size: 14px; }
+.ac-perks b { color: var(--sm-ink); font-weight: 700; }
+.sm .ac-fine { max-width: 52ch; }
 
-.ac-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: clamp(22px, 4vw, 36px);
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 226, 196, 0.06);
-}
-.ac-card h2 { margin: 0 0 20px; font: 600 26px/1.15 var(--serif); }
+.sm .ac-card { margin: 0; justify-self: center; }
+.sm .ac-card h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; }
 
 .ac-form { display: grid; gap: 16px; }
-.ac-field { display: grid; gap: 7px; }
-.ac-field > span:first-child { font: 700 13.5px/1.2 var(--ui); }
-.ac-field em { font-style: normal; color: var(--faint); font-weight: 500; }
-.ac-field input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--field);
-  color: var(--ink);
-  font: 500 16px/1 var(--ui);
-}
-.ac-field input:focus { outline: 2px solid rgba(240, 178, 122, 0.55); outline-offset: 1px; border-color: transparent; }
+.ac-form[hidden] { display: none; }
+.sm .ac-form .button { margin: 4px 0 0; }
+.sm-field em { font-style: normal; font-weight: 500; color: var(--sm-muted); }
+/* An empty line under a field takes no room until it has something to say. */
+.sm-field small:empty { position: absolute; }
+
 .ac-at, .ac-pass { position: relative; display: block; }
-.ac-at i {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-style: normal;
-  color: var(--faint);
-  pointer-events: none;
-}
-.ac-at input { padding-left: 32px; }
-.ac-pass input { padding-right: 78px; }
+.ac-at i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--sm-muted); pointer-events: none; }
+.sm-field .ac-at input { padding-left: 32px; }
+.sm-field .ac-pass input { padding-right: 80px; }
 .ac-show {
   position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  min-height: 36px;
-  padding: 0 12px;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
+  min-width: 68px;
   border: 0;
   border-radius: 9px;
-  background: rgba(255, 226, 196, 0.08);
-  color: var(--ink);
-  font: 700 13px/1 var(--ui);
+  background: rgba(255, 236, 203, .08);
+  color: var(--sm-ink);
+  font: 700 13px/1 var(--sm-ui);
   cursor: pointer;
 }
-.ac-hint { color: var(--faint); font-size: 13px; line-height: 1.4; }
-.ac-hint[data-kind="ok"] { color: var(--teal); }
-.ac-hint[data-kind="error"] { color: var(--bad); }
+.ac-show:hover { background: rgba(213, 140, 75, .22); }
 
-.ac-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--muted); }
-.ac-status[data-kind="error"] { color: var(--bad); }
+/* What went wrong with the whole form sits under the button, so the button
+   never moves to make room for it. */
+.sm .ac-status { margin: -4px 0 0; font-size: 14px; }
+.sm .ac-status:empty { position: absolute; }
+.sm .ac-status[data-kind="error"] { color: var(--sm-bad); }
 
-.ac-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 0 26px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #e7a061, var(--accent));
-  color: #241505;
-  font: 800 15.5px/1 var(--ui);
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 14px 30px -14px rgba(213, 140, 75, 0.8);
-}
-.ac-btn:hover { color: #241505; filter: brightness(1.06); }
-.ac-btn:disabled { opacity: 0.55; cursor: default; filter: none; }
-.ac-ghost {
-  min-height: 52px;
-  padding: 0 20px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font: 700 14.5px/1 var(--ui);
-  cursor: pointer;
-}
-.ac-alt { margin: 0; text-align: center; color: var(--muted); font-size: 14.5px; }
+.sm .ac-alt { margin: 0; text-align: center; font-size: 14.5px; }
+.ac-link { border: 0; padding: 0; background: none; color: var(--sm-gold); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* A finger gets 44px to aim at without the line growing. */
+.ac-link { position: relative; }
+.ac-link::after { content: ""; position: absolute; inset: -12px -6px; }
 
-.ac-done { text-align: left; outline: none; }
-.ac-done-mark { display: block; font-size: 30px; color: var(--accent-hi); margin-bottom: 8px; }
-.ac-done p { color: var(--muted); margin: 0 0 14px; }
-.ac-done-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-
-.ac-foot {
-  padding: 22px clamp(16px, 5vw, 56px) 30px;
-  color: var(--faint);
-  font-size: 13.5px;
-  text-align: center;
-}
-.ac-foot p { margin: 0; }
-
-@media (max-width: 860px) {
-  .ac-main { grid-template-columns: 1fr; align-items: start; }
-  .ac-say h1 em { display: inline; }
-}
-
-/* Create account / Sign in */
-.ac-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 22px;
-  border-radius: 999px; background: var(--field); border: 1px solid var(--line); }
-.ac-tabs button { min-height: 42px; border: 0; border-radius: 999px; background: none; color: var(--muted);
-  font: 700 14px/1 var(--ui); cursor: pointer; }
-.ac-tabs button[aria-selected="true"] { background: rgba(213, 140, 75, .2); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(240, 178, 122, .4); }
-.ac-link { border: 0; padding: 0; background: none; color: var(--accent-hi); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.ac-done-row .ac-link { align-self: center; margin-left: 4px; }
-.ac-ghost { display: inline-flex; align-items: center; text-decoration: none; }
+.ac-done { outline: none; }
+.sm .ac-done h2 { margin-bottom: 10px; }
+.ac-done-mark { display: block; color: var(--sm-gold); margin-bottom: 10px; }
+.sm .ac-done .button { margin: 6px 0 4px; }
+.sm .ac-me .fine { margin-top: 16px; }
 .ac-me-disc .me-disc { width: 72px; height: 72px; margin-bottom: 14px; }
 .ac-me-disc .me-initial { font-size: 30px; }
-.ac-me .ac-fine { margin-top: 18px; }
+
+/* ── create account / sign in ── the pill slides under the words. */
+.ac-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 22px;
+  border-radius: 13px; background: var(--sm-field); border: 1px solid var(--sm-line); }
+.ac-tabs[hidden] { display: none; }
+.ac-tabs::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px);
+  border-radius: 9px; background: rgba(213, 140, 75, .24); box-shadow: inset 0 0 0 1px rgba(240, 200, 143, .42);
+  transition: transform .34s var(--sm-ease); }
+.ac-tabs[data-on="signin"]::before { transform: translateX(calc(100% + 4px)); }
+.ac-tabs button { min-height: 44px; border: 0; border-radius: 9px; background: none; color: var(--sm-muted);
+  font: 700 14px/1.2 var(--sm-ui); cursor: pointer; transition: color .2s ease; }
+.ac-tabs button[aria-selected="true"] { color: var(--sm-ink); }
 
 /* ── switching faces: a cross-fade, the card easing to its new height ── */
-.ac-left { display: grid; }
-.ac-card { position: relative; transition: height .34s cubic-bezier(.2, .8, .3, 1); }
+.ac-card { position: relative; transition: height .34s var(--sm-ease); }
 .ac-card.is-sizing { overflow: hidden; }
 .ac-swap { transition: opacity .17s ease, transform .17s ease; }
 .ac-swap.is-leaving { opacity: 0; transform: translateY(6px); }
-.ac-swap.is-entering { animation: ac-in .34s cubic-bezier(.2, .8, .3, 1) both; }
+.ac-swap.is-entering { animation: ac-in .34s var(--sm-ease) both; }
 @keyframes ac-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* the tab's pill slides under the words instead of jumping */
-.ac-tabs { position: relative; isolation: isolate; }
-.ac-tabs::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px);
-  border-radius: 999px; background: rgba(213, 140, 75, .22); box-shadow: inset 0 0 0 1px rgba(240, 178, 122, .42);
-  transition: transform .38s cubic-bezier(.2, .8, .3, 1); }
-.ac-tabs[data-on="signin"]::before { transform: translateX(calc(100% + 4px)); }
-.ac-tabs button { transition: color .25s ease; }
-.ac-tabs button[aria-selected="true"] { background: none; box-shadow: none; }
+/* Back to a Lock In room (room/return.js, 2026-11-30): one quiet line above the card. */
+.sm a.ac-back-room { display: inline-flex; align-items: center; justify-self: center; min-height: 44px; color: var(--sm-ink); font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ac-card, .ac-swap, .ac-tabs::before { transition: none; }
-  .ac-swap.is-entering { animation: none; }
+@media (min-width: 861px) {
+  /* The room's way back shares the form's column, above it. */
+  .ac-main:has(.ac-back-room) { grid-template-rows: auto 1fr; row-gap: 0; }
+  .ac-main:has(.ac-back-room) .ac-left { grid-column: 1; grid-row: 1 / span 2; }
+  .ac-main .ac-back-room { grid-column: 2; grid-row: 1; }
+  .ac-main:has(.ac-back-room) .ac-card { grid-column: 2; grid-row: 2; }
 }
 
-/* Back to a Lock In room (room/return.js, 2026-11-30): one quiet line above the card. */
-.ac-back-room {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: 0 0 8px;
-  color: inherit;
-  font-weight: 700;
-  text-underline-offset: 3px;
-  cursor: pointer;
+@media (max-width: 860px) {
+  .ac-main { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .ac-left, .ac-say { display: contents; }
+  .ac-say > * { width: 100%; max-width: 30rem; }
+  .ac-say h1 { order: 1; }
+  .sm .ac-lead { order: 2; }
+  .ac-back-room { order: 3; }
+  .ac-card { order: 4; }
+  .ac-perks { order: 5; margin-top: 26px; }
+  .sm .ac-say .ac-fine { order: 6; }
 }

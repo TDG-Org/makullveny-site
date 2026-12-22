@@ -56,7 +56,7 @@
 
   /* The seven student avatars a team may wear (the app's AVATAR_MASCOTS in
      src/studyTeamsModel.js: the key, then the avatar's own picture). The
-     twelve stroke emblems ("owl" and the rest) keep the app's logo here. */
+     twelve stroke emblems ("owl" and the rest) keep the page's lantern. */
   var AVATAR_MASCOTS = { "turtle-duck": 1, frog: 2, "duck-on-water": 3, glider: 4, tree: 5, jellyfish: 6, mushroom: 7 };
 
   function teamArt(avatar) {

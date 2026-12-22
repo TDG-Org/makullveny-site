@@ -449,11 +449,21 @@
     return node;
   }
 
-  function setState(message) {
+  /* A message with nowhere else to go gets the lantern and one next step
+     (../u/profile.css .is-lost); "Opening…" is only a wait. */
+  function setState(message, retry) {
     var node = document.getElementById("gcState");
     if (!node) return;
     node.textContent = message || "";
     node.hidden = !message;
+    var lost = Boolean(message) && message !== "Opening…";
+    var main = document.getElementById("gcMain");
+    if (main && main.classList) main.classList.toggle("is-lost", lost);
+    var go = document.getElementById("gcGo");
+    if (!go || !lost) return;
+    go.textContent = retry ? "Try again" : "Go to Makullveny";
+    go.href = retry ? window.location.href : "../";
+    go.onclick = retry ? function (event) { event.preventDefault(); window.location.reload(); } : null;
   }
 
   function currentTone() {
@@ -727,15 +737,15 @@
     request.open("POST", CONFIG.apiUrl, true);
     request.setRequestHeader("Content-Type", "application/json");
     request.onload = function () {
-      if (request.status !== 200) { setState(stateForStatus(request.status)); return; }
+      if (request.status !== 200) { setState(stateForStatus(request.status), request.status === 429 || request.status >= 500); return; }
       var payload = null;
       try { payload = JSON.parse(request.responseText); } catch (error) { payload = null; }
       if (!payload || payload.ok !== true) { setState(stateForStatus(404)); return; }
       render(payload, Date.now(), onlyFromHash());
     };
-    request.onerror = function () { setState("This page could not be reached. Check your connection and try again."); };
+    request.onerror = function () { setState("This page could not be reached. Check your connection and try again.", true); };
     request.timeout = 20000;
-    request.ontimeout = function () { setState("This is taking too long to open. Check your connection and reload the page."); };
+    request.ontimeout = function () { setState("This is taking too long to open. Check your connection and reload the page.", true); };
     request.send(JSON.stringify({ action: "group", token: token }));
   }
 

@@ -78,7 +78,7 @@
   if (window.MakullvenyInviteCard) {
     window.MakullvenyInviteCard.start(document, window, "team", first);
     var open = document.getElementById("open");
-    if (open && first) open.className = "button quiet";
+    if (open) open.className = "button quiet";
   }
   window.addEventListener("hashchange", function () { follow(window, first); });
 })();

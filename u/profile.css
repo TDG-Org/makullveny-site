@@ -13,16 +13,8 @@
   the app) it is the same gradient the app draws from the theme's --accent,
   --accent-2 and --bg -- src/styles/modules/profile-page.css in the app.
 
-  Fonts: Lora is this site's own file (the CSP allows font-src 'self').
+  The brand bar, the lantern and Lora come from ../small.css, loaded first.
 */
-
-@font-face {
-  font-family: "Lora";
-  src: url("../assets/site/fonts/lora.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
 
 * { box-sizing: border-box; }
 
@@ -52,49 +44,18 @@ a { color: var(--accent); }
 
 [hidden] { display: none !important; }
 
-/* ── top ── */
-.pp-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
+/* ── top ── the site's brand bar (../small.css), in the theme's colours.
+   Its button stays in the system face, so this page asks for one font. */
+.sm-top {
+  --sm-ink: var(--text);
+  --sm-line: var(--panel-border-strong);
+  --sm-gold: var(--panel-heading);
+  --sm-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   max-width: 1228px;
-  margin: 0 auto;
-  padding: 20px 24px;
+  padding: 14px 24px;
 }
 
-/* the mark beside the name, as on the front page and account/ */
-.pp-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-family: "Lora", Georgia, serif;
-  font-size: 24px;
-  font-weight: 700;
-  text-decoration: none;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
-}
-
-.pp-brand img { flex: none; border-radius: 8px; }
-
-.pp-get {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--panel-border-strong);
-  background: var(--panel-bg);
-  color: var(--panel-heading);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.pp-get:hover { border-color: var(--accent); }
+.sm-top .sm-link { background: var(--panel-bg); }
 
 /* ── main ── */
 .pp-main {
@@ -105,17 +66,41 @@ a { color: var(--accent); }
   padding: 4px 24px 36px;
 }
 
+/* "Opening…" stands exactly where the sentence about a bad link will, so
+   the words do not travel when the answer comes back. */
 .pp-state {
-  max-width: 34rem;
-  margin: 12vh auto 0;
-  padding: 18px 22px;
-  border-radius: 18px;
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  color: var(--panel-text);
-  font-size: 17px;
+  max-width: 27rem;
+  margin: calc(7vh + 152px) auto 0;
+  color: var(--text);
+  font: 600 21px/1.45 "Lora", Georgia, serif;
   text-align: center;
+  text-wrap: balance;
 }
+
+/* A bad, stopped or empty link: the lantern, one sentence, one way on. */
+.pp-lost-only { display: none; }
+.is-lost .pp-lost-only { display: block; }
+.is-lost .sm-lamp { margin: 7vh auto 0; }
+.is-lost .pp-state { margin-top: 16px; }
+.pp-next { margin: 22px 0 0; text-align: center; }
+.pp-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .16s cubic-bezier(.2, .8, .2, 1), filter .16s;
+}
+.pp-go:hover { filter: brightness(1.07); }
+.pp-go:active { transform: scale(.98); }
+.pp-go:focus-visible { outline: 3px solid var(--panel-heading); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pp-go { transition: none; } .pp-go:active { transform: none; } }
 
 .pv-side .pp-add {
   margin: 0;
@@ -142,7 +127,7 @@ a { color: var(--accent); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
   border-radius: 999px;
@@ -167,7 +152,7 @@ a { color: var(--accent); }
 .pp-friend-pass, .pp-friend-who {
   flex: 1 1 10rem;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 12px;
   border: 1px solid var(--panel-border-strong, var(--panel-border));
@@ -200,9 +185,7 @@ a { color: var(--accent); }
 .pp-foot a { color: var(--panel-heading); }
 
 @media (max-width: 640px) {
-  .pp-top { padding: 16px; }
-  .pp-brand { font-size: 21px; }
-  .pp-get { padding: 0 14px; font-size: 13px; }
+  .sm-top { padding: 14px 16px; }
   .pp-main { padding: 0 16px 28px; }
   .pp-foot { padding: 12px 16px 24px; }
   .pp-foot p { border-radius: 16px; }

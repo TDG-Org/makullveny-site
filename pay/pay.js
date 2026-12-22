@@ -80,6 +80,9 @@
     "Done · back to Makullveny": "Listo · volver a Makullveny",
     "Back to Makullveny": "Volver a Makullveny",
     "Try again": "Intentar de nuevo",
+    "Support": "Ayuda",
+    "Privacy": "Privacidad",
+    "Terms": "Términos",
     "Card or Apple Pay, on Stripe's secure page. Makullveny never sees your card.": "Tarjeta o Apple Pay, en la página segura de Stripe. Makullveny nunca ve tu tarjeta."
   };
   function tr(lang, words) {
@@ -194,6 +197,7 @@
     document.documentElement.lang = lang;
     ["title", "lead", "go", "retry"].forEach(function (id) { $(id).textContent = tr(lang, $(id).textContent); });
     $("fine").textContent = tr(lang, $("fine").textContent.replace(/\s+/g, " ").trim());
+    [].forEach.call(document.querySelectorAll(".sm-foot a"), function (a) { a.textContent = tr(lang, a.textContent); });
 
     // The code leaves the address bar before anything else happens.
     var code = codeFrom(location.hash);
@@ -224,6 +228,9 @@
       $("retry").hidden = !view.retry;
       $("fine").hidden = !view.go;
       $("rule").hidden = !view.go;
+      /* A dead end is short; the card only holds its height while there is
+         something on the way (pay.css), so nothing under it jumps. */
+      $("card").className = view.go ? "sm-card pay-card" : "sm-card";
     }
 
     function forward(view) {

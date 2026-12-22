@@ -209,6 +209,11 @@
 
   /* ── drawing ────────────────────────────────────────────────────────────── */
 
+  /* A busy or broken server is worth another try; a missing page is not. */
+  function retryFor(status) {
+    return status === 429 || status >= 500 ? "retry" : null;
+  }
+
   function el(id) { return document.getElementById(id); }
 
   function make(tag, className, words) {
@@ -218,11 +223,24 @@
     return node;
   }
 
-  function setState(message) {
+  /* A message with nowhere else to go gets the lantern and one next step
+     (profile.css .is-lost); "Opening…" is only a wait. `next` is "retry",
+     { words, href }, or nothing for the way home. */
+  function setState(message, next) {
     var node = el("ppState");
     if (!node) return;
     node.textContent = message || "";
     node.hidden = !message;
+    var lost = Boolean(message) && message !== "Opening…";
+    var main = el("ppMain");
+    if (main && main.classList) main.classList.toggle("is-lost", lost);
+    var go = el("ppGo");
+    if (!go || !lost) return;
+    var retry = next === "retry";
+    go.textContent = retry ? "Try again" : next ? next.words : "Go to Makullveny";
+    go.href = retry ? window.location.href : next ? next.href : ROOT;
+    go.onclick = retry ? function (event) { event.preventDefault(); window.location.reload(); } : null;
+    if (next && !retry) go.setAttribute("data-me-keep", "");
   }
 
   /* The look lands on <html>: themes.css keys every token off these. */
@@ -543,7 +561,7 @@
         /* Your own address with no live link -- or your own PRIVATE profile:
            your own card, as before ("Only you see this page"). */
         if ((status === 404 || status === "private") && me && sameName(me.username, name)) { renderOwn(me); return; }
-        setState(stateForStatus(status));
+        setState(stateForStatus(status), retryFor(status));
       });
       return;
     }
@@ -560,18 +578,15 @@
       return;
     }
     fetchProfile({ action: "profile", token: token }, function (payload, status) {
-      if (!payload) { setState(stateForStatus(status)); return; }
+      if (!payload) { setState(stateForStatus(status), retryFor(status)); return; }
       render(payload, Date.now());
       showCanonical(shapeProfile(payload).username);
     });
   }
 
   function signInState() {
-    setState("This link is not complete. Ask whoever sent it for the full address.");
-    var state = el("ppState");
-    var signin = make("a", "", "Sign in");
-    signin.href = ROOT + "account/#signin";
-    state.append(document.createElement("br"), signin, document.createTextNode(" to see your own profile."));
+    setState("This link is not complete. Ask whoever sent it for the full address.",
+      { words: "Sign in to see your own page", href: ROOT + "account/#signin" });
   }
 
   /* ONE request to mak-share; done(payload) on success, done(null, status)
@@ -597,9 +612,9 @@
       if (!payload || payload.ok !== true) { done(null, 404); return; }
       done(payload, 200);
     };
-    request.onerror = function () { setState("This page could not be reached. Check your connection and try again."); };
+    request.onerror = function () { setState("This page could not be reached. Check your connection and try again.", "retry"); };
     request.timeout = 20000;
-    request.ontimeout = function () { setState("This is taking too long to open. Check your connection and reload the page."); };
+    request.ontimeout = function () { setState("This is taking too long to open. Check your connection and reload the page.", "retry"); };
     request.send(JSON.stringify(body));
   }
 

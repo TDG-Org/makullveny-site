@@ -1,115 +1,14 @@
-/* PAY ON THE WEB (2026-12-18): the hand-off page between the iPhone app and
-   Stripe Checkout. Self-contained like ../checkout/checkout.css (the same
-   palette, so the two pages a student sees on the way read as one), no build
-   step, no import from the landing page's styles. */
+/* PAY ON THE WEB (2026-12-18), on top of ../small.css: the thing being bought.
+   While the code is being traded and then while the student reads what for
+   whom, the card keeps one height, so the lines at its foot stay put. */
 
-:root {
-  color-scheme: light dark;
-  --bg: #f6f1e7;
-  --panel: #fffdf8;
-  --ink: #2b2117;
-  --muted: #6b5c4a;
-  --line: #e2d6c2;
-  --accent: #8a5a2b;
-  --on-accent: #fffdf8;
-  --soft: #f3ead9;
-}
+.sm .pay-card { display: flex; flex-direction: column; min-height: 27rem; }
+.pay-card #rule { margin-top: auto; width: 100%; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #191512;
-    --panel: #221d18;
-    --ink: #f2e9dc;
-    --muted: #b6a795;
-    --line: #38302a;
-    --accent: #d9a066;
-    --on-accent: #191512;
-    --soft: #2b241e;
-  }
-}
+.item { margin: 4px 0 2px; padding: 14px 16px; border-radius: 14px; background: rgba(213, 140, 75, .1); border: 1px solid var(--sm-line); }
+.sm .item p { margin: 0; }
+.sm .item .item-name { color: var(--sm-ink); font: 600 1.15rem/1.35 var(--sm-serif); }
+.sm .item .item-price { margin-top: 4px; color: var(--sm-ink); font-variant-numeric: tabular-nums; }
+.sm .item .item-who { margin-top: 6px; font-size: .9rem; }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 24px 18px;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-
-main {
-  width: 100%;
-  max-width: 28rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px 24px 22px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 8%);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.brand img { border-radius: 10px; display: block; }
-
-h1 { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
-p { margin: 0 0 14px; color: var(--muted); }
-p.lead { color: var(--ink); }
-
-.item {
-  margin: 18px 0 6px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--soft);
-  border: 1px solid var(--line);
-}
-.item p { margin: 0; }
-.item-name { color: var(--ink); font-weight: 700; font-size: 1.05rem; }
-.item-price { color: var(--ink); margin-top: 2px !important; }
-.item-who { font-size: 0.9rem; margin-top: 6px !important; }
-
-.button {
-  display: block;
-  width: 100%;
-  margin: 18px 0 10px;
-  padding: 13px 18px;
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 650;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-.button.quiet {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  margin-top: 10px;
-}
-.button:hover { filter: brightness(1.06); }
-.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-.fine { font-size: 0.86rem; margin-bottom: 0; }
 .noscript { text-align: center; padding: 0 18px; }
-hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
-
-@media (max-width: 360px) {
-  main { padding: 22px 18px 18px; }
-  h1 { font-size: 1.25rem; }
-}
