@@ -1,32 +1,26 @@
-# The December 2026 polish: blueprint
+# How the site looks and reads: the blueprint
 
 One idea runs the site: **the page is an evening at your desk.** You arrive at
 golden hour, you focus, your world grows, night falls, and the lamp is on in the
 cabin where you download it. Warm, hand-drawn, quiet, and fast on an old laptop.
 
-The branch is `polish/dec-2026`. Nothing is pushed until the owner says so.
+## Files that are changed somewhere else
 
-## Who does what
+These are byte-for-byte copies of the app's files. Change them in the app repo and
+copy them here, or the two drift apart: `read/public-book-scene.js`,
+`read/public-book-scene.css`, `u/profile-view.js`, `u/profile-view.css`,
+`guide/cover-art.js`, `room/studyPlaces.js`, `room/teamNameCheck.js`.
 
-One owner per file. Nobody edits a file on another row.
-
-| Piece | Files |
-| --- | --- |
-| Base and front page (the lead) | `design/Main.dc.html`, `index.html`, `site.js`, `bless.css`, `download.js`, `tools/*`, `assets/site/fonts/`, `design/BLUEPRINT.md`, `README.md` |
-| Features | `design/FeaturesPage.dc.html`, `features/` |
-| Themes and Updates | `design/ThemesPage.dc.html`, `design/NewsPage.dc.html`, `themes/`, `updates/` |
-| Shared links: room, guide, reader | `room/room.css`, `room/room.js`, `room/index.html`, `room/art/`, `guide/guide.css`, `guide/guide.js`, `guide/index.html`, `read/read.css`, `read/read.js`, `read/index.html`, `read/book-scene-site.css` |
-| Account, profiles, invites, small pages | `account/`, `auth/`, `open/`, `checkout/`, `pay/`, `u/` (not the copies), `profile/`, `g/`, `t/`, `i/`, `team/`, `school/`, `invite-card.js`, `support/`, `privacy/`, `terms/`, `community-guidelines/`, `legal.css`, `404.html` |
-
-**Byte-for-byte copies of the app. Never edit them:** `bless.css`,
-`read/public-book-scene.js`, `read/public-book-scene.css`, `u/profile-view.js`,
-`u/profile-view.css`, `u/themes.css`, `guide/cover-art.js`, `room/studyPlaces.js`,
-`room/teamNameCheck.js`. `terms/index.html` is generated (`tools/build-terms.mjs`):
-restyle it through `legal.css` only. Never change the words of a legal page.
+- `u/themes.css` is printed out of the running app, never edited by hand.
+- `bless.css`: only the block between its "copied from TDG-Site" and "end of the copy"
+  comments is a copy (of TDG-Site). The rules above and below it belong to this site.
+- `terms/index.html` is generated (`tools/build-terms.mjs`): restyle it through `legal.css`.
+- Never change the words of a legal page (`privacy/`, `terms/`, `community-guidelines/`)
+  unless the owner asks for that exact change.
 
 ## What the base already gives every page
 
-- Lora and Manrope as small `.woff2` files (111 KB for all three, were 585 KB),
+- Lora and Manrope as small `.woff2` files (111 KB for all three),
   preloaded on the built pages. No Google Fonts request before a page is loaded.
 - `tools/make-images.mjs`: WebP copies of every capture at 480/800/1200/1600 in
   `assets/site/r/`. On the built pages an `<img src="x.jpg">` in an artboard gets
@@ -81,8 +75,9 @@ then Sign in and Download. From a deeper page the first two are `../#selah` and
 ## Words
 
 Plain and short, the way a friend would say it. No em dashes in new copy. Only what
-the released app does (desktop v2.450.15, the iPhone app): no feature from the app's
-`main` that is not out, no counts of users, no reviews, no invented numbers. Facts
+the released app does (the newest entries in `updates/updates-data.js`): no feature
+from the app's `main` that is not out, no reviews, no invented numbers. The only count
+of students is the front page's live one, which is real and hides itself below three. Facts
 stay facts: rewording is fine, changing a price, a version or a promise is not.
 
 ## Done means

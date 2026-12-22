@@ -90,16 +90,16 @@ page a student lands on, `download.js` telling an iPhone, an Android phone and
 a tablet apart (an iPhone's hero button becomes the App Store button; only the
 right note shows; a computer is unchanged), no "desktop software" line and no
 Android or iPad promise, the six iPhone captures with their size and alt text,
-and the release list keeping the iPhone's 2.331.0 apart from the desktop's
-2.328.4 (the pages print the desktop version as the latest).
+and the release list keeping the iPhone's version apart from the desktop's (the
+pages print the desktop version as the latest).
 
 ### `invite-page.test.js` — a friend's invite (`i/`)
 
 The app's invite-code alphabet and `makullveny://invite/<CODE>`, the code only
 ever from the fragment, a broken link showing no code, the App Store first and
 then a computer, the strict CSP of `t/`, `404.html` moving `/i/<CODE>`, and the
-page staying honest while invites are unreleased: no gift, no bench, no code
-box promised.
+page staying honest: one gift line, shown only with a good code and naming no
+numbers, and no bench or code box promised.
 
 ### `reader-hardening.test.js` — what was added when the viewer was tightened
 
@@ -183,8 +183,7 @@ the book scene replaced on 2026-09-08), and neither the
    script nor the `onerror` executed — the script's text became inert page
    text (the sanitizer's documented "keep the words, drop the wrapper"
    behavior) and the image vanished entirely. Both book and blueprint
-   renderers were also checked at desktop, tablet, and mobile widths; see the
-   session's completion report for the full list of what was exercised.
+   renderers were also checked at desktop, tablet, and mobile widths.
 
 If this repo ever adds real browser automation for CI, that is where a
 fixture-parity suite (feeding the exact contract shapes from

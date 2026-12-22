@@ -17,11 +17,10 @@ AGENTS.md
 .worktrees/
 
 # ── machine-local, not part of the site ──────────────────────────────────
-# There is no package.json here and there must never be one (see CLAUDE.md),
-# so a lockfile can only be the residue of a stray `npm install` or of running
-# tools/make-icons.mjs. Ignored rather than committed, because committing it
-# would be the first half of exactly the version carrier this repo refuses to
-# grow.
+# package.json only names the local preview command. This repo has no
+# dependencies and must not gain any, so a lockfile can only be the residue of
+# a stray `npm install` or of running tools/make-icons.mjs. Ignored rather than
+# committed.
 package-lock.json
 node_modules/
 

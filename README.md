@@ -2,15 +2,14 @@
 
 The public site for **Makullveny**, a free, local-first study app for students:
 a desktop app for Windows, macOS and Linux, and an iPhone app on the App Store
-(https://apps.apple.com/app/id6822058954, live since 2026-11-19). No build step,
-published from the repository root through GitHub Pages.
+(https://apps.apple.com/app/id6822058954, live since 2026-11-19). It is live at
+https://www.makullveny.com.
+
+GitHub Pages serves the root of `main` with no build step in between, so **a push to
+`main` publishes the site**. Pushing any other branch publishes nothing.
 
 This repo deliberately does **not** contain the Makullveny app source.
 It is the marketing site and nothing else, so everything here is safe to read.
-
-Expected URL once Pages has deployed:
-
-`https://tdg-org.github.io/makullveny-site/`
 
 ## The pages
 
@@ -26,8 +25,8 @@ Expected URL once Pages has deployed:
 | `profile/` | A student's profile at `/profile/<username>` (the canonical address; `404.html` routes it, and old `/u/#<token>` links land on it too), with Add friend for a signed-in visitor |
 | `guide/` | A shared Study Guide, `/guide/#<token>` (`/guide/<token>` is moved there by `404.html`): the guide drawn as a book, then Learn (with a part's timeline, and an "Explain it simpler" switch when the guide has plain words), Cards, Quiz, Mix-ups and Memorize, free with no account (progress stays in this browser). The author top left, the signed-in visitor top right; **Save to my guides** asks for the password once and posts it with the save to ONE keyless edge function, `mak-guide` (the app repo's `supabase/functions/mak-guide`), which keeps no session. `?demo=1` shows the Story of Ruth sample (`guide/demo.js`, stripped by the server's own allow-list). Live since 2026-12-16 |
 | `checkout/` | The return page a completed purchase lands on |
-| `i/` | A friend's invite, `/i/#<CODE>` (the app's `src/friendInviteModel.js` `inviteUrl`; `/i/<CODE>` is moved there by `404.html`): the code big, the App Store first, then a computer, and `makullveny://invite/<CODE>` for someone who has the app. Invites are not in a released build yet, so it promises no gift and no code box; the app writes this address into a message only once its `SITE_PAGE_LIVE` is flipped |
-| `room/` | A Study Place's guest door, `/room/#<token>`: someone with no account picks a name and one of seven faces and sits in a Study Team's session. No free text after joining. `?demo=1` shows it with sample people (`&view=room`, `&view=end`, `&place=<key>`, `&endless=1`, `&people=<n>`). `room/studyPlaces.js` and `room/teamNameCheck.js` are byte-for-byte copies of the app's `src/` files. It posts `{ verb, ... }` to ONE keyless edge function, `mak-room` (`verify_jwt` off, like `mak-share` for `read/`; the app repo's `supabase/functions/mak-room`), and never sends an `apikey` or `Authorization` header: `room/config.js` holds that address and no key. **Not live until `mak-room` is deployed** (until then the page says "This room is not open any more.") On an iPhone or iPad the door also offers **Open in the Makullveny app** (`makullveny://room/<token>`, tried only when pressed; after 1.5 s with the page still in view one line says "Don't have the app? Join right here."). `.well-known/apple-app-site-association` claims `/room/*` for the app's universal links, which do nothing until the app ships the Associated Domains entitlement (`tests/app-site-association.test.js`) |
+| `i/` | A friend's invite, `/i/#<CODE>` (the app's `src/friendInviteModel.js` `inviteUrl`; `/i/<CODE>` is moved there by `404.html`): the code big, the App Store first, then a computer, and `makullveny://invite/<CODE>` for someone who has the app. One gift line shows, only with a good code, and names no numbers, because the server owns them. The page promises no bench and no code box |
+| `room/` | A Study Place's guest door, `/room/#<token>`: someone with no account picks a name and one of seven faces and sits in a Study Team's session. No free text after joining. `?demo=1` shows it with sample people (`&view=room`, `&view=end`, `&place=<key>`, `&endless=1`, `&people=<n>`). `room/studyPlaces.js` and `room/teamNameCheck.js` are byte-for-byte copies of the app's `src/` files. It posts `{ verb, ... }` to ONE keyless edge function, `mak-room` (`verify_jwt` off, like `mak-share` for `read/`; the app repo's `supabase/functions/mak-room`), and never sends an `apikey` or `Authorization` header: `room/config.js` holds that address and no key. When `mak-room` does not answer, the page says "This room is not open any more." On an iPhone or iPad the door also offers **Open in the Makullveny app** (`makullveny://room/<token>`, tried only when pressed; after 1.5 s with the page still in view one line says "Don't have the app? Join right here."). `.well-known/apple-app-site-association` claims `/room/*` for the app's universal links, which do nothing until the app ships the Associated Domains entitlement (`tests/app-site-association.test.js`) |
 
 ## Search and share cards
 
@@ -44,7 +43,7 @@ hand. `robots.txt` welcomes everything but the site's own `design/`,
 read that. `llms.txt` is the plain summary for AI answers. A new public page
 goes in the sitemap and in `tests/seo.test.js`, which checks all of it.
 
-## How the three pages are made
+## How the four built pages are made
 
 The pages were designed on a Claude Design canvas, and their sources are the
 artboards in `design/` — ordinary HTML wrapped in the canvas's own
@@ -71,27 +70,30 @@ bar's ground, and the download controls that light the first-launch panel. None
 of it is needed to *read* the site: with that file blocked every picture, every
 word and every link still works.
 
-**The Home button** (the cross at the end of the brand, on all three pages) is
+**The Home button** (the cross at the end of the brand, on all four built pages) is
 the TDG site's own flourish: pressed, the cross turns into a sword and a
 sparkle writes *Jesus Loves You*, then runs home again. Its look is
-`bless.css`, a byte-for-byte copy of the blessing block in TDG-Site's
-`src/components/Nav.css` behind a short adapter that supplies TDG's dark-theme
-colours and its Cormorant Garamond words; its press logic is section 7 of
-`site.js`. Change it on the TDG side and copy it here, so the two buttons stay
-indistinguishable. Every moving part runs on the compositor (152 animations,
-none on the main thread). On the two subpages the brand is a page load, so the
+`bless.css`: a byte-for-byte copy of the blessing block in TDG-Site's
+`src/components/Nav.css`, marked off by comments, behind a short adapter that supplies
+TDG's dark-theme colours and its Cormorant Garamond words (the rules after the copy
+are this site's own). Its press logic is section 7 of `site.js`. Change the copied
+block on the TDG side and copy it here, so the two buttons stay indistinguishable. Every moving part runs on the compositor (152 animations,
+none on the main thread). On the three subpages the brand is a page load, so the
 press leaves a note and the flourish plays when the front page arrives.
 
 Screenshots live in `assets/site/`, and the scene art they sit on is in
 `assets/scenes/`. They are real captures of the app, re-shot by
 `tools/capture-app-shots.mjs` and `tools/capture-social-shots.mjs` (both drive
 the real app over CDP in a throwaway demo profile; `tools/demo-lived-in.mjs`
-gives that student a few weeks of Lock Ins and flowers). Point them at an app
-checkout with `MAK_APP=...`, and at a trial folder with `MAK_SHOTS_OUT=...`.
+gives that student a few weeks of Lock Ins and flowers). Always point them at the
+app's working copy with `MAK_APP=...`: left out, these two use the folder next to
+this one, which can be an old clone. Choose a trial folder with `MAK_SHOTS_OUT=...`.
 
-`updates/updates-data.js` is the only file a new release needs: push one entry
-onto `window.MAKULLVENY_UPDATES` and both the archive and the three cards on the
-front page follow it.
+A new release needs two things: one entry added at the top of
+`window.MAKULLVENY_UPDATES` in `updates/updates-data.js`, which the archive and the
+front page both read, and `node tools/refresh-known-release.mjs`, which moves the
+direct download files on. `tests/iphone.test.js` pins the newest desktop version, so
+it moves too.
 
 ## Accounts from the website
 
