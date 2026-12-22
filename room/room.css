@@ -249,7 +249,8 @@ h1:focus, h2:focus { outline: none; }
 .rm-ghost--small { min-height: 44px; padding: 0 18px; }
 /* The quiet "Maybe later" answers a hover (self-check, 2026-12-19). */
 .rm-btn:active:not(:disabled) { filter: brightness(0.96); }
-.rm-linkbtn:hover, .rm-linkbtn:active { color: var(--ink); }
+.rm-linkbtn:hover { color: var(--ink); }
+.rm-linkbtn:active { color: var(--ink); }
 .rm-soft { color: var(--muted); font-size: 14.5px; text-underline-offset: 3px; }
 .rm-linkbtn {
   min-height: 44px;
