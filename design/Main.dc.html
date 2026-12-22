@@ -165,8 +165,8 @@
        the hero's own lamplight runs straight up behind it. The moment the page
        moves, a brown fade comes in UNDER the links and dies out before the
        bottom of the bar, so there is no line anywhere: the ground for the text
-       simply gets darker toward the top. The blur is masked with the same
-       ramp, or it would end in a visible seam of its own. */
+       simply gets darker toward the top. There is no
+       live blur: it had to be worked out again on every frame of a scroll. */
     /* THE BAR'S GUTTER IS THE PAGE'S GUTTER. It used to be a flat 130px, which
        is exactly what (1440 - 1180) / 2 comes to -- the wrap's own margin at
        the width this was drawn on. Written as the same sum it stays aligned
@@ -176,8 +176,8 @@
       padding:18px calc((100% - min(1180px, 100% - 48px)) / 2) 30px;
       margin-bottom:-12px; border:0; background:none; box-shadow:none; }
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-      background:linear-gradient(180deg, rgba(22,15,10,.97) 0%, rgba(22,15,10,.9) 34%,
-                                         rgba(22,15,10,.6) 64%, rgba(22,15,10,.22) 84%, transparent 100%);
+      background:linear-gradient(180deg, rgba(22,15,10,.985) 0%, rgba(22,15,10,.96) 48%,
+                                         rgba(22,15,10,.72) 70%, rgba(22,15,10,.26) 88%, transparent 100%);
       opacity:0; transition:opacity .5s cubic-bezier(.2,.8,.3,1); }
     .topbar.is-stuck::before { opacity:1; }
     /* Legible over the hero art before the fade has arrived. */
