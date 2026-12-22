@@ -260,10 +260,11 @@
     /* the row sprouts as it is scrolled to; the flowers are there either way */
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion:no-preference) {
-        .garden > label img { animation:sprout linear both; animation-timeline:view(); animation-range:entry 0% cover 34%; }
+        .garden > label img { animation:sprout linear both; animation-timeline:view();
+          animation-range:entry calc(var(--i) * 7%) cover calc(14% + var(--i) * 1.6%); }
       }
     }
-    @keyframes sprout { from { transform:scale(.3) rotate(-7deg); } 70% { transform:scale(1.04) rotate(1deg); } to { transform:none; } }
+    @keyframes sprout { from { transform:scale(.55) rotate(-6deg); } }
 
     .keep { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:52px; align-items:center; margin-top:44px; }
 
@@ -444,6 +445,8 @@
       .check { padding:16px; }
       footer { padding:28px 16px 24px; }
     }
+    /* at 320, "Uncommon" and "Legendary" need the whole column */
+    @media (max-width:360px) { .rarity span { font-size:9.5px; margin:0; } }
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after { animation:none !important; transition:none !important; }
     }
@@ -549,70 +552,70 @@
       <fieldset class="garden">
         <legend>Pick a flower</legend>
         <input class="pick" type="radio" name="flower" id="fl-1">
-        <label for="fl-1"><img src="../assets/site/fl-lantern-bud.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Lantern Bud</b><i>30 min</i></label>
+        <label for="fl-1" style="--i:0"><img src="../assets/site/fl-lantern-bud.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Lantern Bud</b><i>30 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-lantern-bud.webp" alt="Lantern Bud, a small glowing bud" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-kindred-lantern.webp" alt="Kindred Lantern, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Lantern Bud</h4><p class="when">30 minutes &middot; Common</p><p>Glows like a desk lamp left on. With a friend, a <b>Kindred Lantern</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-2">
-        <label for="fl-2"><img src="../assets/site/fl-cabin-clover.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Cabin Clover</b><i>40 min</i></label>
+        <label for="fl-2" style="--i:1"><img src="../assets/site/fl-cabin-clover.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Cabin Clover</b><i>40 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-cabin-clover.webp" alt="Cabin Clover, snow-dusted clover" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-hearth-clover.webp" alt="Hearth Clover, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Cabin Clover</h4><p class="when">40 minutes &middot; Common</p><p>From the cabin&rsquo;s front step. With a friend, a <b>Hearth Clover</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-3">
-        <label for="fl-3"><img src="../assets/site/fl-blossom-bell.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Blossom Bell</b><i>50 min</i></label>
+        <label for="fl-3" style="--i:2"><img src="../assets/site/fl-blossom-bell.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Blossom Bell</b><i>50 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-blossom-bell.webp" alt="Blossom Bell, pink nodding bells" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-duet-bell.webp" alt="Duet Bell, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Blossom Bell</h4><p class="when">50 minutes &middot; Uncommon</p><p>Nods when the work is done. With a friend, a <b>Duet Bell</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-4">
-        <label for="fl-4"><img src="../assets/site/fl-cotton-puff.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Cotton Puff</b><i>1 hr</i></label>
+        <label for="fl-4" style="--i:3"><img src="../assets/site/fl-cotton-puff.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Cotton Puff</b><i>1 hr</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-cotton-puff.webp" alt="Cotton Puff, round soft blooms" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-sugarcloud-puff.webp" alt="Sugarcloud Puff, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Cotton Puff</h4><p class="when">1 hour &middot; Uncommon</p><p>Round, soft and a little sweet. With a friend, a <b>Sugarcloud Puff</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-5" checked>
-        <label for="fl-5"><img src="../assets/site/fl-rainy-day-iris.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Rainy Day Iris</b><i>70 min</i></label>
+        <label for="fl-5" style="--i:4"><img src="../assets/site/fl-rainy-day-iris.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Rainy Day Iris</b><i>70 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-rainy-day-iris.webp" alt="Rainy Day Iris, a blue iris with raindrops" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-umbrella-iris.webp" alt="Umbrella Iris, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Rainy Day Iris</h4><p class="when">70 minutes &middot; Rare</p><p>Grown to rain on the caf&eacute; window. With a friend, an <b>Umbrella Iris</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-6">
-        <label for="fl-6"><img src="../assets/site/fl-stargazer-lily.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Stargazer Lily</b><i>80 min</i></label>
+        <label for="fl-6" style="--i:5"><img src="../assets/site/fl-stargazer-lily.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Stargazer Lily</b><i>80 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-stargazer-lily.webp" alt="Stargazer Lily, an open lily" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-constellation-lily.webp" alt="Constellation Lily, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Stargazer Lily</h4><p class="when">80 minutes &middot; Rare</p><p>Open to the whole sky. With a friend, a <b>Constellation Lily</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-7">
-        <label for="fl-7"><img src="../assets/site/fl-inkwell-rose.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Inkwell Rose</b><i>90 min</i></label>
+        <label for="fl-7" style="--i:6"><img src="../assets/site/fl-inkwell-rose.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Inkwell Rose</b><i>90 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-inkwell-rose.webp" alt="Inkwell Rose, a dark rose edged in ivory" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-penpal-rose.webp" alt="Pen Pal Rose, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Inkwell Rose</h4><p class="when">90 minutes &middot; Epic</p><p>Dark as fresh ink. With a friend, a <b>Pen Pal Rose</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-8">
-        <label for="fl-8"><img src="../assets/site/fl-aurora-tulip.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Aurora Tulip</b><i>100 min</i></label>
+        <label for="fl-8" style="--i:7"><img src="../assets/site/fl-aurora-tulip.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Aurora Tulip</b><i>100 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-aurora-tulip.webp" alt="Aurora Tulip, tulips in shifting northern-light colours" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-aurora-duet.webp" alt="Aurora Duet, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Aurora Tulip</h4><p class="when">100 minutes &middot; Epic</p><p>Shifts like the northern lights. With a friend, an <b>Aurora Duet</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-9">
-        <label for="fl-9"><img src="../assets/site/fl-eden-heartbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Eden Heartbloom</b><i>110 min</i></label>
+        <label for="fl-9" style="--i:8"><img src="../assets/site/fl-eden-heartbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Eden Heartbloom</b><i>110 min</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-eden-heartbloom.webp" alt="Eden Heartbloom, a heart-shaped bloom" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-kindred-heartbloom.webp" alt="Kindred Heartbloom, its Together twin" width="320" height="320" loading="lazy" decoding="async">
           <div><h4>Eden Heartbloom</h4><p class="when">110 minutes &middot; Legendary</p><p>With fireflies for company. With a friend, a <b>Kindred Heartbloom</b> grows too.</p></div>
         </div>
         <input class="pick" type="radio" name="flower" id="fl-10">
-        <label for="fl-10"><img src="../assets/site/fl-andromeda-starbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Andromeda Starbloom</b><i>2 hr</i></label>
+        <label for="fl-10" style="--i:9"><img src="../assets/site/fl-andromeda-starbloom.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Andromeda Starbloom</b><i>2 hr</i></label>
         <div class="panel bed">
           <img class="bloom" src="../assets/site/fl-andromeda-starbloom.webp" alt="Andromeda Starbloom, violet star-flecked blooms" width="320" height="320" loading="lazy" decoding="async">
           <img class="twin" src="../assets/site/fl-binary-starbloom.webp" alt="Binary Starbloom, its Together twin" width="320" height="320" loading="lazy" decoding="async">
