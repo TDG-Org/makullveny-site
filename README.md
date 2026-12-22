@@ -16,7 +16,7 @@ Expected URL once Pages has deployed:
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The front page, in the order that matters: hero, Selah (the world your study time builds, and its flower Collection), Lock In, Canvas sync and the daily plan, Friends (who is out of class, free time, Study Teams, studying together, sharing classes), then the iPhone app (its own section, real iPhone captures in a phone drawn in CSS), the extras, the rooms, faith, download (the App Store first, then the desktop steps), and the three most recent releases |
+| `index.html` | The front page, short on purpose, in the order that matters: hero, Selah (a clearing that holds still while the scroll grows it from book shack to library to night), Lock In, the day planned from one calendar link, Friends, the iPhone app, what is free and private, the download (the App Store first, then the desktop steps) and who makes it |
 | `features/` | Every app and tool, with its pictures: Library Desk, Study Hall, Import Desk (and a photo into cards), Flashcards, File Workshop, Cloud Backpack, Typing Trials, Calculator and the radio |
 | `themes/` | The room-by-room browser (ten rooms; the six Candle rooms in the Theme Market's own captures) and the Illustrated bundle |
 | `account/` | Make a TDG account from the website -- the same account the app uses (see below) |
@@ -189,7 +189,25 @@ exactly the next section's start colour, with a light bleed crossing it. No hard
 edges, no wave paths.
 
 Type is **Lora** and **Manrope**, both already shipped in the app's own
-`assets/fonts/`.
+`assets/fonts/`. The site serves its own trimmed copies (see Speed).
+
+`design/BLUEPRINT.md` is the plan the pages are held to: the look, the words,
+and the size each page may be.
+
+## Speed
+
+Everything here is generated on a Mac and committed; no build runs on GitHub.
+
+```bash
+python3 tools/make-fonts.py                       # Lora and Manrope as woff2, only the letters the site uses
+node tools/make-images.mjs                        # every picture at 480, 800, 1200 and 1600 wide, for srcset
+node tools/make-selah-scene.mjs                   # the front page's clearing, from the app's own Selah art
+node tools/measure-site.mjs home --view=d,m       # weight, layout shift and frame times, with the server running
+```
+
+Run `make-images.mjs` after adding a picture to `assets/site/`, then the build,
+which writes the `srcset`. A picture the first screen does not show waits
+(`loading="lazy"` or `data-src`), and motion off screen rests (`.is-away`).
 
 ## Scenic art
 

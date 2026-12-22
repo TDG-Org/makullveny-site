@@ -292,7 +292,9 @@
         var r = marks[k].getBoundingClientRect();
         var top = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
         var first = window.scrollY + scene.getBoundingClientRect().top;
-        window.scrollTo({ top: Math.max(first, top), behavior: reduce ? "auto" : "smooth" });
+        // never past the point where the held scene starts to leave
+        var last = first + scene.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: Math.min(last, Math.max(first, top)), behavior: reduce ? "auto" : "smooth" });
       });
     });
   })();
