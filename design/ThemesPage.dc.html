@@ -214,6 +214,8 @@
     .rooms-page:not(.is-js):has(#r16:checked) .l16,
     .rooms-page:not(.is-js):has(#r17:checked) .l17,
     .rooms-page.is-js .light i.is-shown { opacity:1; }
+    /* a browser too old for :has(), with scripts off, still gets a room */
+    @supports not selector(:has(*)) { .rooms-page:not(.is-js) .p2 { display:block; opacity:1; } }
     /* themes.js adds is-live after the first paint, so nothing fades on load */
     .rooms-page.is-live .panel { transition:opacity .16s ease, display .16s allow-discrete; }
     .rooms-page.is-live .panel.is-shown { transition:opacity .48s var(--ease) .06s, display .48s allow-discrete; }
@@ -286,7 +288,7 @@
       .shelf::-webkit-scrollbar { display:none; }
       .bundle { flex:none; }
       /* each bundle's name stays in view while its windows are swiped past */
-      .bundle-name { position:sticky; left:24px; width:max-content; max-width:100%; white-space:nowrap; overflow:hidden; margin-bottom:9px; }
+      .bundle-name { position:sticky; left:0; width:max-content; max-width:100%; white-space:nowrap; overflow:hidden; margin-bottom:9px; }
       .windows { display:flex; gap:4px; }
       .w { flex-direction:column; gap:7px; width:72px; padding:6px 2px 5px; text-align:center; scroll-snap-align:start; }
       .pane { width:54px; }
@@ -296,7 +298,6 @@
     @media (max-width:560px) {
       .wrap { width:calc(100% - 32px); }
       .shelf { margin-inline:-16px; padding-inline:16px; scroll-padding-inline:16px; }
-      .bundle-name { left:16px; }
       .plate { display:block; margin-top:16px; }
       .plate h2 { font-size:27px; }
       .price { margin-top:6px; }
