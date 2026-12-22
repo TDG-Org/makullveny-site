@@ -387,7 +387,7 @@
       var only = el("a", "gd-person gd-made-only");
       only.href = DOWNLOAD_HREF;
       var mark = el("img", "gd-made-mark");
-      mark.src = "../assets/site/mark.webp";
+      mark.src = "../assets/site/mark-96.webp";
       mark.alt = "";
       mark.width = 30;
       mark.height = 30;

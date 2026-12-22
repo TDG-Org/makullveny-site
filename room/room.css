@@ -14,8 +14,8 @@
   away, and nothing is wider than the screen.
 */
 
-@font-face { font-family: "Lora"; src: url("../assets/site/fonts/lora/Lora-VariableFont_wght.ttf") format("truetype"); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Manrope"; src: url("../assets/site/fonts/manrope/Manrope-VariableFont_wght.ttf") format("truetype"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Lora"; src: url("../assets/site/fonts/lora.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("../assets/site/fonts/manrope.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 
 :root {
   color-scheme: dark;

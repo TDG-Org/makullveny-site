@@ -37,9 +37,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#100d0a">
     <link rel="manifest" href="../site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500&display=swap">
+    <link rel="preload" as="font" type="font/woff2" href="../assets/site/fonts/manrope.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="../assets/site/fonts/lora.woff2" crossorigin>
+    <style>
+      @font-face { font-family:"Lora"; src:url("../assets/site/fonts/lora.woff2") format("woff2"); font-weight:400 700; font-style:normal; font-display:swap; }
+      @font-face { font-family:"Lora"; src:url("../assets/site/fonts/lora-italic.woff2") format("woff2"); font-weight:400 700; font-style:italic; font-display:swap; }
+      @font-face { font-family:"Manrope"; src:url("../assets/site/fonts/manrope.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; }
+      /* site.js marks a [data-ambient] section that is off the screen */
+      .is-away, .is-away *, .is-away::before, .is-away::after, .is-away *::before, .is-away *::after { animation-play-state:paused !important; }
+    </style>
     <link rel="stylesheet" href="../bless.css">
     <link rel="stylesheet" href="../account/me.css">
     <style>
@@ -326,7 +332,7 @@
     <a class="skip" href="#top">Skip to the page</a>
   <header class="topbar">
     <a class="brand" href="../#top" aria-label="Makullveny — back to the front page">
-        <span class="brand-mark"><img src="../assets/site/mark.webp" alt="" width="30" height="30"></span>
+        <span class="brand-mark"><img src="../assets/site/mark-96.webp" alt="" width="30" height="30"></span>
         <span class="brand-name">Makullveny</span>
         <span class="nav__markwrap" aria-label="The Disciples of God" role="img" title="TDG">
           <span class="nav__mark"><span class="nav__mark-body"><i class="nav__mark-bar"></i><i class="nav__mark-bar"></i></span></span>

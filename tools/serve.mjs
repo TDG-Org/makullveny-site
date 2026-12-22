@@ -15,10 +15,14 @@ const mimeTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
+  ".jpg": "image/jpeg",
+  ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ttf": "font/ttf",
+  ".webm": "video/webm",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 

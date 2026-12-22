@@ -56,7 +56,33 @@
     var i = 0;
     var timer;
 
+    // The page ships only the first picture. The rest are named in data-src and
+    // fetched one ahead of the reader; a slide is turned to once it can be
+    // drawn, so a slow line never shows an empty window.
+    function fetchSlide(n) {
+      var el = slides[((n % slides.length) + slides.length) % slides.length];
+      if (el.hasAttribute("data-srcset")) {
+        el.srcset = el.getAttribute("data-srcset");
+        el.removeAttribute("data-srcset");
+      }
+      if (el.hasAttribute("data-src")) {
+        el.src = el.getAttribute("data-src");
+        el.removeAttribute("data-src");
+      }
+      return el;
+    }
+    var asked = 0;
     function show(n) {
+      var el = fetchSlide(n);
+      var turn = ++asked;
+      var go = function () {
+        if (turn !== asked) return;
+        paint(n);
+      };
+      if (el.complete || !el.decode) go();
+      else el.decode().then(go, go);
+    }
+    function paint(n) {
       i = ((n % slides.length) + slides.length) % slides.length;
       slides.forEach(function (el, k) {
         el.style.opacity = k === i ? "1" : "0";
@@ -73,11 +99,26 @@
       });
       if (title) title.textContent = TITLES[i] || "";
     }
+    // It holds still while it is being looked at closely (a pointer on it, the
+    // keyboard in it) and while it is off the screen or in a hidden tab.
+    var held = false;
+    var away = false;
     function start() {
       clearInterval(timer);
+      if (reduce) return;
       timer = setInterval(function () {
-        show(i + 1);
+        if (!held && !away && !document.hidden) show(i + 1);
       }, 6000);
+    }
+    var frame = stage.closest(".stage") || stage;
+    frame.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") held = true; });
+    frame.addEventListener("pointerleave", function () { held = false; });
+    frame.addEventListener("focusin", function () { held = true; });
+    frame.addEventListener("focusout", function () { held = false; });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        away = !entries[entries.length - 1].isIntersecting;
+      }).observe(frame);
     }
     dots.forEach(function (el, k) {
       el.addEventListener("click", function () {
@@ -111,8 +152,11 @@
       show(i + (dx < 0 ? 1 : -1));
       if (!reduce) start();
     }, { passive: true });
-    show(0);
-    if (!reduce) start();
+    paint(0);
+    start();
+    // the next picture, once the page itself has everything it needs
+    if (document.readyState === "complete") fetchSlide(1);
+    else window.addEventListener("load", function () { fetchSlide(1); });
   })();
 
   // ── 1b. the Lock In loop ──────────────────────────────────────────────────
@@ -171,7 +215,8 @@
         img = rotator.querySelector(".rot[data-current]") || img;
       }
       e.preventDefault();
-      shot.src = img.currentSrc || img.src;
+      // the original, not the small copy the page is showing
+      shot.src = img.src || img.currentSrc;
       shot.alt = img.alt || "";
       shot.hidden = false;
       box.hidden = false;
@@ -179,6 +224,21 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
     });
+  })();
+
+  // ── ambient motion rests when nobody can see it ───────────────────────────
+  // The drifting art runs forever, and off the screen it still costs a frame's
+  // work and a laptop's battery. A section marked data-ambient (or the download scene) gets .is-away
+  // while it is out of view, and the CSS pauses everything inside it.
+  (function () {
+    var parts = document.querySelectorAll("[data-ambient], .download");
+    if (!parts.length || !("IntersectionObserver" in window)) return;
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle("is-away", !e.isIntersecting);
+      });
+    }, { rootMargin: "120px" });
+    [].forEach.call(parts, function (el) { watch.observe(el); });
   })();
 
   // ── 5. the top bar ────────────────────────────────────────────────────────
@@ -279,6 +339,15 @@
       });
       return;
     }
+
+    // The words' own face, asked for once the page is done loading, and only
+    // the letters the three words use.
+    window.addEventListener("load", function () {
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&text=JesuLovY&display=swap";
+      document.head.appendChild(link);
+    });
 
     var BLESSING = ["Jesus", "Loves", "You"];
     // Nav.tsx's numbers, which bless.css's clock is written against.
@@ -1031,12 +1100,11 @@
       requestAnimationFrame(function () {
         ticking = false;
         var h = window.innerHeight || 800;
-        [].forEach.call(bands, function (band) {
-          var r = band.getBoundingClientRect();
-          band.style.setProperty(
-            "--p",
-            ((1 - (r.top + r.height / 2) / h) * 90).toFixed(1) + "px"
-          );
+        var rects = [].map.call(bands, function (band) { return band.getBoundingClientRect(); });
+        [].forEach.call(bands, function (band, k) {
+          var r = rects[k];
+          if (r.bottom < -200 || r.top > h + 200) return;
+          band.style.setProperty("--p", ((1 - (r.top + r.height / 2) / h) * 90).toFixed(1) + "px");
         });
       });
     }
@@ -1084,7 +1152,9 @@
           seen.unobserve(entry.target);
         });
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.06 }
+      // The box reaches far above the screen, so a card the reader jumped past
+      // (a link, the End key) counts as seen: no blanks on the way back up.
+      { rootMargin: "100000px 0px -10% 0px", threshold: 0.06 }
     );
     [].forEach.call(all, function (el) {
       // anything already on screen plays now, not on a scroll nobody makes

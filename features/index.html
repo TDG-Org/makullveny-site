@@ -37,9 +37,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#100d0a">
     <link rel="manifest" href="../site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500&display=swap">
+    <link rel="preload" as="font" type="font/woff2" href="../assets/site/fonts/manrope.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="../assets/site/fonts/lora.woff2" crossorigin>
+    <style>
+      @font-face { font-family:"Lora"; src:url("../assets/site/fonts/lora.woff2") format("woff2"); font-weight:400 700; font-style:normal; font-display:swap; }
+      @font-face { font-family:"Lora"; src:url("../assets/site/fonts/lora-italic.woff2") format("woff2"); font-weight:400 700; font-style:italic; font-display:swap; }
+      @font-face { font-family:"Manrope"; src:url("../assets/site/fonts/manrope.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; }
+      /* site.js marks a [data-ambient] section that is off the screen */
+      .is-away, .is-away *, .is-away::before, .is-away::after, .is-away *::before, .is-away *::after { animation-play-state:paused !important; }
+    </style>
     <link rel="stylesheet" href="../bless.css">
     <link rel="stylesheet" href="../account/me.css">
     <style>
@@ -1612,7 +1618,7 @@
   <a class="skip" href="#top">Skip to the page</a>
   <header class="topbar">
     <a class="brand" href="../#top" aria-label="Makullveny — back to the front page">
-        <span class="brand-mark"><img src="../assets/site/mark.webp" alt="" width="30" height="30"></span>
+        <span class="brand-mark"><img src="../assets/site/mark-96.webp" alt="" width="30" height="30"></span>
         <span class="brand-name">Makullveny</span>
         <span class="nav__markwrap" aria-label="The Disciples of God" role="img" title="TDG">
           <span class="nav__mark"><span class="nav__mark-body"><i class="nav__mark-bar"></i><i class="nav__mark-bar"></i></span></span>
@@ -1716,12 +1722,12 @@
           <div class="show-art">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Classes — Courses</span></div>
-              <img src="../assets/site/sh-courses.jpg" alt="Classes, the Courses tab: 6 classes, a Your week strip, and the Fall 2026 classes each with its days and times, its next due item and what is still to do, one ending in 35 minutes" width="2120" height="1340" loading="lazy" decoding="async">
+              <img srcset="../assets/site/r/sh-courses-480.webp 480w, ../assets/site/r/sh-courses-800.webp 800w, ../assets/site/r/sh-courses-1200.webp 1200w, ../assets/site/r/sh-courses-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/sh-courses.jpg" alt="Classes, the Courses tab: 6 classes, a Your week strip, and the Fall 2026 classes each with its days and times, its next due item and what is still to do, one ending in 35 minutes" width="2120" height="1340" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="sh-tabs" style="grid-template-columns:minmax(0,1fr)">
             <figure>
-              <div class="win"><img src="../assets/site/sh-calendar.jpg" alt="Classes, the Calendar tab: the week of September 28 with due chips along the top, coloured class blocks, a study group event, and a Today panel with Lock In buttons" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <div class="win"><img srcset="../assets/site/r/sh-calendar-480.webp 480w, ../assets/site/r/sh-calendar-800.webp 800w, ../assets/site/r/sh-calendar-1200.webp 1200w, ../assets/site/r/sh-calendar-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/sh-calendar.jpg" alt="Classes, the Calendar tab: the week of September 28 with due chips along the top, coloured class blocks, a study group event, and a Today panel with Lock In buttons" width="2120" height="1340" loading="lazy" decoding="async"></div>
               <figcaption>Calendar &mdash; classes and deadlines on one week, with today beside it</figcaption>
             </figure>
           </div>
@@ -1733,7 +1739,7 @@
           <div class="show-art">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Lock In</span></div>
-              <img src="../assets/site/lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async" style="max-height:620px;object-fit:cover;object-position:top">
+              <img srcset="../assets/site/r/lockin-window-480.webp 480w, ../assets/site/r/lockin-window-800.webp 800w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async" style="max-height:620px;object-fit:cover;object-position:top">
             </div>
           </div>
         </div>
@@ -1766,12 +1772,12 @@
           <div class="show-art">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Selah: Study Grounds · golden hour</span></div>
-              <img src="../assets/site/hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines, villagers out on the meadow, the Ready to Focus timer at 25:00 and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async">
+              <img srcset="../assets/site/r/hero-selah-am-480.webp 480w, ../assets/site/r/hero-selah-am-800.webp 800w, ../assets/site/r/hero-selah-am-1200.webp 1200w, ../assets/site/r/hero-selah-am-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines, villagers out on the meadow, the Ready to Focus timer at 25:00 and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="sh-tabs" style="grid-template-columns:minmax(0,1fr)">
             <figure>
-              <div class="win"><img src="../assets/site/selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers and 5 of 10 kinds found, the kinds from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <div class="win"><img srcset="../assets/site/r/selah-collection-480.webp 480w, ../assets/site/r/selah-collection-800.webp 800w, ../assets/site/r/selah-collection-1200.webp 1200w, ../assets/site/r/selah-collection-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers and 5 of 10 kinds found, the kinds from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
               <figcaption>Your collection &mdash; every flower is a Lock In you finished</figcaption>
             </figure>
           </div>
@@ -1783,7 +1789,7 @@
           <div class="show-art">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Makullveny — Friends</span></div>
-              <img src="../assets/site/friends.jpg" alt="The Makullveny dashboard with the Friends sheet open: six friend cards, each tinted in that friend's own app theme, and your own @username and status underneath" width="1600" height="1120" loading="lazy" decoding="async">
+              <img srcset="../assets/site/r/friends-480.webp 480w, ../assets/site/r/friends-800.webp 800w, ../assets/site/r/friends-1200.webp 1200w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/friends.jpg" alt="The Makullveny dashboard with the Friends sheet open: six friend cards, each tinted in that friend's own app theme, and your own @username and status underneath" width="1600" height="1120" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
@@ -1819,10 +1825,10 @@
         </p>
       </div>
       <div class="selah-shot rv rv-p" style="--d:.24s">
-        <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="../assets/site/hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines under the mountains, villagers out on the meadow, the Ready to Focus timer at 25:00 with its lengths, level 14, and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async"></div>
+        <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img srcset="../assets/site/r/hero-selah-am-480.webp 480w, ../assets/site/r/hero-selah-am-800.webp 800w, ../assets/site/r/hero-selah-am-1200.webp 1200w, ../assets/site/r/hero-selah-am-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/hero-selah-am.jpg" alt="Selah: Study Grounds at golden hour: the gold-trimmed library with a royal-blue roof in a clearing of pines under the mountains, villagers out on the meadow, the Ready to Focus timer at 25:00 with its lengths, level 14, and the coin and diamond purse" width="2120" height="1340" loading="lazy" decoding="async"></div>
         <span class="selah-glow" aria-hidden="true"></span>
         <figure class="selah-night rv rv-r" style="--d:.42s">
-          <div class="win"><img src="../assets/site/hero-selah-pm.jpg" alt="The same Selah clearing at night: dark blue peaks, the library's windows lit warm, and villagers still out by the door" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/hero-selah-pm-480.webp 480w, ../assets/site/r/hero-selah-pm-800.webp 800w, ../assets/site/r/hero-selah-pm-1200.webp 1200w, ../assets/site/r/hero-selah-pm-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/hero-selah-pm.jpg" alt="The same Selah clearing at night: dark blue peaks, the library's windows lit warm, and villagers still out by the door" width="2120" height="1340" loading="lazy" decoding="async"></div>
           <figcaption>It turns with the day. Golden hour, midday, dusk, night &mdash; the grounds are lit by the hour you are actually studying in. And with the year: harvest in autumn, snow at Christmas, flowers in spring.</figcaption>
         </figure>
       </div>
@@ -1903,7 +1909,7 @@
           <p>Open the Collection and every flower is a Lock In you finished &mdash; when, and for how long. Lock in with a friend and you both grow a Together flower as well. A month in, it is the clearest picture you will ever have of the work you put in.</p>
         </div>
         <figure class="collect-shot rv rv-r" style="--d:.14s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="../assets/site/selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers, 2 on your base and 41 in storage, 5 of 10 kinds found from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img srcset="../assets/site/r/selah-collection-480.webp 480w, ../assets/site/r/selah-collection-800.webp 800w, ../assets/site/r/selah-collection-1200.webp 1200w, ../assets/site/r/selah-collection-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/selah-collection.jpg" alt="Selah's Collection: every flower is a Lock In you finished, 43 flowers, 2 on your base and 41 in storage, 5 of 10 kinds found from common to legendary, and Recently grown with each Lock In's date and minutes" width="2120" height="1340" loading="lazy" decoding="async"></div>
         </figure>
       </div>
 
@@ -1986,11 +1992,11 @@
       </div>
       <div class="lockin-stage rv rv-r" style="--d:.14s">
         <figure class="lockin-sheet">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><video class="lockin-loop" autoplay muted loop playsinline preload="metadata" poster="../assets/site/lockin-flow.jpg" width="1200" height="1000" data-motion-video aria-label="Lock In in motion: the Lock Pad rises, 45 minutes and real paper are picked, Lock In is pressed, the padlock snaps shut and the small study window appears at the edge and starts counting down"><source src="../assets/site/lockin-flow.webm" type="video/webm"><source src="../assets/site/lockin-flow.mp4" type="video/mp4"><img src="../assets/site/lockin.jpg" alt="The Lock Pad: the goal, what friends see you doing (Studying, Homework, Reading, Writing, Exam prep, Project), 20 to 90 minute lengths with 25 recommended, the class you are in, and Your setup open on where you are working and who sees you are locked in" width="1500" height="1240"></video></div>
+          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><video class="lockin-loop" autoplay muted loop playsinline preload="metadata" poster="../assets/site/lockin-flow.jpg" width="1200" height="1000" data-motion-video aria-label="Lock In in motion: the Lock Pad rises, 45 minutes and real paper are picked, Lock In is pressed, the padlock snaps shut and the small study window appears at the edge and starts counting down"><source src="../assets/site/lockin-flow.webm" type="video/webm"><source src="../assets/site/lockin-flow.mp4" type="video/mp4"><img srcset="../assets/site/r/lockin-480.webp 480w, ../assets/site/r/lockin-800.webp 800w, ../assets/site/r/lockin-1200.webp 1200w, ../assets/site/r/lockin-1500.webp 1500w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lockin.jpg" alt="The Lock Pad: the goal, what friends see you doing (Studying, Homework, Reading, Writing, Exam prep, Project), 20 to 90 minute lengths with 25 recommended, the class you are in, and Your setup open on where you are working and who sees you are locked in" width="1500" height="1240"></video></div>
           <figcaption>Press Lock In, answer the Lock Pad, and the padlock snaps shut. The real app, nine seconds, on a loop.</figcaption>
         </figure>
         <figure class="lockin-window">
-          <div class="win"><img src="../assets/site/lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, Jump to My page, Study Hall, Calculator and Reference, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/lockin-window-480.webp 480w, ../assets/site/r/lockin-window-800.webp 800w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lockin-window.jpg" alt="The study window: Locked In, a candle ring counting 44:56 of 45:00, the task Problem set 4 for CHEM 210 on paper, a +5 min button, Notes and Radio, Jump to My page, Study Hall, Calculator and Reference, the class ending in 34 minutes, and Pause, Later, Discard and Finish" width="800" height="1360" loading="lazy" decoding="async"></div>
           <figcaption>Then this: the study window.</figcaption>
         </figure>
       </div>
@@ -2016,10 +2022,10 @@
       </div>
       <div class="friends-shots plan-shots">
         <figure class="friends-main rv rv-l" style="--d:.1s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="../assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned of 12 h free, the day's classes in place, Problem set 4 fitted into the 2:25 PM gap with a Lock In button and the next gap waiting, and beside it Needs you, each assignment planned into a free gap with Move and Done" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img srcset="../assets/site/r/daily-plan-480.webp 480w, ../assets/site/r/daily-plan-800.webp 800w, ../assets/site/r/daily-plan-1200.webp 1200w, ../assets/site/r/daily-plan-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned of 12 h free, the day's classes in place, Problem set 4 fitted into the 2:25 PM gap with a Lock In button and the next gap waiting, and beside it Needs you, each assignment planned into a free gap with Move and Done" width="2120" height="1340" loading="lazy" decoding="async"></div>
         </figure>
         <figure class="friends-profile rv rv-r" style="--d:.24s">
-          <div class="win"><img src="../assets/site/connect-calendar.jpg" alt="Import Desk, Connect a calendar: You're all set, new assignments show up on their own, the imported class calendar with See my board, Pause and Disconnect, and doors for Canvas, Blackboard, Google Classroom, Google Calendar, Outlook, Moodle, Brightspace and Schoology" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/connect-calendar-480.webp 480w, ../assets/site/r/connect-calendar-800.webp 800w, ../assets/site/r/connect-calendar-1200.webp 1200w, ../assets/site/r/connect-calendar-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/connect-calendar.jpg" alt="Import Desk, Connect a calendar: You're all set, new assignments show up on their own, the imported class calendar with See my board, Pause and Disconnect, and doors for Canvas, Blackboard, Google Classroom, Google Calendar, Outlook, Moodle, Brightspace and Schoology" width="2120" height="1340" loading="lazy" decoding="async"></div>
           <figcaption>One link, and you&rsquo;re all set: new assignments show up on their own. A second school or an online class? Add its link too.</figcaption>
         </figure>
       </div>
@@ -2079,10 +2085,10 @@
 
       <div class="friends-shots">
         <figure class="friends-main rv rv-l" style="--d:.1s">
-          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img src="../assets/site/friend-profile.jpg" alt="A friend's profile beside her week: Priya Nair, @priya_reads, in BIO 110, 4 classes, a wave button, Calendar, Classes and Selah base tiles, her bio and a private note; on the left, Priya's shared week with her classes and the free gaps marked FREE" width="1600" height="1120" loading="lazy" decoding="async"></div>
+          <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span><img srcset="../assets/site/r/friend-profile-480.webp 480w, ../assets/site/r/friend-profile-800.webp 800w, ../assets/site/r/friend-profile-1200.webp 1200w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/friend-profile.jpg" alt="A friend's profile beside her week: Priya Nair, @priya_reads, in BIO 110, 4 classes, a wave button, Calendar, Classes and Selah base tiles, her bio and a private note; on the left, Priya's shared week with her classes and the free gaps marked FREE" width="1600" height="1120" loading="lazy" decoding="async"></div>
         </figure>
         <figure class="friends-profile rv rv-r" style="--d:.24s">
-          <div class="win"><img src="../assets/site/friends-in-class.jpg" alt="Quick Jump with Friends in class beside it: @jonah.w out in 6 minutes, and four friends each in class until a given time" width="1500" height="1000" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/friends-in-class-480.webp 480w, ../assets/site/r/friends-in-class-800.webp 800w, ../assets/site/r/friends-in-class-1200.webp 1200w, ../assets/site/r/friends-in-class-1500.webp 1500w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/friends-in-class.jpg" alt="Quick Jump with Friends in class beside it: @jonah.w out in 6 minutes, and four friends each in class until a given time" width="1500" height="1000" loading="lazy" decoding="async"></div>
           <figcaption>Press &#8984;K: who is in class right now, and who is out in six minutes.</figcaption>
         </figure>
       </div>
@@ -2102,10 +2108,10 @@
           <a class="btn btn-ghost btn-sm" href="../account/">Make a free account</a>
         </div>
         <div class="share-grid rv rv-r" style="--d:.14s">
-          <figure class="share-tile"><div class="win"><img src="../assets/site/share-timetable.jpg" alt="A shared picture of the week: My week, Fall 2026, a Monday to Sunday timetable with one coloured block per class, 6 classes and 17 hours a week" width="2160" height="2740" loading="lazy" decoding="async"></div><figcaption>Timetable</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="../assets/site/share-cards.jpg" alt="A shared picture of My classes as six cards, each with its course code, name, room, day chips and times, signed Studied with Makullveny.com" width="2160" height="2700" loading="lazy" decoding="async"></div><figcaption>Cards</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="../assets/site/share-list.jpg" alt="A shared picture of My classes, Fall 2026, 6 classes, as a list of class cards with day pills, times and rooms over the theme's art" width="1520" height="1344" loading="lazy" decoding="async"></div><figcaption>List</figcaption></figure>
-          <figure class="share-tile"><div class="win"><img src="../assets/site/calendar-share.jpg" alt="A shared picture of the calendar month: November 2026 with every class and assignment on its day" width="2360" height="2104" loading="lazy" decoding="async"></div><figcaption>Calendar month</figcaption></figure>
+          <figure class="share-tile"><div class="win"><img srcset="../assets/site/r/share-timetable-480.webp 480w, ../assets/site/r/share-timetable-800.webp 800w, ../assets/site/r/share-timetable-1200.webp 1200w, ../assets/site/r/share-timetable-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/share-timetable.jpg" alt="A shared picture of the week: My week, Fall 2026, a Monday to Sunday timetable with one coloured block per class, 6 classes and 17 hours a week" width="2160" height="2740" loading="lazy" decoding="async"></div><figcaption>Timetable</figcaption></figure>
+          <figure class="share-tile"><div class="win"><img srcset="../assets/site/r/share-cards-480.webp 480w, ../assets/site/r/share-cards-800.webp 800w, ../assets/site/r/share-cards-1200.webp 1200w, ../assets/site/r/share-cards-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/share-cards.jpg" alt="A shared picture of My classes as six cards, each with its course code, name, room, day chips and times, signed Studied with Makullveny.com" width="2160" height="2700" loading="lazy" decoding="async"></div><figcaption>Cards</figcaption></figure>
+          <figure class="share-tile"><div class="win"><img srcset="../assets/site/r/share-list-480.webp 480w, ../assets/site/r/share-list-800.webp 800w, ../assets/site/r/share-list-1200.webp 1200w, ../assets/site/r/share-list-1520.webp 1520w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/share-list.jpg" alt="A shared picture of My classes, Fall 2026, 6 classes, as a list of class cards with day pills, times and rooms over the theme's art" width="1520" height="1344" loading="lazy" decoding="async"></div><figcaption>List</figcaption></figure>
+          <figure class="share-tile"><div class="win"><img srcset="../assets/site/r/calendar-share-480.webp 480w, ../assets/site/r/calendar-share-800.webp 800w, ../assets/site/r/calendar-share-1200.webp 1200w, ../assets/site/r/calendar-share-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/calendar-share.jpg" alt="A shared picture of the calendar month: November 2026 with every class and assignment on its day" width="2360" height="2104" loading="lazy" decoding="async"></div><figcaption>Calendar month</figcaption></figure>
         </div>
       </div>
     </div>
@@ -2139,12 +2145,12 @@
       </div>
 
       <ul class="phones">
-        <li class="rv rv-p" style="--d:.04s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Today</b>The one assignment worth starting, and whether it fits before your next class.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.1s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Classes</b>Bring them in with one link from your school&rsquo;s app, in three steps.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.16s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b>Put your phone down. The candle burns while you work.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.22s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Selah</b>Your island, on the phone: the library, your flowers and the shop.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.28s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Friends</b>Who is locked in right now, and a Join button to sit in with them.</figcaption></figure></li>
-        <li class="rv rv-p" style="--d:.34s"><figure style="margin:0"><div class="phone"><img src="../assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b>What is next, your classes, your friends and Selah, on your Home Screen.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.04s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-today-480.webp 480w, ../assets/site/r/phone-today-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Today</b>The one assignment worth starting, and whether it fits before your next class.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.1s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-classes-480.webp 480w, ../assets/site/r/phone-classes-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Classes</b>Bring them in with one link from your school&rsquo;s app, in three steps.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.16s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-lockin-480.webp 480w, ../assets/site/r/phone-lockin-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b>Put your phone down. The candle burns while you work.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.22s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-selah-480.webp 480w, ../assets/site/r/phone-selah-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Selah</b>Your island, on the phone: the library, your flowers and the shop.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.28s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-friends-480.webp 480w, ../assets/site/r/phone-friends-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Friends</b>Who is locked in right now, and a Join button to sit in with them.</figcaption></figure></li>
+        <li class="rv rv-p" style="--d:.34s"><figure style="margin:0"><div class="phone"><img srcset="../assets/site/r/phone-widgets-480.webp 480w, ../assets/site/r/phone-widgets-660.webp 660w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b>What is next, your classes, your friends and Selah, on your Home Screen.</figcaption></figure></li>
       </ul>
 
       <div class="iphone-facts">
@@ -2174,7 +2180,7 @@
       <div class="apps-shot rv rv-p" style="--d:.2s">
         <div class="win" data-tilt><span class="tilt-spot" aria-hidden="true"></span><span class="tilt-edge" aria-hidden="true"></span>
           <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Makullveny — Apps &amp; Tools</span></div>
-          <img src="../assets/site/apps-tools.jpg" alt="The Apps and Tools page: Documents (the Library Desk), Study Hall marked Beta and Classes marked New, the Market, and the tools on an arc: Import Desk, Cloud Backpack (New), Quick Reference and Friends (New)" width="2120" height="1354" loading="lazy" decoding="async">
+          <img srcset="../assets/site/r/apps-tools-480.webp 480w, ../assets/site/r/apps-tools-800.webp 800w, ../assets/site/r/apps-tools-1200.webp 1200w, ../assets/site/r/apps-tools-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/apps-tools.jpg" alt="The Apps and Tools page: Documents (the Library Desk), Study Hall marked Beta and Classes marked New, the Market, and the tools on an arc: Import Desk, Cloud Backpack (New), Quick Reference and Friends (New)" width="2120" height="1354" loading="lazy" decoding="async">
         </div>
         <p class="apps-shot-note">Everything the computer app opens, and exactly what state each one is in. Nothing on this page is promised that is not on that screen.</p>
       </div>
@@ -2195,19 +2201,19 @@
         </div>
         <div class="quadgrid rv rv-r" style="--d:.22s">
           <figure class="quad">
-            <div class="win"><img src="../assets/site/lib-book.jpg" alt="A book page of lab notes, Titration, lab 3, on pine-green grid paper, with the formatting toolbar, page tabs and the bookshelf rail" width="2120" height="1340" loading="lazy" decoding="async"></div>
+            <div class="win"><img srcset="../assets/site/r/lib-book-480.webp 480w, ../assets/site/r/lib-book-800.webp 800w, ../assets/site/r/lib-book-1200.webp 1200w, ../assets/site/r/lib-book-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lib-book.jpg" alt="A book page of lab notes, Titration, lab 3, on pine-green grid paper, with the formatting toolbar, page tabs and the bookshelf rail" width="2120" height="1340" loading="lazy" decoding="async"></div>
             <figcaption><span class="quad-ico" style="background:linear-gradient(150deg,#2f5a45,#16281f)"></span><b>Book</b><em>Grid or plain paper in ten tints, real formats, print or export</em></figcaption>
           </figure>
           <figure class="quad">
-            <div class="win"><img src="../assets/site/lib-blueprint.jpg" alt="The blueprint sheet: a truss drawn with the straight-line tool on a blue drafting grid, and the line-type menu open on Continuous, Dashed, Hidden, Center, Phantom and Dimension" width="1240" height="792" loading="lazy" decoding="async"></div>
+            <div class="win"><img srcset="../assets/site/r/lib-blueprint-480.webp 480w, ../assets/site/r/lib-blueprint-800.webp 800w, ../assets/site/r/lib-blueprint-1200.webp 1200w, ../assets/site/r/lib-blueprint-1240.webp 1240w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lib-blueprint.jpg" alt="The blueprint sheet: a truss drawn with the straight-line tool on a blue drafting grid, and the line-type menu open on Continuous, Dashed, Hidden, Center, Phantom and Dimension" width="1240" height="792" loading="lazy" decoding="async"></div>
             <figcaption><span class="quad-ico" style="background:linear-gradient(150deg,#3f6f8f,#16283a)"></span><b>Blueprint</b><em>Drafting grid, snap-to-grid, shapes and dimensions</em></figcaption>
           </figure>
           <figure class="quad">
-            <div class="win"><img src="../assets/site/lib-journal.jpg" alt="A journal spread on its own warmer paper: a Saturday and a Sunday entry under the day&rsquo;s prompt" width="1240" height="792" loading="lazy" decoding="async"></div>
+            <div class="win"><img srcset="../assets/site/r/lib-journal-480.webp 480w, ../assets/site/r/lib-journal-800.webp 800w, ../assets/site/r/lib-journal-1200.webp 1200w, ../assets/site/r/lib-journal-1240.webp 1240w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lib-journal.jpg" alt="A journal spread on its own warmer paper: a Saturday and a Sunday entry under the day&rsquo;s prompt" width="1240" height="792" loading="lazy" decoding="async"></div>
             <figcaption><span class="quad-ico" style="background:linear-gradient(150deg,#6b4b78,#2b1d33)"></span><b>Journal</b><em>Its own paper and ink, dated entries, kept private</em></figcaption>
           </figure>
           <figure class="quad">
-            <div class="win"><img src="../assets/site/lib-cardbox.jpg" alt="A card box of nine PSY 100 study cards, each in its own colour" width="2120" height="1340" loading="lazy" decoding="async"></div>
+            <div class="win"><img srcset="../assets/site/r/lib-cardbox-480.webp 480w, ../assets/site/r/lib-cardbox-800.webp 800w, ../assets/site/r/lib-cardbox-1200.webp 1200w, ../assets/site/r/lib-cardbox-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/lib-cardbox.jpg" alt="A card box of nine PSY 100 study cards, each in its own colour" width="2120" height="1340" loading="lazy" decoding="async"></div>
             <figcaption><span class="quad-ico" style="background:linear-gradient(150deg,#a8763c,#3b2712)"></span><b>Card box</b><em>Up to 25 cards a box, colour-coded, straight into Flashcards</em></figcaption>
           </figure>
         </div>
@@ -2218,16 +2224,16 @@
           <div class="show-art">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Study Hall — Board</span></div>
-              <img src="../assets/site/studyhall.jpg" alt="The Study Hall board for this week: To do, Doing, Almost done and Done columns holding real assignments like Midterm 1, Problem set 4 and Reading reflection 2, with All assignments 16 and 2 of 4 done today at the top" width="2120" height="1340" loading="lazy" decoding="async">
+              <img srcset="../assets/site/r/studyhall-480.webp 480w, ../assets/site/r/studyhall-800.webp 800w, ../assets/site/r/studyhall-1200.webp 1200w, ../assets/site/r/studyhall-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/studyhall.jpg" alt="The Study Hall board for this week: To do, Doing, Almost done and Done columns holding real assignments like Midterm 1, Problem set 4 and Reading reflection 2, with All assignments 16 and 2 of 4 done today at the top" width="2120" height="1340" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="sh-tabs">
             <figure>
-              <div class="win"><img src="../assets/site/assignments.jpg" alt="The All assignments table: filters for All 16, Still to do 13, Due today 2, Due soon 11 and Done 3, stage and class filters, and rows grouped into Today and This week, each with its class, due date and a stage you can change in place" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <div class="win"><img srcset="../assets/site/r/assignments-480.webp 480w, ../assets/site/r/assignments-800.webp 800w, ../assets/site/r/assignments-1200.webp 1200w, ../assets/site/r/assignments-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/assignments.jpg" alt="The All assignments table: filters for All 16, Still to do 13, Due today 2, Due soon 11 and Done 3, stage and class filters, and rows grouped into Today and This week, each with its class, due date and a stage you can change in place" width="2120" height="1340" loading="lazy" decoding="async"></div>
               <figcaption>All assignments &mdash; one table, filtered by what is due, with each stage changed in place</figcaption>
             </figure>
             <figure>
-              <div class="win"><img src="../assets/site/sh-overview.jpg" alt="The Study Hall Overview: 2 due today, 12 due in the next 7 days, 8% of them done and none overdue, an Up next list, a Homework progress ring, completed-per-day bars and per-class bars" width="2120" height="1340" loading="lazy" decoding="async"></div>
+              <div class="win"><img srcset="../assets/site/r/sh-overview-480.webp 480w, ../assets/site/r/sh-overview-800.webp 800w, ../assets/site/r/sh-overview-1200.webp 1200w, ../assets/site/r/sh-overview-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/sh-overview.jpg" alt="The Study Hall Overview: 2 due today, 12 due in the next 7 days, 8% of them done and none overdue, an Up next list, a Homework progress ring, completed-per-day bars and per-class bars" width="2120" height="1340" loading="lazy" decoding="async"></div>
               <figcaption>Overview &mdash; due today, left this week, and how the week is going</figcaption>
             </figure>
           </div>
@@ -2266,14 +2272,14 @@
            Workshop, the Calculator, Typing Trials and the Pocket Checklist on
            the dashboard (off on a new install since 2026-10-13). -->
       <figure class="xt-shot rv" style="--d:.2s;max-width:880px;margin:-6px auto 60px">
-        <div class="win"><img src="../assets/site/extra-tools.jpg" alt="The Market's Extras card: Extra tools, free, four handy helpers one tap away (File Workshop, Calculator, Typing Trials and Pocket Checklist) and an Add to dashboard button" width="1600" height="500" loading="lazy" decoding="async"></div>
+        <div class="win"><img srcset="../assets/site/r/extra-tools-480.webp 480w, ../assets/site/r/extra-tools-800.webp 800w, ../assets/site/r/extra-tools-1200.webp 1200w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/extra-tools.jpg" alt="The Market's Extras card: Extra tools, free, four handy helpers one tap away (File Workshop, Calculator, Typing Trials and Pocket Checklist) and an Add to dashboard button" width="1600" height="500" loading="lazy" decoding="async"></div>
       </figure>
 
       <div class="lead-tool" id="workshop">
         <div class="show-art rv rv-l" style="--d:.1s">
           <div class="win">
             <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">File Workshop</span></div>
-            <img src="../assets/site/fileworkshop.jpg" alt="File Workshop with three files queued (a lab handout PDF, a syllabus PDF and a photo of index cards), the tool catalog by category with Merge suggested, and the outputs panel making the PDFs into one and the photo into a PDF" width="1500" height="958" loading="lazy" decoding="async">
+            <img srcset="../assets/site/r/fileworkshop-480.webp 480w, ../assets/site/r/fileworkshop-800.webp 800w, ../assets/site/r/fileworkshop-1200.webp 1200w, ../assets/site/r/fileworkshop-1500.webp 1500w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/fileworkshop.jpg" alt="File Workshop with three files queued (a lab handout PDF, a syllabus PDF and a photo of index cards), the tool catalog by category with Merge suggested, and the outputs panel making the PDFs into one and the photo into a PDF" width="1500" height="958" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="rv rv-r" style="--d:.22s">
@@ -2298,11 +2304,11 @@
       </div>
       <div class="import-row">
         <figure class="photo-step rv rv-l" style="--d:.1s">
-          <div class="win"><img src="../assets/site/importdesk-cards.jpg" alt="A Library Desk page with a photo of six handwritten index cards, and over it the Text from this picture sheet: read on this computer, nothing uploaded, with each card put back together (Classical conditioning, Cognitive dissonance, Nature vs. nurture) and Insert below image, Copy or Cancel" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/importdesk-cards-480.webp 480w, ../assets/site/r/importdesk-cards-800.webp 800w, ../assets/site/r/importdesk-cards-1200.webp 1200w, ../assets/site/r/importdesk-cards-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/importdesk-cards.jpg" alt="A Library Desk page with a photo of six handwritten index cards, and over it the Text from this picture sheet: read on this computer, nothing uploaded, with each card put back together (Classical conditioning, Cognitive dissonance, Nature vs. nurture) and Insert below image, Copy or Cancel" width="2120" height="1340" loading="lazy" decoding="async"></div>
           <figcaption><b>1</b>The photo, read on this computer</figcaption>
         </figure>
         <figure class="photo-step rv rv-r" id="flashcards" style="--d:.18s">
-          <div class="win"><img src="../assets/site/flashcards.jpg" alt="The same six cards as a Flashcards deck in Study Hall: 6 cards saved and 6 due, the Intro to Psychology deck, and the prompt Neuron waiting to be flipped with Show answer" width="2120" height="1340" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/flashcards-480.webp 480w, ../assets/site/r/flashcards-800.webp 800w, ../assets/site/r/flashcards-1200.webp 1200w, ../assets/site/r/flashcards-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/flashcards.jpg" alt="The same six cards as a Flashcards deck in Study Hall: 6 cards saved and 6 due, the Intro to Psychology deck, and the prompt Neuron waiting to be flipped with Show answer" width="2120" height="1340" loading="lazy" decoding="async"></div>
           <figcaption><b>2</b>The same six cards, ready to flip and grade</figcaption>
         </figure>
       </div>
@@ -2312,7 +2318,7 @@
             <span class="tool-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 4.5h9l5 5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15Z" stroke="#e8b273" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4.5v5h5M8.5 13.5h7M8.5 17h4.5" stroke="#e8b273" stroke-width="1.6" stroke-linecap="round"/></svg></span>
             <div><h4>Import Desk</h4><p>Drop a syllabus in, pick the term, tick what to keep, and your classes, dates and a starter deck arrive in five short steps.</p></div>
           </div>
-          <div class="tool-shot"><div class="win"><img src="../assets/site/importdesk.jpg" alt="Import Desk open inside the app: Connect a Calendar, Set Up My Term and Check Your Classes down the side, step 1 of 5 (Term, Courses, Scan, Review, Confirm), and Which term are you in? with Fall 2026 picked" width="1950" height="1428" loading="lazy" decoding="async"></div></div>
+          <div class="tool-shot"><div class="win"><img srcset="../assets/site/r/importdesk-480.webp 480w, ../assets/site/r/importdesk-800.webp 800w, ../assets/site/r/importdesk-1200.webp 1200w, ../assets/site/r/importdesk-1600.webp 1600w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/importdesk.jpg" alt="Import Desk open inside the app: Connect a Calendar, Set Up My Term and Check Your Classes down the side, step 1 of 5 (Term, Courses, Scan, Review, Confirm), and Which term are you in? with Fall 2026 picked" width="1950" height="1428" loading="lazy" decoding="async"></div></div>
         </article>
 
         <article class="tool-card rv rv-p" style="--d:.24s">
@@ -2320,7 +2326,7 @@
             <span class="tool-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="16" height="10" rx="2" stroke="#e8b273" stroke-width="1.6"/><path d="M8 11h.01M12 11h.01M16 11h.01M8.5 14h7" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg></span>
             <div><h4>Typing Trials</h4><p>Practice your typing and watch the speed climb. Timed or word-count runs, live WPM and accuracy, records kept on this device.</p></div>
           </div>
-          <div class="tool-shot"><div class="win"><img src="../assets/site/typing.jpg" alt="Typing Trials mid-run: 98 WPM, 100% accuracy and 22 seconds left, the first eleven words typed and the rest of the passage waiting" width="1300" height="952" loading="lazy" decoding="async"></div></div>
+          <div class="tool-shot"><div class="win"><img srcset="../assets/site/r/typing-480.webp 480w, ../assets/site/r/typing-800.webp 800w, ../assets/site/r/typing-1200.webp 1200w, ../assets/site/r/typing-1300.webp 1300w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/typing.jpg" alt="Typing Trials mid-run: 98 WPM, 100% accuracy and 22 seconds left, the first eleven words typed and the rest of the passage waiting" width="1300" height="952" loading="lazy" decoding="async"></div></div>
         </article>
 
         <article class="tool-card rv rv-p" id="backpack" style="--d:.28s">
@@ -2328,7 +2334,7 @@
             <span class="tool-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M6 10.6A4.6 4.6 0 0 1 10.6 6h2.8A4.6 4.6 0 0 1 18 10.6v8.1a1.3 1.3 0 0 1-1.3 1.3H7.3A1.3 1.3 0 0 1 6 18.7z" stroke="#e8b273" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.4 6V4.9A1.9 1.9 0 0 1 11.3 3h1.4a1.9 1.9 0 0 1 1.9 1.9V6M9 13h6" stroke="#e8b273" stroke-width="1.5" stroke-linecap="round"/></svg></span>
             <div><h4>Cloud Backpack <span class="pill new">New</span></h4><p>Pick the books you want backed up, and they come with you: sign in on another computer and they come down by themselves. Your class list and your Selah island can come too. Only your writing goes up, and it is off until you switch it on.</p></div>
           </div>
-          <div class="tool-shot"><div class="win"><img src="../assets/site/backpack.jpg" alt="The Cloud Backpack window: Tick what to keep safe, with Organic Chemistry, Calculus I and Psych 100 Notes ticked and World History left out, and on the right Your Cloud Backpack, up to date, 80% used (4 of 5 items), and Save my class list switched on" width="1534" height="1014" loading="lazy" decoding="async"></div></div>
+          <div class="tool-shot"><div class="win"><img srcset="../assets/site/r/backpack-480.webp 480w, ../assets/site/r/backpack-800.webp 800w, ../assets/site/r/backpack-1200.webp 1200w, ../assets/site/r/backpack-1534.webp 1534w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/backpack.jpg" alt="The Cloud Backpack window: Tick what to keep safe, with Organic Chemistry, Calculus I and Psych 100 Notes ticked and World History left out, and on the right Your Cloud Backpack, up to date, 80% used (4 of 5 items), and Save my class list switched on" width="1534" height="1014" loading="lazy" decoding="async"></div></div>
         </article>
 
         <article class="tool-card rv rv-p" style="--d:.32s">
@@ -2336,7 +2342,7 @@
             <span class="tool-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2.5" stroke="#e8b273" stroke-width="1.6"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="#e8b273" stroke-width="1.8" stroke-linecap="round"/></svg></span>
             <div><h4>Calculator</h4><p>A scientific calculator that works with no connection at all — trig, logs, factorials, powers, and a keyboard shortcut of your choosing.</p></div>
           </div>
-          <div class="tool-shot" style="display:flex;justify-content:center"><div class="win" style="width:270px"><img src="../assets/site/calculator.jpg" alt="The scientific calculator in its own window: sin(30)+sqrt(144)*2 = 24.5, degree and radian modes, the last answer kept below, and a full function keypad" width="760" height="1311" loading="lazy" decoding="async"></div></div>
+          <div class="tool-shot" style="display:flex;justify-content:center"><div class="win" style="width:270px"><img srcset="../assets/site/r/calculator-480.webp 480w, ../assets/site/r/calculator-760.webp 760w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/calculator.jpg" alt="The scientific calculator in its own window: sin(30)+sqrt(144)*2 = 24.5, degree and radian modes, the last answer kept below, and a full function keypad" width="760" height="1311" loading="lazy" decoding="async"></div></div>
         </article>
       </div>
     </div>
@@ -2364,11 +2370,11 @@
           <div class="show-art radio-main">
             <div class="win">
               <div class="win-bar"><span class="tl" style="background:#7a4a3a"></span><span class="tl" style="background:#8a7040"></span><span class="tl" style="background:#4f6b52"></span><span class="win-title">Radio — its own window</span></div>
-              <img src="../assets/site/radio-popout.jpg" alt="The radio popped out into its own window: the station name, transport controls, a waveform visualiser, a station picker, volume, the glass slider, and Sound and visualizer open on the Mini bar and Cassette designs" width="1400" height="970" loading="lazy" decoding="async">
+              <img srcset="../assets/site/r/radio-popout-480.webp 480w, ../assets/site/r/radio-popout-800.webp 800w, ../assets/site/r/radio-popout-1200.webp 1200w, ../assets/site/r/radio-popout-1400.webp 1400w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/radio-popout.jpg" alt="The radio popped out into its own window: the station name, transport controls, a waveform visualiser, a station picker, volume, the glass slider, and Sound and visualizer open on the Mini bar and Cassette designs" width="1400" height="970" loading="lazy" decoding="async">
             </div>
           </div>
           <figure class="radio-inset">
-            <div class="win"><img src="../assets/site/radio.jpg" alt="The radio docked at the bottom of the app with a cassette face reading Makullveny Lofi, the Fireside Pages station, volume and transport controls" width="680" height="696" loading="lazy" decoding="async"></div>
+            <div class="win"><img srcset="../assets/site/r/radio-480.webp 480w, ../assets/site/r/radio-680.webp 680w" sizes="(max-width: 820px) 92vw, 640px" src="../assets/site/radio.jpg" alt="The radio docked at the bottom of the app with a cassette face reading Makullveny Lofi, the Fireside Pages station, volume and transport controls" width="680" height="696" loading="lazy" decoding="async"></div>
             <figcaption>Two designs — the mini bar above, the cassette here — and three visualisers to put in either.</figcaption>
           </figure>
         </div>
@@ -2504,7 +2510,7 @@
   <footer>
     <div class="foot-top">
       <div class="foot-brand">
-        <span class="brand-mark" style="width:40px;height:40px;border-radius:12px"><img src="../assets/site/mark.webp" alt="" width="40" height="40"></span>
+        <span class="brand-mark" style="width:40px;height:40px;border-radius:12px"><img src="../assets/site/mark-96.webp" alt="" width="40" height="40"></span>
         <div>
           <b style="font:700 15px/1 var(--display);color:var(--text)">Makullveny</b>
           <p>A local-first study desk for students, built by two brothers under TDG. Free to use, and a work in progress &mdash; <a href="../#report">tell us what breaks</a>.</p>

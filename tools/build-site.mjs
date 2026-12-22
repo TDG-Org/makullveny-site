@@ -162,17 +162,41 @@ const STRUCTURED = {
 const jsonLd = (data) =>
   `\n    <script type="application/ld+json">\n${JSON.stringify(data, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "    ")}\n    </script>`;
 
-// Cormorant Garamond 500 is the Home button's words — the TDG site's own face
-// and weight for them (bless.css), and nothing else on these pages uses it.
-const FONTS =
-  '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
-  '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-  '    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500&display=swap">';
+// The site's own copies of Lora and Manrope (tools/make-fonts.py), so the first
+// paint waits on nobody else's server. Cormorant Garamond, the Home button's
+// words, is asked for by site.js after the page has loaded: nothing needs it
+// until the button is pressed.
+const fonts = (u) =>
+  `<link rel="preload" as="font" type="font/woff2" href="${u}assets/site/fonts/manrope.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="${u}assets/site/fonts/lora.woff2" crossorigin>
+    <style>
+      @font-face { font-family:"Lora"; src:url("${u}assets/site/fonts/lora.woff2") format("woff2"); font-weight:400 700; font-style:normal; font-display:swap; }
+      @font-face { font-family:"Lora"; src:url("${u}assets/site/fonts/lora-italic.woff2") format("woff2"); font-weight:400 700; font-style:italic; font-display:swap; }
+      @font-face { font-family:"Manrope"; src:url("${u}assets/site/fonts/manrope.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; }
+      /* site.js marks a [data-ambient] section that is off the screen */
+      .is-away, .is-away *, .is-away::before, .is-away::after, .is-away *::before, .is-away *::after { animation-play-state:paused !important; }
+    </style>`;
+
+// The widths tools/make-images.mjs made of each capture. An <img> in an
+// artboard names the original; what is served offers the copies and lets the
+// browser take the one that fits. Say `sizes` on the <img> when the picture is
+// not about half the page on a computer and nearly all of it on a phone.
+const WIDTHS = JSON.parse(readFileSync(join(ROOT, "assets/site/r/manifest.json"), "utf8"));
+const SIZES = "(max-width: 820px) 92vw, 640px";
+const srcset = (file, up) =>
+  (WIDTHS[file] || [])
+    .map((w) => `${up}assets/site/r/${file.replace(/\.\w+$/, "")}-${w}.webp ${w}w`)
+    .join(", ");
 
 function head(page) {
   const u = page.up;
   const preloads = page.preload
-    .map((p) => `\n    <link rel="preload" as="image" href="${u}${p}" fetchpriority="high">`)
+    .map((p) => {
+      const set = srcset(p.replace("assets/site/", ""), u);
+      return set
+        ? `\n    <link rel="preload" as="image" imagesrcset="${set}" imagesizes="${SIZES}" fetchpriority="high">`
+        : `\n    <link rel="preload" as="image" href="${u}${p}" fetchpriority="high">`;
+    })
     .join("");
   return `<!doctype html>
 <html lang="en">
@@ -213,7 +237,7 @@ function head(page) {
     <link rel="apple-touch-icon" sizes="180x180" href="${u}assets/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#100d0a">
     <link rel="manifest" href="${u}site.webmanifest">${preloads}
-    ${FONTS}
+    ${fonts(u)}
     <link rel="stylesheet" href="${u}bless.css">
     <link rel="stylesheet" href="${u}account/me.css">
 `;
@@ -273,6 +297,20 @@ function build(page) {
   body = body.replace('alt="{{ zoomAlt }}"', 'alt=""');
   body = body.replace(/\s*onClick="\{\{[^}]*\}\}"/g, "");
   body = body.replace(/\{\{[^}]*\}\}/g, "");
+
+  // ── pictures ─────────────────────────────────────────────────────────────
+  // Only the first hero slide is on the page from the start; site.js brings the
+  // others in one ahead of the reader, so nobody downloads eight to see one.
+  body = body.replace(/<img\b[^>]*?\bsrc="([a-z0-9._-]+\.(?:jpg|webp))"[^>]*>/g, (tag, file) => {
+    const slide = /\bdata-slide="(\d)"/.exec(tag);
+    const waits = slide && slide[1] !== "1";
+    const set = srcset(file, page.up);
+    if (set) {
+      const sizes = /\bsizes="/.test(tag) ? "" : ` sizes="${SIZES}"`;
+      tag = tag.replace(/\bsrc="/, `${waits ? "data-srcset" : "srcset"}="${set}"${sizes} src="`);
+    }
+    return waits ? tag.replace(/ src="([^"]+)"/, ` data-src="${page.up}assets/site/$1"`) : tag;
+  });
 
   // ── paths ────────────────────────────────────────────────────────────────
   // poster= and the video types too: the Lock In loop is a <video>.
