@@ -912,6 +912,16 @@
       return node;
     }
 
+    // A step swapped in by keyboard (a click with no pointer) takes the focus
+    // with it; a tap or a mouse click is left alone, so no keyboard pops up.
+    var byKeys = false;
+    function followKeys(box, selector) {
+      if (!byKeys) return;
+      byKeys = false;
+      var next = typeof box.querySelector === "function" && box.querySelector(selector);
+      if (next) next.focus();
+    }
+
     function button(className, words, onClick) {
       var b = el("button", className, words);
       b.type = "button";
@@ -1204,9 +1214,9 @@
         row.append(mine);
         appDoorRow(row);
         card.append(row, el("p", "rm-fine", say("Signed in on this website. The room sees your name and picture.")),
-          button("rm-linkbtn rm-guest-door", say("Not you? Join as a guest"), function () { openName(peek, null); }));
+          button("rm-linkbtn rm-guest-door", say("Not you? Join as a guest"), function (event) { byKeys = !!event && event.detail === 0; openName(peek, null); }));
       } else {
-        row.append(button("rm-btn rm-btn--big rm-guest-door", say("Join as a guest"), function () { openName(peek, null); }),
+        row.append(button("rm-btn rm-btn--big rm-guest-door", say("Join as a guest"), function (event) { byKeys = !!event && event.detail === 0; openName(peek, null); }),
           button("rm-ghost rm-account-door", say("I have a Makullveny account"), goSignIn));
         appDoorRow(row);
         card.append(row, el("p", "rm-fine", say("No account and no email needed.")));
@@ -1214,6 +1224,7 @@
       box.append(hereBlock(peek), card);
       show("door", box);
       startDoorTick();
+      followKeys(box, ".rm-guest-door");
     }
 
     /* "Open in the Makullveny app", beside the doors, on an iPhone or iPad
@@ -1327,7 +1338,7 @@
 
       var box = el("section", "rm-join");
       var card = el("div", "rm-card");
-      var back = button("rm-linkbtn rm-back", "← " + say("Back"), function () { goBackToDoor(); });
+      var back = button("rm-linkbtn rm-back", "← " + say("Back"), function (event) { byKeys = !!event && event.detail === 0; goBackToDoor(); });
       var ask = el("label", "rm-ask", say("What name do you want to go by?"));
       ask.setAttribute("for", "rmName");
       var input = el("input", "rm-input");
@@ -1441,6 +1452,7 @@
       show("join", box);
       startDoorTick();
       if (p.hint) setHint(p.hint, p.name ? "error" : ""); else check();
+      followKeys(box, "#rmName");
     }
 
     function goBackToDoor() {
