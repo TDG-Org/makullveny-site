@@ -168,7 +168,10 @@
     .selah .head h2 + p { margin-top:0; }
     .daynight { position:relative; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
     .daynight > .panel { order:0; flex-basis:100%; }
-    .daynight > label { order:1; margin-top:4px; }
+    .daynight > label { order:1; margin-top:4px; min-height:44px; }
+    /* the radios sit where their buttons are, so tabbing to one scrolls the
+       button into view and not the top of the picture */
+    .daynight > .pick { right:20px; bottom:20px; }
     .daynight > .pick:checked + label { background:#f0c88f; border-color:#f0c88f; color:#241505; }
     .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; margin-top:30px; }
     .two p + p { margin-top:0; }
@@ -282,7 +285,21 @@
     .bench { position:relative; display:grid; grid-template-columns:minmax(0,370px) minmax(0,1fr);
       grid-template-rows:repeat(9, auto) 1fr; column-gap:40px; margin-top:32px; scroll-margin-top:84px; }
     .bench > label { grid-column:1; display:block; padding:13px 16px; border-top:1px solid var(--line-soft); cursor:pointer;
-      border-radius:11px; transition:background-color .16s ease, transform .16s var(--ease); }
+      border-radius:11px; scroll-margin:84px 0 12px; transition:background-color .16s ease, transform .16s var(--ease); }
+    /* each radio lies on its label's row, so the keyboard brings that row into
+       view. In the flow: a fieldset's grid does not place absolute children. */
+    @media (min-width:1041px) {
+      .bench > .pick { position:static; grid-column:1; align-self:center; }
+      .bench > .pick:nth-of-type(1), .bench > label:nth-of-type(1) { grid-row:1; }
+      .bench > .pick:nth-of-type(2), .bench > label:nth-of-type(2) { grid-row:2; }
+      .bench > .pick:nth-of-type(3), .bench > label:nth-of-type(3) { grid-row:3; }
+      .bench > .pick:nth-of-type(4), .bench > label:nth-of-type(4) { grid-row:4; }
+      .bench > .pick:nth-of-type(5), .bench > label:nth-of-type(5) { grid-row:5; }
+      .bench > .pick:nth-of-type(6), .bench > label:nth-of-type(6) { grid-row:6; }
+      .bench > .pick:nth-of-type(7), .bench > label:nth-of-type(7) { grid-row:7; }
+      .bench > .pick:nth-of-type(8), .bench > label:nth-of-type(8) { grid-row:8; }
+      .bench > .pick:nth-of-type(9), .bench > label:nth-of-type(9) { grid-row:9; }
+    }
     .bench > label:hover { background:rgba(255,236,203,.06); }
     .bench > label:active { transform:scale(.99); }
     .bench > .pick:checked + label { background:rgba(240,200,143,.14); }
@@ -405,6 +422,15 @@
     }
     /* at 320, "Uncommon" and "Legendary" need the whole column */
     @media (max-width:360px) { .rarity span { font-size:9.5px; margin:0; } }
+    /* the bar with Download in it needs 368px: below that it draws in, or the
+       menu button leaves the screen */
+    @media (max-width:374px) {
+      .topbar { gap:8px; padding-left:14px; padding-right:14px; }
+      .brand { gap:7px; padding-right:0; }
+      .brand-mark { width:30px; height:30px; border-radius:9px; }
+      .brand-name { font-size:14.5px; }
+      .bar-get { padding:0 11px; margin-right:0; }
+    }
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after { animation:none !important; transition:none !important; }
     }
@@ -832,10 +858,17 @@
     (function () {
       var bench = document.querySelector(".bench");
       function show(label, always) {
-        var target = getComputedStyle(bench).display === "grid" ? bench : label;
-        if (always || target.getBoundingClientRect().top < 76) target.scrollIntoView();
+        var grid = getComputedStyle(bench).display === "grid";
+        var head = bench.getBoundingClientRect().top;
+        var row = label.getBoundingClientRect();
+        if (!always && (grid ? head : row.top) >= 76 && row.bottom <= innerHeight) return;
+        // in a short window a low row is out of sight from the list's head
+        if (grid && row.bottom - head + 84 > innerHeight) label.scrollIntoView({ block: "end" });
+        else (grid ? bench : label).scrollIntoView();
       }
       bench.addEventListener("change", function (e) {
+        // focusing the row began a scroll to where it was before the panels changed
+        scrollTo({ top: scrollY, behavior: "instant" });
         show(e.target.nextElementSibling);
       });
       function pick() {
