@@ -406,23 +406,20 @@
     .download .cabin, .download .cabin-fore { position:absolute; right:-2%; bottom:0; left:-2%; height:560px;
       background-size:cover; background-repeat:no-repeat;
       mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.55) 20%, rgba(0,0,0,.92) 46%, rgba(0,0,0,.95) 100%); }
-    .download .cabin { background-image:url("./assets/site/scene2.webp"); background-position:center 78%; opacity:.85; filter:brightness(.92); animation:cabindrift 52s ease-in-out infinite alternate; }
-    .download .cabin-fore { background-image:url("./assets/site/scene3.webp"); background-position:center 74%; opacity:.5; filter:brightness(.72); animation:cabindriftfore 44s ease-in-out infinite alternate; }
-    .download .cabin-glow { position:absolute; right:0; bottom:0; left:0; height:560px; pointer-events:none; mix-blend-mode:screen;
+    .download .cabin { background-image:url("./assets/site/scene2.webp"); background-position:center 78%; opacity:.85; filter:brightness(.92); transform:scale(1.03); }
+    .download .cabin-fore { background-image:url("./assets/site/scene3.webp"); background-position:center 74%; opacity:.5; filter:brightness(.72); transform:scale(1.04); }
+    .download .cabin-glow { position:absolute; right:0; bottom:0; left:0; height:560px; pointer-events:none;
       background:radial-gradient(ellipse 12% 26% at 75% 62%, rgba(240,178,92,.5), rgba(190,120,54,.14) 44%, transparent 74%); animation:breathe 8s ease-in-out infinite alternate; }
-    @keyframes cabindrift { from { transform:translate3d(0,0,0) scale(1.02); } to { transform:translate3d(-16px,-4px,0) scale(1.05); } }
-    @keyframes cabindriftfore { from { transform:translate3d(0,0,0) scale(1.03); } to { transform:translate3d(-30px,3px,0) scale(1.06); } }
     .download .dl-sky { position:absolute; right:-2%; bottom:0; left:-2%; height:620px; pointer-events:none;
       background:url("./assets/site/scene1.jpg") center 62% / cover no-repeat; opacity:.5; filter:saturate(.62) brightness(.5);
-      mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.7) 26%, rgba(0,0,0,.9) 62%, rgba(0,0,0,.5) 100%);
-      animation:cabindrift 66s ease-in-out infinite alternate; }
+      mask-image:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.7) 26%, rgba(0,0,0,.9) 62%, rgba(0,0,0,.5) 100%); }
     .download .dl-ground { position:absolute; right:0; bottom:0; left:0; height:200px; pointer-events:none;
       background:linear-gradient(180deg, transparent, rgba(14,10,6,.5) 42%, rgba(12,9,6,.92) 100%),
                  radial-gradient(120% 90% at 50% 130%, rgba(58,36,18,.6), transparent 66%); }
     .download .warm { position:absolute; inset:0;
       background:linear-gradient(180deg, #331f10 0%, rgba(51,31,14,.24) 16%, rgba(40,25,11,.1) 46%, rgba(26,17,9,.32) 82%, rgba(19,13,8,.88) 100%); }
-    .download::before { content:""; position:absolute; left:50%; top:6%; width:1200px; height:620px; transform:translateX(-50%); filter:blur(56px); opacity:.55;
-      background:radial-gradient(ellipse at 50% 40%, rgba(235,166,84,.24), transparent 66%); }
+    .download::before { content:""; position:absolute; left:50%; top:6%; width:1200px; height:620px; transform:translateX(-50%);
+      background:radial-gradient(closest-side, rgba(235,166,84,.12), rgba(235,166,84,.05) 50%, transparent); }
     .dl-inner { position:relative; z-index:2; }
     .dl-body { width:min(980px, 100%); margin:0 auto; }
     .dl-head { text-align:center; }
