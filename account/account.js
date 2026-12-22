@@ -136,9 +136,37 @@
     var status = $("acStatus");
     var hint = $("acUsernameHint");
     var fields = { username: $("acUsername"), displayName: $("acName"), email: $("acEmail"), password: $("acPassword") };
+    var hints = { username: hint, displayName: $("acNameHint"), email: $("acEmailHint"), password: $("acPasswordHint") };
     var done = $("acDone");
     var url = endpoint(CONFIG.apiUrl);
     var HINT = hint.textContent;
+
+    /* A problem with one field is said under that field (which describes it,
+       and is read out), and the field is marked and focused. Typing again
+       puts the field's own line back. */
+    function fieldErrors(inputs, lines) {
+      var plain = {};
+      Object.keys(inputs).forEach(function (key) {
+        plain[key] = lines[key].textContent;
+        inputs[key].addEventListener("input", function () { clear(key); });
+      });
+      function clear(key) {
+        if (!inputs[key].hasAttribute("aria-invalid")) return;
+        inputs[key].removeAttribute("aria-invalid");
+        lines[key].textContent = plain[key];
+        lines[key].removeAttribute("data-kind");
+      }
+      return {
+        clearAll: function () { Object.keys(inputs).forEach(clear); },
+        show: function (key, message) {
+          inputs[key].setAttribute("aria-invalid", "true");
+          lines[key].textContent = message;
+          lines[key].setAttribute("data-kind", "error");
+          inputs[key].focus();
+        }
+      };
+    }
+    var upErrors = fieldErrors(fields, hints);
 
     function say(text, kind) {
       status.textContent = text || "";
@@ -180,6 +208,13 @@
     var current = "";
     var swapTimer = 0;
 
+    function pick(which) {
+      tabRow.setAttribute("data-on", which === "signin" ? "signin" : "signup");
+      tabs.signup.setAttribute("aria-selected", String(which === "signup"));
+      tabs.signin.setAttribute("aria-selected", String(which === "signin"));
+      tabs.signup.tabIndex = which === "signin" ? -1 : 0;
+      tabs.signin.tabIndex = which === "signin" ? 0 : -1;
+    }
     function apply(which, me) {
       form.hidden = which !== "signup";
       signin.hidden = which !== "signin";
@@ -188,9 +223,10 @@
       tabRow.hidden = which === "me";
       sayUp.hidden = which !== "signup";
       sayIn.hidden = which === "signup";
-      tabRow.setAttribute("data-on", which === "signin" ? "signin" : "signup");
-      tabs.signup.setAttribute("aria-selected", String(which === "signup"));
-      tabs.signin.setAttribute("aria-selected", String(which === "signin"));
+      pick(which);
+      /* Somebody already signed in is not asked to sign in. */
+      $("acTitleIn").textContent = which === "me" ? "You’re in. Your friends are waiting." : "Sign in. Your friends are waiting.";
+      sayIn.querySelector(".ac-fine").hidden = which === "me";
       if (which === "me") showMe(me);
     }
     function visible() {
@@ -206,7 +242,7 @@
       if (first || reduceMotion) { apply(which, me); return; }
 
       // Tabs answer at once; the content follows the fade.
-      tabRow.setAttribute("data-on", which === "signin" ? "signin" : "signup");
+      pick(which);
       var from = card.offsetHeight;
       card.classList.add("is-sizing");
       card.style.height = from + "px";
@@ -234,10 +270,18 @@
       $("acMeName").textContent = me.displayName ? "Hi, " + me.displayName : "You’re signed in";
       $("acMeProfile").href = window.MakullvenyMe.profileUrl(me);
       $("acMeText").textContent = (me.username ? "Signed in as @" + me.username + ". " : "Signed in. ") +
-        "Your avatar is in the top bar on every page of this site — press it to open your profile.";
+        "Your avatar is in the top bar on every page of this site. Press it to open your profile.";
     }
     tabs.signup.addEventListener("click", function () { face("signup"); });
     tabs.signin.addEventListener("click", function () { face("signin"); });
+    /* Left and right move between the two tabs, as a tab list should. */
+    tabRow.addEventListener("keydown", function (event) {
+      var to = event.key === "ArrowRight" ? "signin" : event.key === "ArrowLeft" ? "signup" : "";
+      if (!to) return;
+      event.preventDefault();
+      face(to);
+      tabs[to].focus();
+    });
     [].slice.call(document.querySelectorAll("[data-go]")).forEach(function (b) {
       b.addEventListener("click", function () { face(b.getAttribute("data-go")); });
     });
@@ -254,21 +298,19 @@
     var status2 = $("acStatus2");
     showToggle($("acShow2"), pass2);
     submit2.disabled = false;
+    var inErrors = fieldErrors({ ident: ident, password: pass2 }, { ident: $("acIdentHint"), password: $("acPass2Hint") });
     var busy2 = false;
     signin.addEventListener("submit", function (event) {
       event.preventDefault();
       if (busy2) return;
       var who = ident.value.trim();
-      if (!who || !pass2.value) {
-        status2.textContent = "Enter your username or email, and your password.";
-        status2.setAttribute("data-kind", "error");
-        (who ? pass2 : ident).focus();
-        return;
-      }
+      inErrors.clearAll();
+      status2.textContent = "";
+      if (!who) { inErrors.show("ident", "Enter your username or email."); return; }
+      if (!pass2.value) { inErrors.show("password", "Enter your password."); return; }
       busy2 = true;
       submit2.disabled = true;
       submit2.textContent = "Signing in…";
-      status2.textContent = "";
       post(url, { action: "signin", identifier: who, password: pass2.value }).then(function (reply) {
         busy2 = false;
         submit2.disabled = false;
@@ -281,6 +323,7 @@
           return;
         }
         var code = reply.status === 0 ? "offline" : (reply.data && reply.data.error) || "server_error";
+        if (code === "invalid_credentials") { inErrors.show("password", messageFor(code)); return; }
         status2.textContent = messageFor(code);
         status2.setAttribute("data-kind", "error");
         pass2.focus();
@@ -296,6 +339,7 @@
     fields.username.addEventListener("input", function () {
       clearTimeout(checkTimer);
       var name = fields.username.value.trim().replace(/^@+/, "");
+      checkSeq += 1;
       hint.textContent = HINT;
       hint.removeAttribute("data-kind");
       if (!name) return;
@@ -315,6 +359,7 @@
           } else if (available === false) {
             hint.textContent = "@" + name + " is taken.";
             hint.setAttribute("data-kind", "error");
+            fields.username.setAttribute("aria-invalid", "true");
           }
         });
       }, 450);
@@ -330,16 +375,16 @@
         email: fields.email.value.trim(),
         password: fields.password.value
       };
+      upErrors.clearAll();
+      say("", "");
       var problem = validate(values);
       if (problem) {
-        say(problem.message, "error");
-        fields[problem.field].focus();
+        upErrors.show(problem.field, problem.message);
         return;
       }
       busy = true;
       submit.disabled = true;
       submit.textContent = "Creating…";
-      say("", "");
       post(url, {
         action: "signup",
         email: values.email,
@@ -361,11 +406,12 @@
           return;
         }
         var code = reply.status === 0 ? "offline" : (reply.data && reply.data.error) || "server_error";
-        say(messageFor(code), "error");
-        if (code === "username_taken" || code === "bad_username" || code === "username_not_allowed") fields.username.focus();
-        else if (code === "name_not_allowed") fields.displayName.focus();
-        else if (code === "bad_email") fields.email.focus();
-        else if (/password/.test(code)) fields.password.focus();
+        var field = code === "username_taken" || code === "bad_username" || code === "username_not_allowed" ? "username"
+          : code === "name_not_allowed" ? "displayName"
+          : code === "bad_email" ? "email"
+          : /password/.test(code) ? "password" : "";
+        if (field) upErrors.show(field, messageFor(code));
+        else say(messageFor(code), "error");
       });
     });
 

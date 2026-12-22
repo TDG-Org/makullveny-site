@@ -113,7 +113,7 @@
   var signUp = null;   // the page's own Sign up link, kept to put back
   var mounted = [];
   function render(me) {
-    var nav = document.querySelector(".topbar nav") || document.querySelector(".ac-top") || document.querySelector(".pp-actions");
+    var nav = document.querySelector(".topbar nav") || document.querySelector(".sm-actions");
     if (nav && !signUp) signUp = nav.querySelector('a[href*="account/"]');
     swapDoors(me);
     if (!nav) return;
@@ -139,7 +139,7 @@
     out.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.5h3a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-3M10.5 16.5 6 12l4.5-4.5M6 12h9.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     out.addEventListener("click", clear);
 
-    var anchor = signUp || nav.querySelector(".btn-primary, .ac-get, .pp-get");
+    var anchor = signUp || nav.querySelector(".btn-primary, .sm-link");
     nav.insertBefore(chip, anchor);
     nav.insertBefore(out, anchor);
     mounted = [chip, out];

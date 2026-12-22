@@ -38,51 +38,52 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="./account.css">
     <link rel="stylesheet" href="./me.css">
   </head>
-  <body>
-    <header class="ac-top">
-      <a class="ac-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="28" height="28">Makullveny</a>
-      <a class="ac-get" href="../#download">Get the app</a>
+  <body class="sm">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+      <div class="sm-actions"><a class="sm-link" href="../#download">Get the app</a></div>
     </header>
 
     <main class="ac-main">
       <div class="ac-left">
       <section class="ac-say ac-swap" id="acSayUp" aria-labelledby="acTitle">
-        <p class="ac-eyebrow">Free · optional · one account for every TDG app</p>
-        <h1 id="acTitle">Make your account. <em>Then just open the app.</em></h1>
-        <p class="ac-lead">
-          Makullveny works without one. An account is what lets you add friends,
-          see when they are in class or free, share a profile link, and carry your
-          Backpack to another computer.
+        <h1 id="acTitle">Make your account. Then just open the app.</h1>
+        <p class="lead ac-lead">
+          It is free and optional. Makullveny works without one. An account is what
+          lets you add friends, see when they are in class or free, share a profile
+          link, and carry your Backpack to another computer.
         </p>
         <ul class="ac-perks">
-          <li><b>Friends</b> by @username &mdash; see their classes, and who is free right now</li>
-          <li><b>Your profile link</b> &mdash; you choose what it shows</li>
-          <li><b>Same account in the app</b> &mdash; sign in there with this email or username</li>
+          <li><b>Friends</b> by @username: see their classes, and who is free right now</li>
+          <li><b>Your profile link</b>: you choose what it shows</li>
+          <li><b>Same account in the app</b>: sign in there with this email or username</li>
         </ul>
-        <p class="ac-fine">Your notes, books and assignments still stay on your computer. An account never uploads them.</p>
+        <p class="fine ac-fine">Your notes, books and assignments still stay on your computer. An account never uploads them.</p>
       </section>
 
       <section class="ac-say ac-swap" id="acSayIn" aria-labelledby="acTitleIn" hidden>
-        <p class="ac-eyebrow">Welcome back · one account for every TDG app</p>
-        <h1 id="acTitleIn">Sign in. <em>Your friends are waiting.</em></h1>
-        <p class="ac-lead">
+        <h1 id="acTitleIn">Sign in. Your friends are waiting.</h1>
+        <p class="lead ac-lead">
           Use the same account you use in Makullveny, Disciples Bible or TDG Cebu.
           Signed in, your avatar sits in the top bar of this site and opens your profile.
         </p>
         <ul class="ac-perks">
-          <li><b>Your profile</b> &mdash; one press from any page</li>
-          <li><b>Friends and classes</b> &mdash; live in the app, where your week is</li>
-          <li><b>Nothing kept here</b> &mdash; this site remembers your name and avatar, never your password</li>
+          <li><b>Your profile</b>: one press from any page</li>
+          <li><b>Friends and classes</b>: live in the app, where your week is</li>
+          <li><b>Nothing kept here</b>: this site remembers your name and avatar, never your password</li>
         </ul>
-        <p class="ac-fine">Forgot your password? Reset it from the sign-in card in the app.</p>
+        <p class="fine ac-fine">Forgot your password? Reset it from the sign-in card in the app.</p>
       </section>
       </div>
 
-      <section class="ac-card" aria-labelledby="acFormTitle">
+      <section class="sm-card ac-card" aria-label="Your account">
         <div class="ac-tabs" role="tablist" aria-label="Account">
           <button type="button" role="tab" id="acTabUp" aria-selected="true" aria-controls="acForm">Create account</button>
           <button type="button" role="tab" id="acTabIn" aria-selected="false" aria-controls="acSignin">Sign in</button>
@@ -93,32 +94,35 @@
         <form id="acForm" class="ac-form" novalidate autocomplete="on">
           <h2 id="acFormTitle">Create your account</h2>
 
-          <label class="ac-field">
-            <span>Username</span>
-            <span class="ac-at"><i aria-hidden="true">@</i><input id="acUsername" name="username" type="text" inputmode="text" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required aria-describedby="acUsernameHint"></span>
-            <small id="acUsernameHint" class="ac-hint">3&ndash;20 letters, numbers or _ &middot; how friends find you</small>
-          </label>
+          <div class="sm-field">
+            <label for="acUsername">Username</label>
+            <span class="ac-at"><i aria-hidden="true">@</i><input id="acUsername" name="username" type="text" inputmode="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required aria-describedby="acUsernameHint"></span>
+            <small id="acUsernameHint" class="sm-hint" aria-live="polite">3&ndash;20 letters, numbers or _ &middot; how friends find you</small>
+          </div>
 
-          <label class="ac-field">
-            <span>Your name <em>(optional)</em></span>
-            <input id="acName" name="name" type="text" autocomplete="name" maxlength="80">
-          </label>
+          <div class="sm-field">
+            <label for="acName">Your name <em>(optional)</em></label>
+            <input id="acName" name="name" type="text" autocomplete="name" enterkeyhint="next" maxlength="80" aria-describedby="acNameHint">
+            <small id="acNameHint" class="sm-hint" aria-live="polite"></small>
+          </div>
 
-          <label class="ac-field">
-            <span>Email</span>
-            <input id="acEmail" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
-            <small class="ac-hint">For the confirmation link and password resets. Never shown to anyone.</small>
-          </label>
+          <div class="sm-field">
+            <label for="acEmail">Email</label>
+            <input id="acEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="254" required aria-describedby="acEmailHint">
+            <small id="acEmailHint" class="sm-hint" aria-live="polite">For the confirmation link and password resets. Never shown to anyone.</small>
+          </div>
 
-          <label class="ac-field">
-            <span>Password</span>
-            <span class="ac-pass"><input id="acPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" id="acShow" class="ac-show" aria-pressed="false">Show</button></span>
-            <small class="ac-hint">At least 8 characters.</small>
-          </label>
+          <div class="sm-field">
+            <label for="acPassword">Password</label>
+            <span class="ac-pass"><input id="acPassword" name="password" type="password" autocomplete="new-password" autocapitalize="off" enterkeyhint="go" minlength="8" maxlength="72" required aria-describedby="acPasswordHint"><button type="button" id="acShow" class="ac-show" aria-pressed="false" aria-controls="acPassword">Show</button></span>
+            <small id="acPasswordHint" class="sm-hint" aria-live="polite">At least 8 characters.</small>
+          </div>
 
-          <p id="acStatus" class="ac-status" role="status" aria-live="polite">This form needs JavaScript. You can also make an account inside the app.</p>
+          <noscript><p class="fine">This form needs JavaScript. You can also make an account inside the app.</p></noscript>
 
-          <button id="acSubmit" class="ac-btn" type="submit" disabled>Create account</button>
+          <button id="acSubmit" class="button" type="submit" disabled>Create account</button>
+
+          <p id="acStatus" class="ac-status" role="status" aria-live="polite"></p>
 
           <p class="ac-alt">Already have one? <button type="button" class="ac-link" data-go="signin">Sign in here</button>, or in the app.</p>
         </form>
@@ -128,17 +132,18 @@
              your avatar in the top bar. No token and no password are kept. -->
         <form id="acSignin" class="ac-form" novalidate autocomplete="on" hidden>
           <h2>Welcome back</h2>
-          <label class="ac-field">
-            <span>Username or email</span>
-            <input id="acIdent" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254" required>
-          </label>
-          <label class="ac-field">
-            <span>Password</span>
-            <span class="ac-pass"><input id="acPass2" name="password" type="password" autocomplete="current-password" maxlength="72" required><button type="button" id="acShow2" class="ac-show" aria-pressed="false">Show</button></span>
-            <small class="ac-hint">The same one you use in Makullveny, Disciples Bible or TDG Cebu.</small>
-          </label>
+          <div class="sm-field">
+            <label for="acIdent">Username or email</label>
+            <input id="acIdent" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="254" required aria-describedby="acIdentHint">
+            <small id="acIdentHint" class="sm-hint" aria-live="polite"></small>
+          </div>
+          <div class="sm-field">
+            <label for="acPass2">Password</label>
+            <span class="ac-pass"><input id="acPass2" name="password" type="password" autocomplete="current-password" autocapitalize="off" enterkeyhint="go" maxlength="72" required aria-describedby="acPass2Hint"><button type="button" id="acShow2" class="ac-show" aria-pressed="false" aria-controls="acPass2">Show</button></span>
+            <small id="acPass2Hint" class="sm-hint" aria-live="polite">The same one you use in Makullveny, Disciples Bible or TDG Cebu.</small>
+          </div>
+          <button id="acSubmit2" class="button" type="submit" disabled>Sign in</button>
           <p id="acStatus2" class="ac-status" role="status" aria-live="polite"></p>
-          <button id="acSubmit2" class="ac-btn" type="submit" disabled>Sign in</button>
           <p class="ac-alt">New here? <button type="button" class="ac-link" data-go="signup">Create an account</button></p>
         </form>
 
@@ -146,29 +151,26 @@
           <div id="acMeDisc" class="ac-me-disc"></div>
           <h2 id="acMeName">You&rsquo;re signed in</h2>
           <p id="acMeText">Your avatar is in the top bar on every page of this site. Press it to open your profile.</p>
-          <div class="ac-done-row">
-            <a id="acMeProfile" class="ac-btn" href="../profile/">View your profile</a>
-            <a class="ac-ghost" href="../">Back to the site</a>
-            <button type="button" id="acMeOut" class="ac-link">Sign out</button>
-          </div>
-          <p class="ac-fine">This website only remembers your name and avatar, in this browser. Your password and your notes are never kept here.</p>
+          <a id="acMeProfile" class="button" href="../profile/">View your profile</a>
+          <a class="button quiet" href="../">Back to the site</a>
+          <p class="ac-alt"><button type="button" id="acMeOut" class="ac-link">Sign out</button></p>
+          <p class="fine ac-fine">This website only remembers your name and avatar, in this browser. Your password and your notes are never kept here.</p>
         </div>
 
         <div id="acDone" class="ac-done" hidden tabindex="-1">
-          <span class="ac-done-mark" aria-hidden="true">&#10022;</span>
+          <svg class="ac-done-mark" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>
           <h2>Check your email</h2>
           <p id="acDoneText">We sent a link to confirm your address. Press it, then open Makullveny and sign in with your username or email.</p>
-          <p class="ac-fine">Nothing there after a few minutes? Look in spam. If you already had a TDG account, just sign in with it &mdash; no new email is sent.</p>
-          <div class="ac-done-row">
-            <a class="ac-btn" href="../#download">Download Makullveny</a>
-            <button type="button" id="acAgain" class="ac-ghost">Use a different email</button>
-          </div>
+          <p class="fine">Nothing there after a few minutes? Look in spam. If you already had a TDG account, just sign in with it. No new email is sent.</p>
+          <a class="button" href="../#download">Download Makullveny</a>
+          <button type="button" id="acAgain" class="button quiet">Use a different email</button>
         </div>
       </section>
     </main>
 
-    <footer class="ac-foot">
-      <p>Makullveny is built under TDG &mdash; The Disciples of God. Your TDG account is the same one Disciples Bible and TDG Cebu use.</p>
+    <footer class="sm-foot">
+      <p>Makullveny is built under TDG, The Disciples of God. Your TDG account is the same one Disciples Bible and TDG Cebu use.</p>
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
     </footer>
 
     <script src="../read/config.js"></script>
