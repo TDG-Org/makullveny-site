@@ -114,6 +114,31 @@
   }
 }
 
+/* A phone on its side is wider than the rule above and far too short to share
+   one screen between the title and the desk: the book was below the fold. The
+   desk takes a whole screen of its own instead. */
+@media (min-width: 721px) and (max-height: 520px) {
+  #bookScene {
+    height: auto;
+    min-height: 0;
+  }
+  #bookScene > .pbs-root { height: auto; }
+  #bookScene .pbs-stage {
+    flex: 0 0 auto;
+    height: 96vh;
+    height: 96svh;
+    min-height: 300px;
+  }
+}
+
+/* A finger needs 44px; the copied toolbar's buttons are drawn at 32. */
+@media (pointer: coarse) {
+  #bookScene .pbs-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* Printing: the scene prints its flat copy of the pages (see the copied
    stylesheet's @media print), so the box must not hold it to a screen's
    height. */

@@ -8,28 +8,31 @@
   page wears none of them — the snapshot carries no theme, and this follows
   only the reader's system light/dark preference.
 
-  NO WEB FONTS — system stacks only; the CSP already forbids third-party fonts.
+  TYPE: the site's own Lora and Manrope (declared in book-scene-site.css) on
+  what belongs to a reading; the cards that stand in for one, and the bar above,
+  use the system's faces so a dead link downloads no font.
 */
 
 :root {
   color-scheme: light dark;
-  --page: #fbf7f0;
-  --ink: #1f1b16;
-  --muted: #5d564c;
-  --rule: #e0d7c8;
-  --card: #fffdf9;
-  --link: #7a4b1e;
+  --page: #f8f1e3;
+  --ink: #2b2117;
+  --muted: #6a5947;
+  --rule: #e2d3b8;
+  --card: #fffaf1;
+  --link: #8a4b1c;
   --measure: 34rem;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #17140f;
-    --ink: #efe8dc;
-    --muted: #a89f92;
-    --rule: #332d24;
-    --card: #1f1b15;
-    --link: #d8a86a;
+    --page: #15120f;
+    --ink: #f5e7cf;
+    --muted: #bfb09a;
+    --rule: #3a2e22;
+    --card: #241b14;
+    --link: #f0b27a;
   }
 }
 
@@ -51,6 +54,9 @@ body {
   min-height: 100vh;
 }
 
+::selection { background: rgba(213, 140, 75, 0.35); }
+.reader-state { text-wrap: pretty; }
+
 /* ── chrome ─────────────────────────────────────────────────────────────── */
 
 .reader-top {
@@ -58,7 +64,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
+  padding: 8px 20px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -66,12 +72,13 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font: 600 18px/1 Georgia, "Iowan Old Style", serif;
   text-decoration: none;
 }
+
+.reader-brand img { border-radius: 7px; }
 
 .reader-print {
   padding: 6px 14px;
@@ -145,8 +152,8 @@ body {
   width: 34px;
   height: 44px;
   border-radius: 3px 7px 7px 3px;
-  border-left: 5px solid var(--link);
   background:
+    linear-gradient(90deg, var(--link) 0 5px, transparent 5px),
     linear-gradient(90deg, transparent 0 62%, rgba(255, 255, 255, 0.16) 62% 66%, transparent 66%),
     color-mix(in srgb, var(--link) 34%, var(--card));
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
@@ -176,12 +183,22 @@ body {
   border-radius: 999px;
   background: transparent;
   color: var(--link);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--ui);
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
+
+.reader-state-action,
+.reader-print,
+.blueprint-controls button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.16s ease, border-color 0.16s ease;
+}
+.reader-state-action:active,
+.reader-print:active,
+.blueprint-controls button:active:not(:disabled) { transform: scale(0.97); }
 
 .reader-state-action:hover { background: color-mix(in srgb, var(--link) 12%, transparent); }
 
@@ -192,6 +209,26 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .reader-state-box-loading::before { animation: none; }
+  .reader-state-action,
+  .reader-print,
+  .blueprint-controls button { transition: none; }
+}
+
+/* ── the blueprint's own words ─────────────────────────────────────────── */
+
+/* scene.css gives these buttons "inherit", which in a light browser was dark
+   ink on the dark desk. */
+.blueprint-controls { color: #ecdfc7; font-family: "Manrope", var(--ui); }
+/* When the controls wrap, the divider would dangle at the end of a line. */
+@media (max-width: 420px) {
+  .blueprint-controls .reader-controls-sep { display: none; }
+  .blueprint-controls .reader-indicator { min-width: 6rem; }
+}
+.blueprint-scene .blueprint-header { font-family: "Manrope", var(--ui); }
+.blueprint-scene .blueprint-title {
+  font-family: "Lora", Georgia, serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .reader-foot {
@@ -215,10 +252,8 @@ body {
 
 .reader-credits-title {
   margin: 0 0 8px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.05rem;
 }
 
 .reader-credits-list {
@@ -319,6 +354,12 @@ body {
 @media (max-width: 600px) {
   body { font-size: 17px; }
   .reader-main { padding: 20px 12px 40px; }
+}
+
+@media (max-height: 520px) {
+  .reader-top { padding-top: 2px; padding-bottom: 2px; }
+  .reader-main { padding-top: 6px; }
+  .reader-state-box { margin: 12px auto; padding: 18px 20px; gap: 10px; }
 }
 
 /* ── print ──────────────────────────────────────────────────────────────── */

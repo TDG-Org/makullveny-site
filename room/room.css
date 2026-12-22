@@ -223,7 +223,7 @@ h1:focus, h2:focus { outline: none; }
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 14px 30px -14px rgba(213, 140, 75, 0.8);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.75);
 }
 .rm-btn:hover { filter: brightness(1.06); }
 .rm-btn:disabled { opacity: 0.6; cursor: default; filter: none; }
