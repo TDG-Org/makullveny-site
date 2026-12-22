@@ -1195,3 +1195,15 @@
     transform: none;
   }
 }
+
+/* THE BAR ON A SMALL PHONE (shared by the four built pages, 2026-12-21).
+   Brand, cross, Download and the menu button need about 370px; under that the
+   menu button was pushed off the screen. The gaps give first, then the cross. */
+@media (max-width: 380px) {
+  .topbar { gap: 8px; }
+  .topbar .brand { padding-right: 0; }
+  .topbar .bar-get { margin-right: 0; padding: 0 12px; }
+}
+@media (max-width: 345px) {
+  .topbar .nav__markwrap { display: none; }
+}

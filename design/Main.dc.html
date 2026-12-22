@@ -210,7 +210,7 @@
        itself into a drawer under the bar. 980, not 820: eight links, a button
        and the wordmark need about 1030px of bar, so anything under that was
        a squeezed row long before it was a narrow screen. */
-    .nav-toggle { display:none; flex:none; width:40px; height:40px; border-radius:11px;
+    .nav-toggle { display:none; flex:none; width:44px; height:44px; border-radius:11px;
       align-items:center; justify-content:center; gap:5px; flex-direction:column;
       border:1px solid rgba(255,236,203,.18); background:rgba(255,241,205,.06); cursor:pointer;
       transition:background .25s ease, border-color .25s ease; }
@@ -1041,7 +1041,7 @@
       .hero-grid .cta-row a[href="./account/"]:hover { text-decoration-color:currentColor; }
       .hero-grid .plats { flex-wrap:wrap; }
       .hero-grid .plats i:last-of-type { display:none; }
-      .hero-grid .stage { width:auto; margin:0 -30px 0 0; padding-bottom:30px; }
+      .hero-grid .stage { width:auto; margin:0 max(-30px, min(0px, (1180px - 100vw + 48px) / 2)) 0 0; padding-bottom:30px; }
       .hero-grid .rot-dots { bottom:4px; }
       .hero-grid .stage .win { transform:none; }
       .hero-grid .rot-prev { left:12px; }
@@ -1063,7 +1063,7 @@
     /* the bar's own Download, for a phone, where the nav folds into the menu */
     .bar-get { display:none; }
     @media (max-width:980px) {
-      .bar-get { display:inline-flex; margin-left:auto; margin-right:10px; min-height:40px; padding:0 15px; }
+      .bar-get { display:inline-flex; margin-left:auto; margin-right:-4px; min-height:40px; padding:0 15px; }
       .topbar.nav-open .bar-get { visibility:hidden; }
     }
 

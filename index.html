@@ -233,7 +233,7 @@
     .topbar nav a.btn-primary { color:#241505; text-shadow:none; }
     .topbar nav a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:1px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .3s cubic-bezier(.2,.8,.3,1); }
     .topbar nav a:not(.btn):hover { color:#f0c88f; } .topbar nav a:not(.btn):hover::after { transform:scaleX(1); }
-    .nav-toggle { display:none; flex:none; width:40px; height:40px; border-radius:11px;
+    .nav-toggle { display:none; flex:none; width:44px; height:44px; border-radius:11px;
       align-items:center; justify-content:center; gap:5px; flex-direction:column;
       border:1px solid rgba(255,236,203,.18); background:rgba(255,241,205,.06); cursor:pointer;
       transition:background .25s ease, border-color .25s ease; }
@@ -790,7 +790,7 @@
       .hero-grid .cta-row a[href="./account/"]:hover { text-decoration-color:currentColor; }
       .hero-grid .plats { flex-wrap:wrap; }
       .hero-grid .plats i:last-of-type { display:none; }
-      .hero-grid .stage { width:auto; margin:0 -30px 0 0; padding-bottom:30px; }
+      .hero-grid .stage { width:auto; margin:0 max(-30px, min(0px, (1180px - 100vw + 48px) / 2)) 0 0; padding-bottom:30px; }
       .hero-grid .rot-dots { bottom:4px; }
       .hero-grid .stage .win { transform:none; }
       .hero-grid .rot-prev { left:12px; }
@@ -810,7 +810,7 @@
     }
     .bar-get { display:none; }
     @media (max-width:980px) {
-      .bar-get { display:inline-flex; margin-left:auto; margin-right:10px; min-height:40px; padding:0 15px; }
+      .bar-get { display:inline-flex; margin-left:auto; margin-right:-4px; min-height:40px; padding:0 15px; }
       .topbar.nav-open .bar-get { visibility:hidden; }
     }
     .more { display:inline-flex; align-items:center; min-height:44px; font:700 15px/1.3 var(--ui); color:#f0c88f;
