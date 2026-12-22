@@ -25,7 +25,7 @@ copy them here, or the two drift apart: `read/public-book-scene.js`,
 - `tools/make-images.mjs`: WebP copies of every capture at 480/800/1200/1600 in
   `assets/site/r/`. On the built pages an `<img src="x.jpg">` in an artboard gets
   its `srcset` by itself; write `sizes="..."` when it is not about half the page.
-- `assets/site/mark-96.webp` (2 KB) for the logo. `mark.webp` is 142 KB: do not use it.
+- `assets/site/mark-96.webp` (2 KB) for the logo; `mark.webp` is 142 KB, too heavy for a page.
 - `data-ambient` on a section: its looping animations pause while it is off screen.
 - `node tools/measure-site.mjs <page> --view=d --out=<folder> --full` weighs a page,
   checks smoothness, overflow and errors, and takes its picture.
@@ -44,11 +44,11 @@ copy them here, or the two drift apart: `read/public-book-scene.js`,
 
 Keep: the dark walnut to deep-teal to ember journey, Lora for headings, Manrope for
 words, amber for the one main action, sage for the quiet voice, the painted
-scenery, the real app captures. The hero's sentence is the owner's. Keep it.
+scenery, the real app captures. The hero's sentence is the owner's own and stays.
 
-Take out, because it is what makes a page look machine-made:
+Leave out, because it is what makes a page look machine-made:
 
-1. **The small label over a heading** (WHY IT EXISTS, ON IPHONE). Delete it.
+1. **The small label over a heading** (WHY IT EXISTS, ON IPHONE).
 2. **The half-amber-italic headline.** Only the front page hero keeps one.
 3. **Rows of same-size cards** with a heading and a line. Say it as a sentence, a
    list with real rhythm, or a picture with words beside it.
@@ -59,7 +59,7 @@ Take out, because it is what makes a page look machine-made:
 7. **The same screenshot twice**, or one shrunk until it cannot be read.
 8. Glows, glass and pills that mean nothing.
 
-Put in: one memorable moment made from the product's own art; pictures big enough to
+What good looks like: one memorable moment made from the product's own art; pictures big enough to
 read; section heights that vary; real states for hover, press, keyboard focus and
 loading; text selection and focus rings in the palette; `text-wrap: balance` on
 headings and `pretty` on paragraphs; body lines of 45 to 70 characters.
@@ -74,15 +74,16 @@ then Sign in and Download. From a deeper page the first two are `../#selah` and
 
 ## Words
 
-Plain and short, the way a friend would say it. No em dashes in new copy. Only what
+For the words on the site: plain and short, the way a friend would say it. No em dashes in new copy. Only what
 the released app does (the newest entries in `updates/updates-data.js`): no feature
 from the app's `main` that is not out, no reviews, no invented numbers. The only count
-of students is the front page's live one, which is real and hides itself below three. Facts
-stay facts: rewording is fine, changing a price, a version or a promise is not.
+of students is the front page's live one, which is real and hides itself below three.
+Facts stay facts: rewording is fine, changing a price, a version or a promise is not.
 
 ## Done means
 
-`node tools/build-site.mjs` run and committed with its artboard,
-`node --test tests/*.test.js` all green (a test that pins markup you meant to change
-is updated with a reason, never deleted to pass), the budgets measured, and the page
-looked at at 390 and 1440, plus 820 for the big pages.
+- The artboard and its built page are committed together (`node tools/build-site.mjs`).
+- `node --test tests/*.test.js` is green. A test that pins markup you meant to change is
+  updated with a reason, never deleted to pass.
+- A page whose look or weight changed is inside its budget, and has been looked at at
+  390 and 1440 wide, plus 820 for the four built pages.
