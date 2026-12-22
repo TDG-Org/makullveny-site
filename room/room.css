@@ -176,6 +176,9 @@ h1:focus, h2:focus { outline: none; }
   font: 800 12px/1.2 var(--ui);
 }
 
+/* The demo note steps aside while a sheet is up: it sat on Report's rows. */
+body:has(.rm-sheet:not([hidden])) .rm-demo { visibility: hidden; }
+
 /* ── words ──────────────────────────────────────────────────────────── */
 
 .rm-place {
@@ -369,6 +372,14 @@ h1:focus, h2:focus { outline: none; }
 .rm-person .rm-face { width: 44px; }
 .rm-person-words { min-width: 0; display: grid; gap: 2px; justify-items: start; }
 .rm-person--more { justify-content: center; padding: 8px 14px; color: var(--muted); font: 700 13.5px/1.2 var(--ui); min-height: 62px; }
+/* A busy room's list is taller than the screen: centred beside it, the doors
+   were halfway down the page and Join was out of sight. */
+.rm-join:has(.rm-person:nth-child(9)) { align-items: start; }
+.rm-join:has(.rm-person:nth-child(9)) > .rm-card { position: sticky; top: 16px; }
+/* A tablet: narrower doors, so the faces still sit two to a row. */
+@media (min-width: 760px) and (max-width: 1000px) {
+  .rm-join { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px; }
+}
 
 .rm-ask { display: block; margin: 0 0 10px; font: 600 22px/1.2 var(--serif); }
 .rm-ask--small { margin: 20px 0 10px; font: 700 13.5px/1.2 var(--ui); color: var(--muted); }
