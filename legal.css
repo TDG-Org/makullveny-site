@@ -20,9 +20,12 @@ body {
   margin: 0;
   min-height: 100vh;
   padding: 0 16px 40px;
+  /* The warm light is painted only at the top: a gradient over a page this
+     long costs a slow phone on every scroll. */
   background:
     radial-gradient(52rem 30rem at 50% -12rem, rgba(213, 140, 75, .15), transparent 70%),
-    linear-gradient(180deg, var(--sm-walnut), var(--sm-bg) 34rem);
+    linear-gradient(180deg, var(--sm-walnut), var(--sm-bg));
+  background-size: 100% 34rem;
   background-repeat: no-repeat;
   color: var(--sm-ink);
   font: 400 16.5px/1.7 var(--sm-ui);
