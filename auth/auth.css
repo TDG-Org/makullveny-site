@@ -21,6 +21,9 @@
 .fine.is-later .fine-now { visibility: hidden; }
 .fine.is-later .fine-later { visibility: visible; }
 
+/* focused by auth.js so it is read out; it is not a control, so no ring */
+.sm #title:focus { outline: none; }
+
 .sm p.get { margin: 14px 0 0; font-size: 14px; }
 
 /* A LINK THAT CANNOT BE FOLLOWED MUST NOT LOOK LIKE THE ANSWER. On an expired

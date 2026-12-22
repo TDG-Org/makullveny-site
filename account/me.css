@@ -36,6 +36,7 @@
 .me-out:focus-visible, .me-chip:focus-visible { outline: 2px solid #f0c88f; outline-offset: 3px; }
 @media (max-width: 980px) {
   .topbar nav a.me-chip { margin-top: 12px; justify-content: flex-start; border-top: 1px solid rgba(255, 236, 203, .22); }
+  .topbar nav .me-name { max-width: 100%; }  /* the row has room for a whole username */
   /* In the phone menu, sign-out is a labelled row. */
   .topbar .me-out { margin-left: 0; width: auto; height: 44px; justify-content: start; }
   .topbar .me-out::after { content: "Sign out"; margin-left: 8px; font: 600 13.5px/1 Manrope, system-ui, sans-serif; }
@@ -48,4 +49,9 @@
 @media (max-width: 640px) {
   .sm-top .me-name { display: none; }
   .sm-top a.me-chip { padding: 5px; }
+}
+/* On the narrowest phones the signed-in row has no room for Get the app too
+   (it ran off the side at 320). */
+@media (max-width: 374px) {
+  .sm-actions:has(.me-chip) .sm-link { display: none; }
 }

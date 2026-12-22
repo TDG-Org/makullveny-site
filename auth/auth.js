@@ -268,6 +268,10 @@
                app gets nothing but "open". */
             button.href = APP_LINK;
             button.textContent = "Open Makullveny";
+            /* The box that had focus is gone: land on the news, so it is
+               read out and the next Tab reaches the button. */
+            var news = document.getElementById("title");
+            try { news.setAttribute("tabindex", "-1"); news.focus(); } catch (_error) { /* no focus here */ }
             return;
           }
           save.disabled = false;

@@ -77,6 +77,7 @@
 .ac-link::after { content: ""; position: absolute; inset: -12px -6px; }
 
 .ac-done { outline: none; }
+.sm .ac-done:focus, .sm .ac-done:focus-visible { outline: none; }
 .sm .ac-done h2 { margin-bottom: 10px; }
 .ac-done-mark { display: block; color: var(--sm-gold); margin-bottom: 10px; }
 .sm .ac-done .button { margin: 6px 0 4px; }
