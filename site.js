@@ -90,6 +90,7 @@
         // receive the click regardless of which one is showing.
         if (k === i) el.setAttribute("data-current", "");
         else el.removeAttribute("data-current");
+        el.tabIndex = k === i ? 0 : -1;
       });
       caps.forEach(function (el, k) {
         el.style.opacity = k === i ? "1" : "0";
@@ -189,6 +190,19 @@
     var box = document.querySelector(".lightbox");
     if (!box) return;
     var shot = box.querySelector("img");
+    var shut = box.querySelector(".lightbox-close");
+    var OPENS = ".win img, .ill img, .room img, .peek img, .opens img, .phone img";
+    var from = null;
+    box.setAttribute("aria-modal", "true");
+    // The keyboard opens them too: each is a tab stop that says it is a button.
+    // In the rotator only the slide on show is one (paint, above).
+    [].forEach.call(document.querySelectorAll(OPENS), function (img) {
+      if (!img.alt || img.closest("a, button, label, [aria-hidden='true']")) return;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-haspopup", "dialog");
+      img.setAttribute("data-opens", "");
+      if (!img.closest(".rotator")) img.tabIndex = 0;
+    });
     // The markup ships the <img> with `hidden` on it so a script-less page never
     // flashes a broken-image icon. Once we take over, the box's own `hidden` is
     // what shows and hides the overlay -- so the image must be un-hidden when we
@@ -197,6 +211,17 @@
       box.hidden = true;
       shot.hidden = true;
       shot.removeAttribute("src");
+      // the keyboard goes back to the picture it came from
+      if (from) from.focus({ preventScroll: true });
+      from = null;
+    }
+    function open(img) {
+      // the original, not the small copy the page is showing
+      shot.src = img.src || img.currentSrc;
+      shot.alt = img.alt || "";
+      shot.hidden = false;
+      box.hidden = false;
+      if (shut) shut.focus({ preventScroll: true });
     }
     close();
     document.addEventListener("click", function (e) {
@@ -205,7 +230,7 @@
         return;
       }
       var img =
-        e.target.closest && e.target.closest(".win img, .ill img, .room img, .peek img, .opens img, .phone img");
+        e.target.closest && e.target.closest(OPENS);
       if (!img) return;
       // The rotator stacks all five slides on top of each other and only moves
       // opacity, so a click always lands on the last one in the DOM regardless
@@ -215,14 +240,20 @@
         img = rotator.querySelector(".rot[data-current]") || img;
       }
       e.preventDefault();
-      // the original, not the small copy the page is showing
-      shot.src = img.src || img.currentSrc;
-      shot.alt = img.alt || "";
-      shot.hidden = false;
-      box.hidden = false;
+      open(img);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") close();
+      if (!box.hidden) {
+        if (e.key === "Escape") close();
+        // Close is the only control in there, so Tab has nowhere else to go
+        else if (e.key === "Tab") e.preventDefault();
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (!e.target.hasAttribute || !e.target.hasAttribute("data-opens")) return;
+      e.preventDefault();
+      open(e.target);
+      from = e.target;
     });
   })();
 

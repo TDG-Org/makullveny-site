@@ -112,12 +112,6 @@
       .topbar { padding-left:16px; padding-right:16px; }
       .topbar nav { padding-left:16px; padding-right:16px; }
     }
-    /* with the menu open the bar is solid, or the page reads through between it and the list */
-    @media (max-width:980px) { .topbar.nav-open::before { opacity:1; background:#140e09; } }
-    /* small phones: the bar closes up so the menu button stays on the screen, and under
-       360px the bar's Download steps aside (the menu still has it) */
-    @media (max-width:379px) { .topbar { gap:10px; } .topbar .bar-get { padding:0 12px; } }
-    @media (max-width:359px) { .topbar .bar-get { display:none; } }
     @media (prefers-reduced-motion:reduce) { .topbar nav, .topbar.nav-open nav, .nav-toggle-bar, .topbar::before, .topbar nav a::after { transition:none; } }
 
     /* ══ THE LIGHT ════════════════════════════════════════════════════════
