@@ -113,7 +113,7 @@ const page = `<!doctype html>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
     <meta name="referrer" content="no-referrer">
     <title>Terms · Makullveny</title>
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
     <link rel="stylesheet" href="../legal.css">
   </head>
   <body>

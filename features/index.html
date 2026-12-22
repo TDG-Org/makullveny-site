@@ -99,8 +99,8 @@
     .topbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
       padding:18px calc((100% - min(1180px, 100% - 48px)) / 2) 30px; margin-bottom:-12px; }
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-      background:linear-gradient(180deg, rgba(22,15,10,.97) 0%, rgba(22,15,10,.9) 34%,
-        rgba(22,15,10,.6) 64%, rgba(22,15,10,.22) 84%, transparent 100%);
+      background:linear-gradient(180deg, rgba(22,15,10,.985) 0%, rgba(22,15,10,.96) 48%,
+                                         rgba(22,15,10,.72) 70%, rgba(22,15,10,.26) 88%, transparent 100%);
       opacity:0; transition:opacity .4s var(--ease); }
     .topbar.is-stuck::before { opacity:1; }
     .topbar .brand-name, .topbar nav a { text-shadow:0 1px 12px rgba(0,0,0,.55); }
