@@ -11,7 +11,7 @@
     -->
     <meta name="robots" content="noindex, follow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
     <title>Makullveny — a school board</title>
     <!-- Open Graph (2026-12-18): a shared link shows a title, a line and the card picture. No og:url: the page's own code lives in the #fragment. -->
     <meta name="description" content="A school's study board on Makullveny. Free on iPhone and computer.">
@@ -24,16 +24,25 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="../team/page.css">
   </head>
-  <body data-page="school">
-    <nav class="top"><a href="../"><img src="../assets/icons/icon.svg" width="28" height="28" alt=""> Makullveny</a></nav>
-    <main id="page">
-      <p class="kicker">Makullveny</p>
+  <body class="sm" data-page="school">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+      <div class="sm-actions"><a class="sm-link" href="../#download">Get the app</a></div>
+    </header>
+    <main class="team-card is-lost" id="page">
+      <img class="sm-lamp" src="../assets/site/lantern-200.webp" alt="" width="92" height="136">
       <h1>Opening&#8230;</h1>
       <noscript><p class="lead">This page needs JavaScript to show the team.</p></noscript>
     </main>
+    <footer class="sm-foot">
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+    </footer>
     <script src="../read/config.js"></script>
     <script src="../team/page.js"></script>
   </body>

@@ -1,136 +1,21 @@
-/* THE CHECKOUT RETURN PAGE's styling. Self-contained, no build step, no import
-   from the landing page's styles.css (that file is being actively rewritten
-   elsewhere; this page must not depend on its shape). */
+/* A STUDY TEAM INVITE (t/, 2026-10-06), on top of ../small.css: the code, big
+   and easy to read aloud, the team's picture and faces. */
 
-:root {
-  color-scheme: light dark;
-  --bg: #f6f1e7;
-  --panel: #fffdf8;
-  --ink: #2b2117;
-  --muted: #6b5c4a;
-  --line: #e2d6c2;
-  --accent: #8a5a2b;
-  --on-accent: #fffdf8;
-}
+.sm .invite { text-align: center; }
+.logo { display: block; width: 72px; height: 72px; margin: 0 auto 14px; object-fit: contain; }
+.logo.mascot { object-fit: cover; border-radius: 22px; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #191512;
-    --panel: #221d18;
-    --ink: #f2e9dc;
-    --muted: #b6a795;
-    --line: #38302a;
-    --accent: #d9a066;
-    --on-accent: #191512;
-  }
-}
+/* Room for two lines each from the start: the team's name and who invited
+   you arrive from the server (../invite-card.js) without moving the code or
+   the buttons. */
+.sm .invite h1 { min-height: 2.5em; }
+.sm .invite .lead { min-height: 3.2em; }
+.sm .invite .code { margin: 0 0 14px; }
 
-* { box-sizing: border-box; }
+.sm a.button:active { transform: scale(.98); }
+.sm .fine a:hover { color: var(--sm-gold); }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-main {
-  width: 100%;
-  max-width: 30rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 28px 26px 24px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 8%);
-}
-
-.mark {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 22px;
-  margin-bottom: 16px;
-}
-
-h1 { margin: 0 0 10px; font-size: 1.4rem; line-height: 1.25; }
-p { margin: 0 0 14px; color: var(--muted); }
-p.lead { color: var(--ink); }
-
-a.button {
-  display: block;
-  margin: 20px 0 12px;
-  padding: 13px 18px;
-  border-radius: 11px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-  min-height: 44px;
-}
-
-a.button:hover { filter: brightness(1.06); }
-a.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* A press answers (self-check, 2026-12-19); the quiet button and the small
-   links answer a hover too. */
-a.button:active { transform: translateY(1px); filter: brightness(0.96); }
-a.button.quiet:hover { border-color: var(--accent); }
-.fine a:hover { color: var(--ink); }
-
-.fine { font-size: 0.86rem; margin-bottom: 0; }
-hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
-
-.logo { display: block; margin: 0 auto 16px; border-radius: 18px; }
-.fine a { color: inherit; }
-
-/* THE STUDY TEAM INVITE (t/, 2026-10-06): the code, big and easy to read
-   aloud, and the quieter third line. Everything above is open/'s own look. */
-.kicker {
-  margin: 0 0 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-align: center;
-}
-h1 { text-align: center; }
-.code {
-  margin: 14px 0 4px;
-  padding: 14px 12px;
-  border: 1px dashed var(--line);
-  border-radius: 14px;
-  text-align: center;
-  font: 700 2rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: 0.12em;
-  color: var(--ink);
-  user-select: all;
-}
-.code[hidden] { display: none; }
-.lead { text-align: center; }
-
-/* THE CARD (2026-12-18, ../invite-card.js): the team's mascot in the logo's
-   place, a row of public faces, one line on what a team is, ONE download
-   button for this device and "Join in Makullveny" quiet under it. */
-.logo.mascot { border-radius: 22px; }
-.faces { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 10px; }
-.faces[hidden] { display: none; }
-.faces .face { width: 34px; height: 34px; border-radius: 50%; background: #e6f0dc; border: 2px solid var(--panel); }
-.faces .more { color: var(--muted); font-size: 0.86rem; font-weight: 700; margin-left: 2px; }
-.center { text-align: center; }
-#what[hidden], #get[hidden] { display: none; }
-#what { margin: 4px 0 14px; }
-a.button.quiet {
-  margin-top: 10px;
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
+.faces { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 16px 0 6px; }
+.faces .face { width: 34px; height: 34px; border-radius: 50%; background: #e6f0dc; border: 2px solid var(--sm-panel); }
+.faces .more { color: var(--sm-muted); font-size: .86rem; font-weight: 700; margin-left: 2px; }
+.sm #what { margin: 10px 0 0; }

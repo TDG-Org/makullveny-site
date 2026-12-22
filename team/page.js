@@ -206,7 +206,7 @@
 
   function barChart(team) {
     var box = el("section", "chart");
-    box.append(el("h2", "", "Who brought what · all time"));
+    box.append(el("h2", "", "Who brought what, all time"));
     var top = Math.max.apply(null, [1].concat(team.members.map(function (m) { return m.points; })));
     team.members.forEach(function (m) {
       var row = el("div", "hbar");
@@ -214,7 +214,7 @@
       fill.style.setProperty("--w", (m.counting ? Math.max(2, Math.round(m.points / top * 100)) : 0) + "%");
       var track = el("span", "hbar-track");
       track.append(fill);
-      row.append(el("span", "hbar-name" + (m.username ? "" : " is-quiet"), memberLabel(m) + (m.owner ? " ♛" : "")), track,
+      row.append(el("span", "hbar-name" + (m.username ? "" : " is-quiet"), memberLabel(m) + (m.owner ? " (owner)" : "")), track,
         el("span", "hbar-num", m.counting ? grouped(m.points) : "—"));
       box.append(row);
     });
@@ -253,7 +253,7 @@
     document.title = team.name + " — a Study Team on Makullveny";
     var head = el("header", "team-head");
     var words = el("div", "team-words");
-    words.append(el("p", "kicker", "Study Team"), el("h1", "", team.name));
+    words.append(el("h1", "", team.name));
     if (team.motto) words.append(el("p", "motto", team.motto));
     var pill = schoolPill(team.school);
     if (pill) words.append(pill);
@@ -285,7 +285,7 @@
     var s = board.school;
     document.title = s.name + " — Study Teams on Makullveny";
     var head = el("header", "school-head");
-    head.append(el("p", "kicker", "School board"), el("h1", "", s.name));
+    head.append(el("h1", "", s.name));
     var sub = el("p", "motto");
     if (s.shortName) sub.append(el("span", "pill", s.shortName), document.createTextNode(" "));
     sub.append(document.createTextNode(s.place || (s.kind === "high_school" ? "High school" : "College")));
@@ -309,10 +309,25 @@
     main.append(head, stats, el("h2", "", "Ranked by Focus Points this week"), list, note);
   }
 
-  function setState(main, words, lead) {
+  /* Loading, or nothing to show: the lantern, what happened, and (once it
+     is settled) one next step. The lantern is there while loading too, so
+     the words do not move when the answer comes. `retry`: it was the
+     network or a busy server, so the step is to try again. */
+  function setState(main, words, lead, retry) {
     main.textContent = "";
-    main.append(el("p", "kicker", "Makullveny"), el("h1", "", words));
+    main.className = "team-card is-lost";
+    var lamp = el("img", "sm-lamp");
+    lamp.src = "../assets/site/lantern-200.webp";
+    lamp.alt = "";
+    lamp.width = 92;
+    lamp.height = 136;
+    main.append(lamp, el("h1", "", words));
     if (lead) main.append(el("p", "lead", lead));
+    if (words === "Opening…") return;
+    var go = el("a", "button", retry ? "Try again" : "Go to Makullveny");
+    go.href = retry ? window.location.href : "../";
+    if (retry) go.onclick = function (event) { event.preventDefault(); window.location.reload(); };
+    main.append(go);
   }
 
   function canonical(kind, slug) {
@@ -344,8 +359,8 @@
     if (!CONFIG.apiUrl || !apiOriginAllowed(CONFIG.apiUrl)) { setState(main, "Team pages are not open yet."); return; }
     setState(main, "Opening…");
     load(kind, slug, function (payload, status, error) {
-      if (status === 429) { setState(main, "Lots of people are looking right now.", "Try again in a few minutes."); return; }
-      if (status === 0) { setState(main, "This page could not be reached.", "Check your connection and try again."); return; }
+      if (status === 429) { setState(main, "Lots of people are looking right now.", "Try again in a few minutes.", true); return; }
+      if (status === 0) { setState(main, "This page could not be reached.", "Check your connection and try again.", true); return; }
       var shaped = payload ? (kind === "team" ? shapeTeam(payload) : shapeSchoolBoard(payload)) : null;
       if (!shaped) {
         setState(main, error === "not_public" || kind === "team" ? "This Study Team isn’t public." : gone,
@@ -353,6 +368,7 @@
         return;
       }
       main.textContent = "";
+      main.className = "team-card";
       if (kind === "team") drawTeam(main, shaped); else drawSchool(main, shaped);
       canonical(kind, (kind === "team" ? shaped.slug : shaped.school.slug) || slug);
     });

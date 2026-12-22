@@ -87,8 +87,10 @@ test("honest: no bench, no code box promised; the ONE gift line names no numbers
   assert.doesNotMatch(words, /\bAndroid\b|\biPad\b/);
 });
 
+/* font-src 'self' since 2026-12-21: the shared small.css brings the site's own
+   Lora and Manrope. Still nothing from anywhere else. */
 test("same strict CSP: no inline style or script; its ONE network call is the pinned app server (2026-12-18, ../invite-card.js)", function () {
-  assert.match(html, /default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https:\/\/ddbksawvchsauiuiwvrl\.supabase\.co;/);
+  assert.match(html, /default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https:\/\/ddbksawvchsauiuiwvrl\.supabase\.co;/);
   assert.match(html, /<script src="\.\.\/read\/config\.js"><\/script>\s*<script src="\.\.\/invite-card\.js"><\/script>/);
   assert.doesNotMatch(html, /<style|<script>(?!<)|style="/);
   assert.match(html, /<script src="\.\/invite\.js"><\/script>/);
@@ -98,8 +100,10 @@ test("same strict CSP: no inline style or script; its ONE network call is the pi
 });
 
 test("the tap targets are buttons at least 44 px tall", function () {
-  var css = fs.readFileSync(path.join(ROOT, "i", "invite.css"), "utf8");
-  assert.match(css, /a\.button \{[^}]*min-height: 44px/);
+  // The button is the shared one since 2026-12-21 (small.css, 48 px).
+  var css = fs.readFileSync(path.join(ROOT, "small.css"), "utf8");
+  assert.match(css, /\.sm \.button \{[^}]*min-height: 48px/);
+  assert.match(html, /<link rel="stylesheet" href="\.\.\/small\.css">/);
 });
 
 test("404.html moves /i/<CODE> to /i/#<CODE>, and nothing that is not a code", function () {

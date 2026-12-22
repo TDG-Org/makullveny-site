@@ -181,6 +181,11 @@ body.sm {
   user-select: all;
   -webkit-user-select: all;
 }
+/* The box keeps its place while the script reads the code from the address,
+   so the buttons under it do not jump on a slow phone. */
+.sm .code:empty { visibility: hidden; }
+.sm .code:empty::before { content: "\00a0"; }
+.sm .code:empty + #codenote { visibility: hidden; }
 
 /* ── the lantern: what a broken or empty link looks like ── */
 .sm-lamp { display: block; width: 92px; height: auto; margin: -6px auto 8px; }

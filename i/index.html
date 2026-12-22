@@ -35,7 +35,7 @@
     -->
     <meta name="robots" content="noindex, follow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
     <title>Makullveny — a friend invited you</title>
     <!-- Open Graph (2026-12-18): a shared link shows a title, a line and the card picture. No og:url: the page's own code lives in the #fragment. -->
     <meta name="description" content="A friend invited you. Lock in together, share study guides and keep each other going. Free on iPhone and computer.">
@@ -48,16 +48,22 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
     <link rel="stylesheet" href="./invite.css">
   </head>
-  <body>
-    <main>
-      <img class="logo" id="logo" src="../assets/icons/apple-touch-icon.png" width="72" height="72" alt="">
-      <p class="kicker">Friend invite</p>
+  <body class="sm">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+    </header>
+    <main class="sm-main">
+      <div class="sm-card invite">
+      <img class="logo" id="logo" src="../assets/site/lantern-200.webp" width="72" height="72" alt="">
       <h1 id="title">A friend invited you to Makullveny</h1>
-      <p class="code" id="code" hidden></p>
-      <p class="fine center" id="codenote" hidden>Your friend&#8217;s invite code</p>
+      <p class="code" id="code"></p>
+      <p class="fine center" id="codenote">Your friend&#8217;s invite code</p>
       <p class="lead" id="lead">Makullveny is a free study app: your classes and what is due, a Lock In to get it done, and your friends beside you.</p>
       <div class="gets">
         <a class="button" id="getStore" href="https://apps.apple.com/app/id6822058954" target="_blank" rel="noreferrer">Download on the App Store</a>
@@ -68,7 +74,11 @@
       <p class="fine" id="how">Then make a free account and add your friend in Friends by their @username.</p>
       <p class="fine" id="gift" hidden>You both get a gift when you finish your first Lock In: Selah coins and AI credits.</p>
       <p class="fine" id="have">Already have Makullveny? <a id="open" href="makullveny://open">Open it</a>.</p>
+      </div>
     </main>
+    <footer class="sm-foot">
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+    </footer>
     <script src="../read/config.js"></script>
     <script src="../invite-card.js"></script>
     <script src="./invite.js"></script>
