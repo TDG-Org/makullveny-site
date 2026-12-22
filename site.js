@@ -252,7 +252,23 @@
     var marks = [].slice.call(scene.querySelectorAll(".glade-marks i"));
     var buttons = [].slice.call(scene.querySelectorAll("[data-grow-to]"));
     if (!marks.length) return;
+    // the later stages, their flowers and the night: fetched at the first
+    // scroll, so they are ready before the reader reaches them and cost
+    // nothing to a reader who never moves
+    function wake() {
+      window.removeEventListener("scroll", wake);
+      [].forEach.call(scene.querySelectorAll("[data-srcset]"), function (el) {
+        el.srcset = el.getAttribute("data-srcset");
+        el.removeAttribute("data-srcset");
+      });
+      [].forEach.call(scene.querySelectorAll("[data-src]"), function (el) {
+        el.src = el.getAttribute("data-src");
+        el.removeAttribute("data-src");
+      });
+    }
+    window.addEventListener("scroll", wake, { passive: true });
     function turn(step) {
+      if (step > 1) wake();
       scene.setAttribute("data-step", String(step));
       buttons.forEach(function (b, k) {
         b.classList.toggle("is-done", k < step);
