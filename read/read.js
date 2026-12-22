@@ -510,6 +510,22 @@
 
   function el(id) { return document.getElementById(id); }
 
+  /* The two faces a reading is set in, asked for beside the request instead of
+     after it. Only for a link with something to open: a dead-end card uses the
+     system's own type and downloads neither. */
+  function preloadFaces() {
+    if (!document.head || !document.createElement) return;
+    ["lora", "manrope"].forEach(function (face) {
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "font";
+      link.type = "font/woff2";
+      link.crossOrigin = "anonymous";
+      link.href = "../assets/site/fonts/" + face + ".woff2";
+      document.head.appendChild(link);
+    });
+  }
+
   /*
     ONE CALM CARD FOR EVERY STATE THAT IS NOT A READING -- opening, gone,
     paused, unreachable. The words are still the only thing that changes per
@@ -753,7 +769,7 @@
     var token = captureToken();
     openedToken = token;
     if (!token) {
-      setState("This link is not complete. Ask whoever sent it for the full address.");
+      setState("This link is not complete. Ask whoever sent it for the full address.", "refused");
       return;
     }
     /*
@@ -770,6 +786,7 @@
       return;
     }
     setState("Opening…", "loading");
+    preloadFaces();
 
     var request = new XMLHttpRequest();
     request.open("POST", CONFIG.apiUrl, true);

@@ -30,7 +30,9 @@
     <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
     <meta name="twitter:card" content="summary_large_image">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://ddbksawvchsauiuiwvrl.supabase.co; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
-    <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
     <link rel="stylesheet" href="../account/me.css">
     <link rel="stylesheet" href="./guide.css">
   </head>
@@ -49,7 +51,7 @@
 
       <section class="gd-problem" id="gdProblem" hidden aria-live="polite">
         <div class="gd-problem-card">
-          <img src="../assets/icons/apple-touch-icon.png" width="64" height="64" alt="">
+          <img src="../assets/site/mark-96.webp" width="64" height="64" alt="">
           <h1 id="gdProblemTitle"></h1>
           <p id="gdProblemLine"></p>
           <button class="gd-btn gd-btn-primary" id="gdRetry" type="button" hidden>Try again</button>
@@ -63,7 +65,6 @@
             <span class="gd-cover-art" id="gdCoverArt" aria-hidden="true"></span>
             <div class="gd-spine" aria-hidden="true"></div>
             <div class="gd-cover-face">
-              <p class="gd-cover-kicker">Study Guide</p>
               <h1 class="gd-title" id="gdTitle"></h1>
               <p class="gd-subject" id="gdSubject" hidden></p>
               <p class="gd-cover-by" id="gdCoverBy"></p>
