@@ -112,6 +112,12 @@
       .topbar { padding-left:16px; padding-right:16px; }
       .topbar nav { padding-left:16px; padding-right:16px; }
     }
+    /* with the menu open the bar is solid, or the page reads through between it and the list */
+    @media (max-width:980px) { .topbar.nav-open::before { opacity:1; background:#140e09; } }
+    /* small phones: the bar closes up so the menu button stays on the screen, and under
+       360px the bar's Download steps aside (the menu still has it) */
+    @media (max-width:379px) { .topbar { gap:10px; } .topbar .bar-get { padding:0 12px; } }
+    @media (max-width:359px) { .topbar .bar-get { display:none; } }
     @media (prefers-reduced-motion:reduce) { .topbar nav, .topbar.nav-open nav, .nav-toggle-bar, .topbar::before, .topbar nav a::after { transition:none; } }
 
     /* ══ THE LIGHT ════════════════════════════════════════════════════════
@@ -272,6 +278,9 @@
     .lightbox img { max-width:100%; max-height:100%; border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.7); }
     .lightbox-close { position:absolute; top:20px; right:20px; width:44px; height:44px; border-radius:50%;
       border:1px solid rgba(255,236,203,.2); background:rgba(20,14,10,.8); color:#f0c88f; font:400 22px/1 var(--ui); cursor:pointer; }
+    /* under the picture, not beside it: the box lays its children in a row */
+    .lightbox-hint { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); white-space:nowrap;
+      font:600 12px/1 var(--ui); letter-spacing:.12em; text-transform:uppercase; color:rgba(200,177,137,.7); }
 
     @media (max-width:1180px) { .house { grid-template-columns:304px minmax(0,1fr); column-gap:28px; }
       .intro h1 { font-size:30px; } .w { gap:8px; } .pane { width:30px; } .w-name { font-size:12px; } }
@@ -293,6 +302,13 @@
       .w-name { font-size:11px; }
       .cost-grid { grid-template-columns:minmax(0,1fr); gap:44px; }
     }
+    /* room for every window: they wrap, so no bundle hides past the right edge from a mouse */
+    @media (min-width:601px) and (max-width:980px) {
+      .shelf { flex-wrap:wrap; overflow:visible; row-gap:14px; margin:22px 0 18px; padding:0; }
+    }
+    /* the narrowest phones: slimmer windows, so the next bundle shows there is more to swipe */
+    @media (max-width:359px) { .shelf { gap:16px; } .windows { gap:2px; } .w { width:64px; padding-inline:0; } .pane { width:48px; }
+      .w-name { font-size:10.5px; } }
     @media (max-width:560px) {
       .wrap { width:calc(100% - 32px); }
       .shelf { margin-inline:-16px; padding-inline:16px; scroll-padding-inline:16px; }
