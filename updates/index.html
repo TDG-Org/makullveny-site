@@ -78,7 +78,7 @@
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:0 22px; border-radius:11px;
       font:700 14px/1 var(--ui); border:1px solid transparent; white-space:nowrap; cursor:pointer;
       transition:transform .16s var(--ease), border-color .16s ease; }
-    .btn-primary { background:linear-gradient(165deg,#e5a058,#a2622c); border-color:rgba(255,224,178,.55); color:#241505; box-shadow:0 10px 26px rgba(120,68,24,.34), inset 0 1px 0 rgba(255,242,218,.5); }
+    .btn-primary { background:linear-gradient(165deg,#e5a058,#b4722f); border-color:rgba(255,224,178,.55); color:#241505; box-shadow:0 10px 26px rgba(120,68,24,.34), inset 0 1px 0 rgba(255,242,218,.5); }
     .btn-ghost { background:rgba(9,15,18,.55); border-color:var(--line); color:var(--text); }
     .btn:hover { transform:translateY(-1px); border-color:rgba(255,232,196,.7); }
     .btn:active { transform:scale(.98); }
@@ -99,9 +99,6 @@
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(180deg, rgba(22,15,10,.97) 0%, rgba(22,15,10,.9) 34%,
                                          rgba(22,15,10,.6) 64%, rgba(22,15,10,.22) 84%, transparent 100%);
-      backdrop-filter:blur(15px) saturate(1.12); -webkit-backdrop-filter:blur(15px) saturate(1.12);
-      -webkit-mask:linear-gradient(180deg, #000 0%, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%);
-      mask:linear-gradient(180deg, #000 0%, #000 40%, rgba(0,0,0,.55) 72%, transparent 100%);
       opacity:0; transition:opacity .4s var(--ease); }
     .topbar.is-stuck::before { opacity:1; }
     .topbar .brand-name, .topbar nav a { text-shadow:0 1px 12px rgba(0,0,0,.55); }
@@ -114,6 +111,7 @@
     .brand-name { font:700 16px/1 var(--display); }
     .topbar nav { display:flex; align-items:center; gap:27px; }
     .topbar nav a { position:relative; font:600 13.5px/1 var(--ui); color:rgba(247,234,214,.74); }
+    .topbar nav a.btn-primary { color:#241505; text-shadow:none; }
     .topbar nav a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:1px; background:var(--accent);
       transform:scaleX(0); transform-origin:left; transition:transform .2s var(--ease); }
     .topbar nav a:not(.btn):hover { color:#f0c88f; }
