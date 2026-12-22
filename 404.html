@@ -10,8 +10,9 @@
 
       Deliberately self-contained: a 404 is very often the first page somebody
       sees (a stale link, a typo, an old bookmark), and a broken stylesheet on
-      the page that explains a broken link is a bad joke. No external CSS, no
-      script, no fonts.
+      the page that explains a broken link is a bad joke. No external CSS and
+      no external script. The fonts and the lantern are only trimmings: without
+      them the words and the way home are all still here.
     -->
     <!--
       THE ONE SCRIPT HERE (2026-09-30): the Makullveny app made group calendar
@@ -49,78 +50,102 @@
     <script>
       (function () {
         var path = window.location.pathname;
+        /* A link that only needs moving must not flash "not here" first. */
+        function hide() { if (typeof document !== "undefined") document.documentElement.className = "moving"; }
         var m = /^\/g\/([a-z2-9]{16,64})\/?$/i.exec(path);
-        if (m) { window.location.replace("/g/#" + m[1].toLowerCase()); return; }
+        if (m) { hide(); window.location.replace("/g/#" + m[1].toLowerCase()); return; }
         m = /^\/profile\/@?([A-Za-z0-9_]{3,20})\/?$/.exec(path);
-        if (m) { window.location.replace("/profile/#" + m[1]); return; }
+        if (m) { hide(); window.location.replace("/profile/#" + m[1]); return; }
         m = /^\/u\/([a-z2-9]{16,64})\/?$/i.exec(path);
-        if (m) { window.location.replace("/u/#" + m[1].toLowerCase()); return; }
+        if (m) { hide(); window.location.replace("/u/#" + m[1].toLowerCase()); return; }
         m = /^\/t\/([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(path);
-        if (m) { window.location.replace("/t/#" + m[1].replace("-", "").toUpperCase()); return; }
+        if (m) { hide(); window.location.replace("/t/#" + m[1].replace("-", "").toUpperCase()); return; }
         m = /^\/i\/([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\/?$/.exec(path);
-        if (m) { window.location.replace("/i/#" + m[1].replace("-", "").toUpperCase()); return; }
+        if (m) { hide(); window.location.replace("/i/#" + m[1].replace("-", "").toUpperCase()); return; }
         m = /^\/guide\/([A-Za-z0-9_-]{43})\/?$/.exec(path);
-        if (m) { window.location.replace("/guide/#" + m[1]); return; }
+        if (m) { hide(); window.location.replace("/guide/#" + m[1]); return; }
         m = /^\/(team|school)\/([^\/?#]{8,180})\/?$/.exec(path);
-        if (m) window.location.replace("/" + m[1] + "/#" + m[2]);
+        if (m) { hide(); window.location.replace("/" + m[1] + "/#" + m[2]); }
       })();
     </script>
     <meta name="robots" content="noindex, follow">
     <title>Makullveny — page not found</title>
-    <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
     <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f6f1e7; --panel: #fffdf8; --ink: #2b2117;
-        --muted: #6b5c4a; --line: #e2d6c2; --accent: #8a5a2b; --on-accent: #fffdf8;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #191512; --panel: #221d18; --ink: #f2e9dc;
-          --muted: #b6a795; --line: #38302a; --accent: #d9a066; --on-accent: #191512;
-        }
-      }
+      /* The colours and type of small.css, written out here so this page
+         stands alone. */
+      @font-face { font-family: "Lora"; src: url("/assets/site/fonts/lora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+      @font-face { font-family: "Manrope"; src: url("/assets/site/fonts/manrope.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
       * { box-sizing: border-box; }
+      html { background: #100d0a; color-scheme: dark; }
+      html.moving body { visibility: hidden; }
       body {
-        margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-        background: var(--bg); color: var(--ink);
-        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden;
+        background:
+          radial-gradient(52rem 30rem at 50% -12rem, rgba(213, 140, 75, .17), transparent 70%),
+          linear-gradient(180deg, #241710, #100d0a 30rem), #100d0a;
+        color: #f7ead6; font: 16px/1.6 "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
+      a { color: #f0c88f; text-underline-offset: 3px; }
+      a:focus-visible { outline: 2px solid #f0c88f; outline-offset: 3px; }
+      .top { width: 100%; max-width: 1152px; margin: 0 auto; padding: 14px 16px; min-height: 76px; display: flex; align-items: center; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #f7ead6; font: 700 18px/1 "Lora", Georgia, serif; text-decoration: none; }
+      .brand img { border-radius: 10px; border: 1px solid rgba(255, 236, 203, .17); }
       main {
-        width: 100%; max-width: 30rem; background: var(--panel);
-        border: 1px solid var(--line); border-radius: 18px; padding: 28px 26px 24px;
-        box-shadow: 0 12px 32px rgb(0 0 0 / 8%);
+        flex: 1; width: 100%; max-width: 52rem; margin: 0 auto; padding: 0 24px 40px;
+        display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 48px; align-content: center; align-items: center;
       }
-      .mark {
-        width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
-        background: var(--accent); color: var(--on-accent); font-size: 22px; margin-bottom: 16px;
+      /* The lantern from the front page, hung from the top of the page. It
+         sways a little; nothing else moves. */
+      .lamp { position: relative; justify-self: center; width: 100%; max-width: 240px; aspect-ratio: 380 / 561; transform-origin: 50% 0; animation: sway 6s ease-in-out infinite alternate; }
+      .lamp img { position: relative; display: block; width: 100%; height: 100%; }
+      .lamp::before {
+        content: ""; position: absolute; inset: 40% -35% -12%; border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(240, 170, 80, .2), transparent);
+        animation: glow 3.2s ease-in-out infinite alternate;
       }
-      h1 { margin: 0 0 10px; font-size: 1.4rem; line-height: 1.25; }
-      p { margin: 0 0 14px; color: var(--muted); }
-      p.lead { color: var(--ink); }
-      a.button {
-        display: block; margin: 20px 0 12px; padding: 13px 18px; border-radius: 11px;
-        background: var(--accent); color: var(--on-accent); font-weight: 600;
-        text-align: center; text-decoration: none; min-height: 44px;
+      @keyframes sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+      @keyframes glow { from { opacity: .65; } to { opacity: 1; } }
+      h1 { margin: 0 0 12px; font: 700 clamp(1.9rem, 5vw, 2.7rem)/1.15 "Lora", Georgia, serif; text-wrap: balance; }
+      p { margin: 0 0 16px; max-width: 46ch; }
+      .button {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; margin: 8px 0 28px;
+        border-radius: 11px; background: linear-gradient(165deg, #e8a45d, #c07c39); color: #241505; font-weight: 700; text-decoration: none;
+        transition: transform .16s cubic-bezier(.2, .8, .2, 1), filter .16s;
       }
-      a.button:hover { filter: brightness(1.06); }
-      a.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-      .fine { font-size: 0.86rem; margin-bottom: 0; }
-      hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
+      .button:hover { filter: brightness(1.07); }
+      .button:active { transform: scale(.98); }
+      .fine { color: #c8b189; font-size: .88rem; border-top: 1px solid rgba(255, 236, 203, .17); padding-top: 16px; margin: 0; }
+      footer { padding: 8px 16px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; font-size: 13.5px; }
+      footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #c8b189; text-decoration: none; }
+      footer a:hover { color: #f0c88f; text-decoration: underline; }
+      @media (max-width: 640px) {
+        main { grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; text-align: center; }
+        .lamp { max-width: 136px; }
+        p { margin-left: auto; margin-right: auto; }
+      }
+      @media (prefers-reduced-motion: reduce) { .lamp, .lamp::before { animation: none; } .button { transition: none; } .button:active { transform: none; } }
     </style>
   </head>
   <body>
+    <header class="top">
+      <a class="brand" href="/"><img src="/assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+    </header>
     <main>
-      <div class="mark" aria-hidden="true">?</div>
-      <h1>That page isn&#8217;t here</h1>
-      <p class="lead">The link may be old, or the address may have a typo in it.</p>
-      <a class="button" href="/">Go to Makullveny</a>
-      <hr>
-      <p class="fine">
-        Looking for a book somebody shared with you? Those links look like
-        <strong>/read/</strong> followed by a code &mdash; ask them to send it again,
-        since a shared link can also be turned off by whoever made it.
-      </p>
+      <div class="lamp" aria-hidden="true"><img src="/assets/site/at-lantern.webp" alt="" width="380" height="561"></div>
+      <div>
+        <h1>That page isn&#8217;t here</h1>
+        <p>The link may be old, or the address may have a typo in it.</p>
+        <a class="button" href="/">Go to Makullveny</a>
+        <p class="fine">
+          Looking for a book somebody shared with you? Those links look like
+          <strong>/read/</strong> followed by a code. Ask them to send it again,
+          since a shared link can also be turned off by whoever made it.
+        </p>
+      </div>
     </main>
+    <footer>
+      <a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>
+    </footer>
   </body>
 </html>
