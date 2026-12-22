@@ -275,3 +275,9 @@
   text-decoration: none;
 }
 .gp-join-go:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* While the calendar is still opening, the note at the foot waits: a full week
+   pushes it off the screen, and it was seen jumping away. */
+@media (scripting: enabled) {
+  .pp-main:not(.is-lost):has(> .gp[hidden]) + .pp-foot { visibility: hidden; }
+}

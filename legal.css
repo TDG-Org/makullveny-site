@@ -75,6 +75,10 @@ a:hover { color: #ffdcae; }
   .legal-top .home { flex-basis: 100%; margin-left: 6px; }
   .legal-top a:not(.home) { padding: 0 6px; font-size: 13px; }
 }
+/* the narrowest phones: still one row, so no link is left on its own line */
+@media (max-width: 360px) {
+  .legal-top a:not(.home) { padding: 0 4px; font-size: 12px; }
+}
 
 /* ── the column ── about 66 characters to a line. */
 main {

@@ -78,6 +78,8 @@
       computer.className = "button";
       if (computer.parentNode && computer.parentNode.insertBefore) computer.parentNode.insertBefore(computer, store);
     }
+    /* The order is settled, so the two buttons may show (invite.css). */
+    if (computer && computer.parentNode) computer.parentNode.className = "gets is-arranged";
     var how = doc.getElementById("how");
     if (how && code) {
       how.textContent = "Then make a free account. When Makullveny asks \u201cGot an invite code from a friend?\u201d, type " +

@@ -15,9 +15,12 @@
 }
 
 /* loading, or nothing to show: no panel, just the lantern and one way on */
-.team-card.is-lost { flex: 1 0 auto; max-width: 30rem; margin-top: 6vh; padding: 0 8px; background: none; border: 0; box-shadow: none; text-align: center; }
+/* The same box as the card, so nothing jumps when the card arrives: only the
+   padding holds the lantern lower (it was a margin, and the page shifted). */
+.team-card.is-lost { padding: 6vh 8px 0; background: none; border-color: transparent; box-shadow: none; text-align: center; }
 .sm .team-card.is-lost h1 { text-wrap: balance; }
-.sm .team-card.is-lost .button { margin-top: 10px; }
+.sm .team-card.is-lost .lead { max-width: 30rem; margin-inline: auto; }
+.sm .team-card.is-lost .button { max-width: 30rem; margin: 10px auto 0; }
 
 .sm .team-card h1 { margin: 0 0 6px; overflow-wrap: anywhere; }
 .sm .team-card h2 { margin: 0 0 12px; font: 600 1.1rem/1.35 var(--sm-serif); color: var(--sm-ink); }

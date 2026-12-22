@@ -207,6 +207,9 @@
     [form, signin, done, meBox].forEach(function (n) { n.classList.add("ac-swap"); });
     var current = "";
     var swapTimer = 0;
+    /* Where focus goes once the next face is really on screen: a panel that
+       is still hidden cannot take it. */
+    var landOn = null;
 
     function pick(which) {
       tabRow.setAttribute("data-on", which === "signin" ? "signin" : "signup");
@@ -228,6 +231,7 @@
       $("acTitleIn").textContent = which === "me" ? "You’re in. Your friends are waiting." : "Sign in. Your friends are waiting.";
       sayIn.querySelector(".ac-fine").hidden = which === "me";
       if (which === "me") showMe(me);
+      if (landOn) { landOn.focus(); landOn = null; }
     }
     function visible() {
       return [sayUp, sayIn, form, signin, done, meBox].filter(function (n) { return !n.hidden; });
@@ -286,9 +290,11 @@
       b.addEventListener("click", function () { face(b.getAttribute("data-go")); });
     });
     $("acMeOut").addEventListener("click", function () {
+      landOn = tabs.signin;
       window.MakullvenyMe.clear();
-      face("signin");
     });
+    /* Signed out here: by the card's link, or by the top bar's button. */
+    window.addEventListener("makullveny-signout", function () { face("signin"); });
     window.addEventListener("storage", function () { face(signin.hidden ? "signup" : "signin"); });
 
     /* ── sign in ──────────────────────────────────────────────────────── */
@@ -317,9 +323,9 @@
         submit2.textContent = "Sign in";
         pass2.value = "";
         if (reply.data && reply.data.ok === true && reply.data.profile && window.MakullvenyMe.save(reply.data.profile)) {
+          landOn = meBox;
           if (backToRoom()) return;
           face("me");
-          meBox.focus();
           return;
         }
         var code = reply.status === 0 ? "offline" : (reply.data && reply.data.error) || "server_error";
@@ -377,6 +383,10 @@
       };
       upErrors.clearAll();
       say("", "");
+      /* A name check still on its way must not write over what the server is
+         about to say about that box. */
+      clearTimeout(checkTimer);
+      checkSeq += 1;
       var problem = validate(values);
       if (problem) {
         upErrors.show(problem.field, problem.message);

@@ -15,6 +15,11 @@
 /* the two ways to get the app: the iPhone first, a computer second */
 .gets { display: grid; gap: 10px; margin: 18px 0 6px; }
 .gets a.button { margin: 0; }
+/* Which button leads depends on the device, and invite.js may swap them just
+   after the page first paints. They stay unseen until it has, so nobody
+   watches them trade places; if the script never runs they show anyway. */
+.gets:not(.is-arranged) { animation: gets-wait 0s linear .6s both; }
+@keyframes gets-wait { from { visibility: hidden; } to { visibility: visible; } }
 .sm .gets .fine { margin: 2px 0 0; }
 
 .sm a.button:active { transform: scale(.98); }
