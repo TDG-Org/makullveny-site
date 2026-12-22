@@ -490,7 +490,9 @@
     var row = $("gdSaveRow");
     clear(row);
     if (state.saved) {
-      row.appendChild(el("p", "gd-saved", state.saved.already ? "Already in your guides" : "Saved to your guides"));
+      var line = el("p", "gd-saved", state.saved.already ? "Already in your guides" : "Saved to your guides");
+      line.tabIndex = -1;
+      row.appendChild(line);
       if (!demo) {
         var open = el("a", "gd-btn gd-btn-quiet", "Open in Makullveny");
         open.href = deepLink(token);
@@ -1020,6 +1022,14 @@
     if (typeof sheet.close === "function" && sheet.open) sheet.close();
     else sheet.removeAttribute("open");
   }
+  // The button that opened the sheet has just been painted over, so closing
+  // it would drop the keyboard at the top of the page: hand it what took
+  // the button's place.
+  function closeSheetOnto(selector) {
+    closeSheet();
+    var next = document.querySelector(selector);
+    if (next) next.focus({ preventScroll: true });
+  }
   function sheetMessage(text, tone) {
     var m = $("gdSheetMsg");
     m.textContent = text;
@@ -1063,14 +1073,14 @@
 
     if (demo) {
       done();
-      if (sheetMode === "save") { state.saved = { already: false }; paintSave(); closeSheet(); }
+      if (sheetMode === "save") { state.saved = { already: false }; paintSave(); closeSheetOnto(".gd-saved"); }
       else sheetMessage("This is a sample: nothing is sent.", "");
       return;
     }
     if (sheetMode === "signin") {
       post(SIGNIN_URL, { action: "signin", identifier: identifier, password: password }).then(function (r) {
         done();
-        if (r.body && r.body.ok && r.body.profile) { keepMe(r.body.profile); closeSheet(); return; }
+        if (r.body && r.body.ok && r.body.profile) { keepMe(r.body.profile); closeSheetOnto(".gd-person-me"); return; }
         sheetMessage(actWords(r.body && r.body.error), "bad");
       }, function () { done(); sheetMessage(actWords("server_error"), "bad"); });
       return;
@@ -1089,7 +1099,7 @@
         if (sheetMode === "save") {
           state.saved = { already: b.already === true };
           paintSave();
-          closeSheet();
+          closeSheetOnto(".gd-saved");
         } else {
           sheetMessage("Thank you. It was sent.", "ok");
           $("gdSheetSubmit").hidden = true;

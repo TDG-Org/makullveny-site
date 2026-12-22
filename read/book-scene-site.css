@@ -139,6 +139,15 @@
   }
 }
 
+/* The smallest phones: those finger-sized buttons no longer fitted on one
+   row, and Reset dropped alone onto a second one over the foot of the page.
+   Tighter sides, still 44px tall. */
+@media (max-width: 374px) {
+  #bookScene .pbs-hud { max-width: calc(100% - 8px); gap: 3px; padding-left: 5px; padding-right: 5px; }
+  #bookScene .pbs-hud .pbs-btn { min-width: 40px; padding-left: 8px; padding-right: 8px; }
+  #bookScene .pbs-hud .pbs-indicator { min-width: 48px; padding: 0; }
+}
+
 /* Printing: the scene prints its flat copy of the pages (see the copied
    stylesheet's @media print), so the box must not hold it to a screen's
    height. */
