@@ -134,12 +134,14 @@
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     body { margin:0; overflow-x:clip; background:var(--espresso); color:var(--text); font-family:var(--ui);
            scrollbar-color:rgba(213,140,75,.5) rgba(18,15,12,.9); scrollbar-width:thin; }
-    ::-webkit-scrollbar { width:12px; height:12px; }
-    ::-webkit-scrollbar-track { background:rgba(18,15,12,.92); }
-    ::-webkit-scrollbar-thumb { border-radius:999px; border:3px solid rgba(18,15,12,.92);
-      background:linear-gradient(180deg,#8a5a2c,#5c3a1c); }
-    ::-webkit-scrollbar-thumb:hover { background:linear-gradient(180deg,#c4854a,#7d5027); }
-    ::-webkit-scrollbar-corner { background:rgba(18,15,12,.92); }
+    @media (hover:hover) and (pointer:fine) {
+      ::-webkit-scrollbar { width:12px; height:12px; }
+      ::-webkit-scrollbar-track { background:rgba(18,15,12,.92); }
+      ::-webkit-scrollbar-thumb { border-radius:999px; border:3px solid rgba(18,15,12,.92);
+        background:linear-gradient(180deg,#8a5a2c,#5c3a1c); }
+      ::-webkit-scrollbar-thumb:hover { background:linear-gradient(180deg,#c4854a,#7d5027); }
+      ::-webkit-scrollbar-corner { background:rgba(18,15,12,.92); }
+    }
     ::selection { background:rgba(213,140,75,.32); color:#fff6e6; }
     a { color:var(--accent); text-decoration:none; }
     a:hover { color:#f0b477; }
