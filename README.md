@@ -60,8 +60,8 @@ node tools/refresh-known-release.mjs   # after a release: the direct file downlo
 repository straight from the branch and there is no build step between here and
 the internet — so this runs by hand and the result is checked in, exactly the
 arrangement `assets/icons/` and `tools/make-icons.mjs` already use. Edit an
-artboard, run the script, commit both. Editing the generated HTML directly is
-not wrong, but the next run overwrites it.
+artboard, run the script, commit both. A change made
+only in the generated HTML works until the next run erases it.
 
 `site.js` is the other half: the behaviour the canvas's logic class used to
 provide, written once for a plain browser — the hero rotator and its captions,
