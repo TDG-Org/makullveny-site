@@ -450,7 +450,7 @@
     if (g.cards.length) counts.push(plural(g.cards.length, "card", "cards"));
     if (g.quiz.length) counts.push(plural(g.quiz.length, "question", "questions"));
     $("gdCounts").textContent = counts.join(" · ");
-    $("gdCoverBy").textContent = "by " + state.author.name;
+    $("gdCoverBy").textContent = "A study guide by " + state.author.name;
     // A computer has room beside the cover: the title again, big, like a
     // bookshop page. aria-hidden in the page; the cover's h1 is the heading.
     $("gdSideTitle").textContent = g.title;
@@ -539,6 +539,7 @@
       var b = button("gd-tab", t.label, function () { setTab(t.key); });
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", String(t.key === state.tab));
+      b.tabIndex = t.key === state.tab ? 0 : -1;
       b.id = "gdTab-" + t.key;
       bar.appendChild(b);
     });
@@ -546,13 +547,43 @@
     $("gdStudy").hidden = !shown.length;
   }
   function setTab(key, scroll) {
+    var bar = $("gdTabs");
+    var held = bar.contains(document.activeElement);
     state.tab = key;
     paintTabs();
     paintView();
+    var on = held && bar.querySelector('[aria-selected="true"]');
+    if (on) on.focus({ preventScroll: true });
     if (scroll) {
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       $("gdStudy").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
+  }
+
+  // Arrow keys move between the tabs; Tab leaves them for the page.
+  function tabKeys(event) {
+    var tabs = Array.prototype.slice.call($("gdTabs").children);
+    var at = tabs.indexOf(document.activeElement);
+    if (at < 0) return;
+    var to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    setTab(tabs[(to + tabs.length) % tabs.length].id.slice("gdTab-".length));
+  }
+
+  // A view is redrawn after most taps. Put the keyboard back where it was, or
+  // on what comes next when that control is gone or used up.
+  function repaint() {
+    paintView();
+    var view = $("gdView");
+    for (var i = 0; i < arguments.length; i += 1) {
+      var next = view.querySelector(arguments[i]);
+      if (next && !next.disabled) { next.focus({ preventScroll: true }); return; }
+    }
+  }
+  function pickUnit(unit) { state.unit = unit; repaint('.gd-chip[aria-pressed="true"]'); }
+  function indexIn(selector, node) {
+    return Array.prototype.indexOf.call($("gdView").querySelectorAll(selector), node);
   }
 
   // Unit filter chips shared by the views ("" = all).
@@ -576,6 +607,10 @@
     return row;
   }
   function inPick(item) { return !state.unit || item.unitId === state.unit; }
+  // A part can have cards and no quiz: say so, never "0 of 0, every one right".
+  function nothingHere(view, what) {
+    view.appendChild(el("p", "gd-count", "No " + what + " in this part yet. Choose All, or another part."));
+  }
 
   function paintView() {
     var view = $("gdView");
@@ -626,14 +661,14 @@
   function viewLearn(view) {
     var g = state.guide;
     if (!state.unit || !g.units.some(function (u) { return u.id === state.unit; })) state.unit = g.units[0].id;
-    view.appendChild(unitChips(false, function (u) { state.unit = u; paintView(); }));
+    view.appendChild(unitChips(false, pickUnit));
     var unit = g.units.filter(function (u) { return u.id === state.unit; })[0];
     var lesson = g.lessons[unit.id];
     var page = el("article", "gd-page");
     var head = el("header", "gd-page-head");
     head.setAttribute("data-slot", String(unit.color));
-    if (unit.label) head.appendChild(el("p", "gd-eyebrow", unit.label));
     head.appendChild(el("h3", "gd-page-title", (unit.emoji ? unit.emoji + " " : "") + unit.title));
+    if (unit.label) head.appendChild(el("p", "gd-eyebrow", unit.label));
     page.appendChild(head);
     if (lesson && lesson.bigPicture) page.appendChild(el("p", "gd-lead", lesson.bigPicture));
     else if (unit.purpose) page.appendChild(el("p", "gd-lead", unit.purpose));
@@ -704,16 +739,17 @@
     var cards = g.cards.filter(inPick).filter(function (k) { return !deck.onlyLearning || !known[k.id]; });
     var sig = state.unit + "|" + deck.onlyLearning;
     if (deck.sig !== sig) { deck.sig = sig; deck.index = 0; deck.flipped = false; }
-    view.appendChild(unitChips(true, function (u) { state.unit = u; paintView(); }));
+    view.appendChild(unitChips(true, pickUnit));
     var knownCount = g.cards.filter(inPick).filter(function (k) { return known[k.id]; }).length;
+    if (!g.cards.filter(inPick).length) { nothingHere(view, "cards"); return; }
     if (deck.index >= cards.length) {
       var done = el("div", "gd-done");
       done.appendChild(el("p", "gd-done-big", cards.length ? "Done!" : "You knew every card here."));
       done.appendChild(el("p", "gd-done-line", "You know " + knownCount + " of " + g.cards.filter(inPick).length + "."));
       var again = el("div", "gd-row");
-      again.appendChild(button("gd-btn gd-btn-primary", "Go again", function () { deck.onlyLearning = false; deck.sig = ""; paintView(); }));
+      again.appendChild(button("gd-btn gd-btn-primary", "Go again", function () { deck.onlyLearning = false; deck.sig = ""; repaint(".gd-card"); }));
       if (knownCount < g.cards.filter(inPick).length) {
-        again.appendChild(button("gd-btn gd-btn-quiet", "Only the ones still learning", function () { deck.onlyLearning = true; deck.sig = ""; paintView(); }));
+        again.appendChild(button("gd-btn gd-btn-quiet", "Only the ones still learning", function () { deck.onlyLearning = true; deck.sig = ""; repaint(".gd-card"); }));
       }
       done.appendChild(again);
       view.appendChild(done);
@@ -750,7 +786,7 @@
       store.set("known", k);
       if (!deck.onlyLearning || !knew) deck.index += 1;
       deck.flipped = false;
-      paintView();
+      repaint(".gd-card", ".gd-done .gd-btn");
     }
     actions.appendChild(button("gd-btn gd-btn-quiet", "Still learning", function () { mark(false); }));
     actions.appendChild(button("gd-btn gd-btn-primary", "I knew it", function () { mark(true); }));
@@ -763,7 +799,8 @@
     var g = state.guide;
     var items = g.quiz.filter(inPick);
     if (quiz.sig !== state.unit) { quiz.sig = state.unit; quiz.index = 0; quiz.right = 0; quiz.picked = -1; }
-    view.appendChild(unitChips(true, function (u) { state.unit = u; paintView(); }));
+    view.appendChild(unitChips(true, pickUnit));
+    if (!items.length) { nothingHere(view, "questions"); return; }
     if (quiz.index >= items.length) {
       var best = store.get("quizBest");
       var bestKey = state.unit || "all";
@@ -772,7 +809,7 @@
       done.appendChild(el("p", "gd-done-big", quiz.right + " of " + items.length));
       done.appendChild(el("p", "gd-done-line", quiz.right === items.length ? "Every one right." : "Your best here: " + best[bestKey] + " of " + items.length + "."));
       var row = el("div", "gd-row");
-      row.appendChild(button("gd-btn gd-btn-primary", "Try again", function () { quiz.sig = "x"; paintView(); }));
+      row.appendChild(button("gd-btn gd-btn-primary", "Try again", function () { quiz.sig = "x"; repaint(".gd-option"); }));
       done.appendChild(row);
       view.appendChild(done);
       return;
@@ -788,7 +825,7 @@
         if (quiz.picked >= 0) return;
         quiz.picked = i;
         if (o.right) quiz.right += 1;
-        paintView();
+        repaint(".gd-next");
       });
       if (quiz.picked >= 0) {
         b.disabled = true;
@@ -808,10 +845,10 @@
       if (item.whyRight) why.appendChild(el("p", "", item.whyRight));
       box.appendChild(why);
       var next = el("div", "gd-row");
-      next.appendChild(button("gd-btn gd-btn-primary", quiz.index + 1 < items.length ? "Next" : "See my score", function () {
+      next.appendChild(button("gd-btn gd-btn-primary gd-next", quiz.index + 1 < items.length ? "Next" : "See my score", function () {
         quiz.index += 1;
         quiz.picked = -1;
-        paintView();
+        repaint(".gd-option", ".gd-done .gd-btn");
       }));
       box.appendChild(next);
     }
@@ -822,7 +859,8 @@
   var mix = {};
   function viewMixups(view) {
     var g = state.guide;
-    view.appendChild(unitChips(true, function (u) { state.unit = u; paintView(); }));
+    view.appendChild(unitChips(true, pickUnit));
+    if (!g.contrasts.filter(inPick).length) { nothingHere(view, "mix-ups"); return; }
     view.appendChild(el("p", "gd-count", "Which one is it? Tap a side."));
     g.contrasts.filter(inPick).forEach(function (x, xi) {
       var card = el("section", "gd-mix");
@@ -834,7 +872,16 @@
         var sides = el("div", "gd-mix-sides");
         ["A", "B"].forEach(function (side) {
           var label = side === "A" ? x.sideA : x.sideB;
-          var b = button("gd-side", label, function () { mix[key] = side; paintView(); });
+          var b = button("gd-side", label, function () {
+            var at = indexIn(".gd-mix-row", row);
+            mix[key] = side;
+            paintView();
+            var rows = $("gdView").querySelectorAll(".gd-mix-row");
+            for (var r = at + 1; r < rows.length; r += 1) {
+              var next = rows[r].querySelector(".gd-side:not(:disabled)");
+              if (next) { next.focus({ preventScroll: true }); return; }
+            }
+          });
           if (mix[key]) {
             b.disabled = true;
             if (side === s.side) b.classList.add("is-right");
@@ -861,7 +908,7 @@
     if (g.memorize.length > 1) {
       var pick = el("div", "gd-chips");
       g.memorize.forEach(function (x, i) {
-        var b = button("gd-chip", x.title, function () { mem.which = i; mem.version = 0; mem.shown = {}; paintView(); });
+        var b = button("gd-chip", x.title, function () { mem.which = i; mem.version = 0; mem.shown = {}; repaint('.gd-chip[aria-pressed="true"]'); });
         b.setAttribute("aria-pressed", String(i === mem.which));
         pick.appendChild(b);
       });
@@ -874,7 +921,7 @@
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", "How much to hide");
     LEVELS.forEach(function (label, level) {
-      var b = button("gd-seg", label, function () { mem.level = level; mem.shown = {}; paintView(); });
+      var b = button("gd-seg", label, function () { mem.level = level; mem.shown = {}; repaint('.gd-seg[aria-pressed="true"]'); });
       b.setAttribute("aria-pressed", String(level === mem.level));
       controls.appendChild(b);
     });
@@ -882,7 +929,7 @@
     if (m.versions.length > 1) {
       var vers = el("div", "gd-chips gd-chips-small");
       m.versions.forEach(function (v, i) {
-        var b = button("gd-chip", v.label, function () { mem.version = i; mem.shown = {}; paintView(); });
+        var b = button("gd-chip", v.label, function () { mem.version = i; mem.shown = {}; repaint('.gd-chips-small [aria-pressed="true"]'); });
         b.setAttribute("aria-pressed", String(i === mem.version));
         vers.appendChild(b);
       });
@@ -896,7 +943,14 @@
       maskLine(line, tiers[li], mem.level).forEach(function (w, wi) {
         var key = li + "." + wi;
         if (w.hidden && !mem.shown[key]) {
-          var blank = button("gd-blank", null, function () { mem.shown[key] = 1; paintView(); });
+          var blank = button("gd-blank", null, function () {
+            var at = indexIn(".gd-blank", blank);
+            mem.shown[key] = 1;
+            paintView();
+            var left = $("gdView").querySelectorAll(".gd-blank");
+            var next = left[Math.min(at, left.length - 1)] || $("gdView").querySelector('.gd-seg[aria-pressed="true"]');
+            if (next) next.focus({ preventScroll: true });
+          });
           blank.setAttribute("aria-label", "Hidden word. Tap to show it.");
           blank.style.width = Math.min(14, Math.max(2.4, w.word.length * 0.62)) + "em";
           p.appendChild(blank);
@@ -941,6 +995,7 @@
     $("gdNoteRow").hidden = mode !== "report";
     $("gdNote").value = "";
     $("gdSheetSubmit").textContent = mode === "save" ? "Save" : mode === "report" ? "Send report" : "Sign in";
+    $("gdSheetSubmit").hidden = false;
     $("gdNoAccount").hidden = Boolean(who);
     sheetMessage("", "");
     var reasons = $("gdReasons");
@@ -1115,6 +1170,7 @@
     $("gdSheetForm").addEventListener("submit", submitSheet);
     $("gdSheetClose").addEventListener("click", closeSheet);
     $("gdRetry").addEventListener("click", load);
+    $("gdTabs").addEventListener("keydown", tabKeys);
     paintViewer();
     load();
     window.addEventListener("hashchange", function () {
