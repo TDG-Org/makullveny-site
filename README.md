@@ -73,7 +73,7 @@ word and every link still works.
 **The Home button** (the cross at the end of the brand, on all four built pages) is
 the TDG site's own flourish: pressed, the cross turns into a sword and a
 sparkle writes *Jesus Loves You*, then runs home again. Its look is
-`bless.css`: a byte-for-byte copy of the blessing block in TDG-Site's
+in `bless.css`, which holds a byte-for-byte copy of the blessing block in TDG-Site's
 `src/components/Nav.css`, marked off by comments, behind a short adapter that supplies
 TDG's dark-theme colours and its Cormorant Garamond words (the rules after the copy
 are this site's own). Its press logic is section 7 of `site.js`. Change the copied
