@@ -316,7 +316,7 @@
     var more = schoolMoreLine(board);
     var note = el("p", "fine", "Teams only, ranked by Focus Points this week (Monday on). No student is named here. Lock In hours count listed teams only.");
     main.append(head, stats, el("h2", "", "Ranked by Focus Points this week"), list);
-    if (more) main.append(el("p", "lead", more));
+    if (more) main.append(el("p", "lead board-more", more));
     main.append(note);
   }
 

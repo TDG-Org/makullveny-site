@@ -164,4 +164,5 @@ a.board-name { text-decoration: none; }
 a.board-name:hover { text-decoration: underline; }
 .board-fine { font-size: 0.82rem; color: var(--muted); }
 .board-num { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.board-more { margin: 16px 0 0; }
 .board-empty { padding: 14px 4px; color: var(--muted); }
