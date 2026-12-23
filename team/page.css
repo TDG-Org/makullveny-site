@@ -119,4 +119,5 @@
 .sm a.board-name:hover { color: var(--sm-gold); text-decoration: underline; }
 .board-fine { font-size: .82rem; color: var(--sm-muted); }
 .board-num { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sm .team-card .board-more { margin-top: 16px; }
 .board-empty { padding: 14px 0; color: var(--sm-muted); }

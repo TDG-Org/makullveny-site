@@ -281,6 +281,12 @@
     return box;
   }
 
+  function schoolMoreLine(board) {
+    var shown = board.teams.length;
+    return shown && board.teamCount > shown
+      ? "This page shows the top " + grouped(shown) + " of " + grouped(board.teamCount) + " listed teams." : "";
+  }
+
   function drawSchool(main, board) {
     var s = board.school;
     document.title = s.name + " — Study Teams on Makullveny";
@@ -305,8 +311,13 @@
         el("span", "board-num", grouped(t.weekPoints)));
       list.append(row);
     });
+    // The server ranks every listed team and sends the first 50 with the true
+    // count (mak_school_page), so a bigger school's page says what it leaves out.
+    var more = schoolMoreLine(board);
     var note = el("p", "fine", "Teams only, ranked by Focus Points this week (Monday on). No student is named here. Lock In hours count listed teams only.");
-    main.append(head, stats, el("h2", "", "Ranked by Focus Points this week"), list, note);
+    main.append(head, stats, el("h2", "", "Ranked by Focus Points this week"), list);
+    if (more) main.append(el("p", "lead board-more", more));
+    main.append(note);
   }
 
   /* Loading, or nothing to show: the lantern, what happened, and (once it
@@ -389,6 +400,7 @@
       artFor: artFor,
       shapeTeam: shapeTeam,
       shapeSchoolBoard: shapeSchoolBoard,
+      schoolMoreLine: schoolMoreLine,
       memberLabel: memberLabel,
       deepLink: deepLink,
       TEAM_ART: TEAM_ART
