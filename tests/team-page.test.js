@@ -68,6 +68,17 @@ test("a school board names teams only", function () {
   assert.equal(P.shapeSchoolBoard({ teams: [] }), null);
 });
 
+test("a school with more listed teams than the page shows says so plainly", function () {
+  var teams = [];
+  for (var i = 1; i <= 60; i += 1) teams.push({ rank: i, name: "Team " + i, level: 1, memberCount: 2, weekPoints: 100 - i });
+  var big = P.shapeSchoolBoard({ school: { name: "Lincoln High", kind: "high_school" }, teamCount: 1063, teams: teams });
+  assert.equal(big.teams.length, 50, "the server's own number (mak_school_page)");
+  assert.equal(P.schoolMoreLine(big), "This page shows the top 50 of 1,063 listed teams.");
+  var all = P.shapeSchoolBoard({ school: { name: "Lincoln High" }, teamCount: 3, teams: teams.slice(0, 3) });
+  assert.equal(P.schoolMoreLine(all), "", "nothing is left out, nothing is said");
+  assert.equal(P.schoolMoreLine(P.shapeSchoolBoard({ school: { name: "Lincoln High" }, teamCount: 0, teams: [] })), "");
+});
+
 test("one pinned origin: config, the script and both pages' connect-src agree; no key", function () {
   var sandbox = { window: {} };
   vm.runInNewContext(config, sandbox);
