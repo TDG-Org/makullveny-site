@@ -37,6 +37,13 @@ test("deepLink opens the app at the guide, and only for a real token", function 
   assert.equal(G.deepLink(""), "");
 });
 
+test("getApp: the App Store on an iPhone, the download on a computer, a note elsewhere", function () {
+  assert.equal(G.getApp("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)", 5).href, "https://apps.apple.com/app/id6822058954");
+  assert.equal(G.getApp("Mozilla/5.0 (Macintosh)", 0).words, "Download it free");
+  assert.equal(G.getApp("Mozilla/5.0 (Macintosh)", 5).words, "Get it for your computer");
+  assert.equal(G.getApp("Mozilla/5.0 (Linux; Android 14)", 5).href, "../#download");
+});
+
 test("the page talks to one pinned origin, and its two functions live there", function () {
   assert.equal(G.API_ORIGIN, "https://ddbksawvchsauiuiwvrl.supabase.co");
   assert.equal(G.GUIDE_URL, G.API_ORIGIN + "/functions/v1/mak-guide");

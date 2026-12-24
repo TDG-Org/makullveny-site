@@ -139,7 +139,7 @@ test("sitemap.xml lists exactly the public pages, and robots.txt points at it", 
   assert.match(robots, /^Sitemap: https:\/\/www\.makullveny\.com\/sitemap\.xml$/m);
   assert.match(robots, /^Disallow: \/design\/$/m);
   // a private link is never blocked, or a crawler could not read its noindex
-  ["room", "read", "u", "profile", "i", "t", "team", "g"].forEach(function (dir) {
+  ["room", "read", "u", "profile", "i", "t", "team", "g", "class"].forEach(function (dir) {
     assert.doesNotMatch(robots, new RegExp("^Disallow: /" + dir + "/", "m"), dir);
   });
 });
@@ -159,7 +159,7 @@ test("every page that is not public -- room, shared pages, profiles, invites -- 
 });
 
 test("every link a student shares to a friend shows a share card: title, line, picture (2026-12-18)", function () {
-  ["room", "t", "i", "team", "g", "read", "u", "profile", "school", "guide"].forEach(function (dir) {
+  ["room", "t", "i", "team", "g", "read", "u", "profile", "school", "guide", "class"].forEach(function (dir) {
     var html = read(dir + "/index.html");
     var t = meta(html, "property", "og:title");
     assert.ok(t && /Makullveny/.test(t), dir + " og:title names the app");

@@ -15,6 +15,20 @@
             "comment": "A Lock In room link, https://www.makullveny.com/room/#<token>: the app shows that room and waits for one tap."
           },
           {
+            "/": "/guide/*",
+            "?": { "demo": "*" },
+            "exclude": true,
+            "comment": "The guide page's demo stays in the browser."
+          },
+          {
+            "/": "/guide/*",
+            "comment": "A shared Study Guide, https://www.makullveny.com/guide/#<token>: the app shows it; nothing is saved until Study this is pressed."
+          },
+          {
+            "/": "/class/*",
+            "comment": "A class a classmate gave, https://www.makullveny.com/class/#<token>: the app shows it to check, nothing is added first."
+          },
+          {
             "/": "/checkout/*",
             "?": { "outcome": "?*" },
             "comment": "Back from Stripe after paying on the web: the app comes forward and asks the server what the account owns."

@@ -22,7 +22,7 @@ const LANDING = [
   "index.html", "features/index.html", "themes/index.html", "updates/index.html",
   "account/index.html", "404.html", "support/index.html", "profile/index.html",
   "u/index.html", "read/index.html", "g/index.html", "t/index.html",
-  "team/index.html", "school/index.html", "room/index.html", "i/index.html"
+  "team/index.html", "school/index.html", "room/index.html", "i/index.html", "class/index.html"
 ];
 
 const UA = {

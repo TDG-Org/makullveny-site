@@ -31,7 +31,7 @@ var FILE = path.join(ROOT, ".well-known", "apple-app-site-association");
 // (DEVELOPMENT_TEAM = R5G22BDRG9, PRODUCT_BUNDLE_IDENTIFIER = com.makullveny.app).
 var APP_ID = "R5G22BDRG9.com.makullveny.app";
 
-test("the association file claims the room page and the way back from Stripe for the Makullveny app, and nothing else", function () {
+test("the association file claims the room page, a shared guide, a given class and the way back from Stripe for the Makullveny app, and nothing else", function () {
   var raw = fs.readFileSync(FILE, "utf8");
   var doc = JSON.parse(raw);
   assert.deepEqual(Object.keys(doc), ["applinks"]);
@@ -39,8 +39,11 @@ test("the association file claims the room page and the way back from Stripe for
   var only = doc.applinks.details[0];
   assert.deepEqual(only.appIDs, [APP_ID]);
   var paths = only.components.map(function (c) { return c["/"]; });
-  assert.deepEqual(paths, ["/room/*", "/room/*", "/checkout/*"], "never the home page, accounts, profiles, invites, or pay/ (Safari must keep that one)");
-  assert.deepEqual(only.components[2]["?"], { outcome: "?*" }, "only a real return from Stripe");
+  assert.deepEqual(paths, ["/room/*", "/room/*", "/guide/*", "/guide/*", "/class/*", "/checkout/*"], "never the home page, accounts, profiles, invites, or pay/ (Safari must keep that one)");
+  assert.deepEqual(only.components[5]["?"], { outcome: "?*" }, "only a real return from Stripe");
+  assert.equal(only.components[2].exclude, true, "the guide demo is excluded first");
+  assert.deepEqual(only.components[2]["?"], { demo: "*" });
+  assert.notEqual(only.components[3].exclude, true);
   assert.equal(only.components[0].exclude, true, "the demo is excluded first (order matters)");
   assert.deepEqual(only.components[0]["?"], { demo: "*" });
   assert.notEqual(only.components[1].exclude, true);

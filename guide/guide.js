@@ -44,6 +44,16 @@
     var raw = String(hash || "").replace(/^#/, "").replace(/^\/+/, "").trim();
     return TOKEN.test(raw) ? raw : "";
   }
+  var APP_STORE_URL = "https://apps.apple.com/app/id6822058954";
+  var DOWNLOAD_URL = "../#download";
+  /* No app yet: the App Store on an iPhone, the download on a computer, and
+     the site's own note on an Android phone or a tablet (as room/room.js). */
+  function getApp(userAgent, touchPoints) {
+    var ua = String(userAgent || "").toLowerCase();
+    if (/iphone|ipod/.test(ua)) return { href: APP_STORE_URL, words: "Get it on the App Store" };
+    if (/ipad|android/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) return { href: DOWNLOAD_URL, words: "Get it for your computer" };
+    return { href: DOWNLOAD_URL, words: "Download it free" };
+  }
   function deepLink(token) {
     return TOKEN.test(String(token || "")) ? DEEP_LINK_BASE + token : "";
   }
@@ -307,7 +317,7 @@
 
   var api = {
     TOKEN: TOKEN, GUIDE_URL: GUIDE_URL, SIGNIN_URL: SIGNIN_URL, API_ORIGIN: API_ORIGIN, DEEP_LINK_BASE: DEEP_LINK_BASE,
-    MAX_RESPONSE_CHARS: MAX_RESPONSE_CHARS, tokenFromHash: tokenFromHash, deepLink: deepLink,
+    MAX_RESPONSE_CHARS: MAX_RESPONSE_CHARS, tokenFromHash: tokenFromHash, deepLink: deepLink, getApp: getApp,
     shapeGuide: shapeGuide, shapeAuthor: shapeAuthor, openProblem: openProblem, OPEN_WORDS: OPEN_WORDS,
     actWords: actWords, progressKey: progressKey, quizOptions: quizOptions, maskLine: maskLine, sentence: sentence,
     viewCount: viewCount, viewsLine: viewsLine, mayCount: mayCount
@@ -493,14 +503,27 @@
       var line = el("p", "gd-saved", state.saved.already ? "Already in your guides" : "Saved to your guides");
       line.tabIndex = -1;
       row.appendChild(line);
-      if (!demo) {
-        var open = el("a", "gd-btn gd-btn-quiet", "Open in Makullveny");
-        open.href = deepLink(token);
-        row.appendChild(open);
-      }
+      paintApp(row);
       return;
     }
     row.appendChild(button("gd-btn gd-btn-primary", "Save to my guides", function () { openSheet("save"); }));
+    paintApp(row);
+  }
+  // THE APP, SHOWN AT ONCE (2026-12-23): it opens this guide in Makullveny.
+  // A page cannot know whether the app is there, so the way to get it stands
+  // beside it in plain words, always.
+  function paintApp(row) {
+    if (demo) return;
+    var open = el("a", "gd-btn gd-btn-quiet", "Open in Makullveny");
+    open.href = deepLink(token);
+    row.appendChild(open);
+    var get = getApp(navigator.userAgent, navigator.maxTouchPoints);
+    var line = el("p", "gd-get", "No app yet? ");
+    var link = el("a", null, get.words);
+    link.href = get.href;
+    if (get.href === APP_STORE_URL) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    line.appendChild(link);
+    row.appendChild(line);
   }
 
   // ── what is inside ───────────────────────────────────────────────────

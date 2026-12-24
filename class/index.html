@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="apple-itunes-app" content="app-id=6822058954">
+    <!--
+      A CLASS A CLASSMATE GAVE (2026-12-24). The app copies
+      https://www.makullveny.com/class/#<token> (app repo: src/classGiftLink.js).
+      The token stays in the #fragment, so no server ever sees it from here;
+      this page asks nobody anything and only hands it to the app, which
+      shows the class to check before anything is added.
+    -->
+    <meta name="robots" content="noindex, follow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'">
+    <title>Makullveny — a class for you</title>
+    <!-- Open Graph (2026-12-18): a shared link shows a title, a line and the card picture. No og:url: the page's own code lives in the #fragment. -->
+    <meta name="description" content="The times, due dates and class rules, ready to check and add. Free on iPhone and computer.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Makullveny">
+    <meta property="og:title" content="A classmate gave you a class in Makullveny">
+    <meta property="og:description" content="The times, due dates and class rules, ready to check and add. Free on iPhone and computer.">
+    <meta property="og:image" content="https://www.makullveny.com/assets/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Selah in Makullveny: a little world of trees and a lit house, beside a 25 minute focus timer">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="../assets/site/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/site/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../small.css">
+    <link rel="stylesheet" href="../team/page.css">
+  </head>
+  <body class="sm" data-page="class">
+    <header class="sm-top">
+      <a class="sm-brand" href="../"><img src="../assets/site/mark-96.webp" alt="" width="32" height="32">Makullveny</a>
+      <div class="sm-actions"><a class="sm-link" href="../#download">Get the app</a></div>
+    </header>
+    <main class="team-card" id="page">
+      <img class="sm-lamp" src="../assets/site/lantern-200.webp" alt="" width="92" height="136">
+      <h1 id="title">A classmate gave you a class</h1>
+      <p class="lead" id="line">Look at it in Makullveny. Nothing is added until you say yes.</p>
+      <p><a class="button" id="open" href="../#download">Open in Makullveny</a></p>
+      <p><a class="sm-link" id="get" href="../#download">I don't have the app yet</a></p>
+      <noscript><p class="lead">This page needs JavaScript to open the class.</p></noscript>
+    </main>
+    <footer class="sm-foot">
+      <nav aria-label="Help and policies"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+    </footer>
+    <script src="class.js"></script>
+  </body>
+</html>
