@@ -95,5 +95,5 @@ looked at at 390 and 1440, plus 820 for the big pages.
 ## The clearing that grows, and the side margin (2026-12-28)
 
 - **The scroll moves the scene.** Camera, building size, bars, flowers and night all follow one eased number in `site.js`. Only a change of shape is timed, and the next building comes in over the last one, which stays solid until it is covered. Four fixed steps stood still and then jumped.
-- **Everything casts its own shadow** to the lower right, drawn from its own shape by `tools/make-selah-scene.mjs`. The library and flower pictures are 1.9 times as wide and 6% taller than the drawing to hold it (`--room` in the sheet): change both together.
+- **The shadows are the app's own.** `tools/make-selah-scene.mjs` calls the app's shadow functions (`castVolumeCapsules` in `src/game/selahScene.js`), so a thing casts as a solid body from its measured floor. Never bend the flat picture over: a tall library then throws a thin wedge from one corner. The library and flower pictures are twice as wide and 30% taller than the drawing to hold it (`--room` in the sheet): change both together. Nothing tall stands where the library's shadow falls.
 - **One side margin, `--gut`,** on the front page, Features, Themes and News. Never a number of pixels beside it.

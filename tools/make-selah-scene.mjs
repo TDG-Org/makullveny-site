@@ -32,9 +32,9 @@ const SHAPES = {
       ["flora/pine_b", 0.05, 0.53, 0.075], ["flora/pine_a", 0.115, 0.5, 0.085], ["flora/pine_d", 0.18, 0.52, 0.065],
       ["flora/pine_a", 0.265, 0.485, 0.07], ["flora/pine_b", 0.33, 0.5, 0.055], ["flora/pine_d", 0.4, 0.475, 0.05],
       ["flora/pine_b", 0.465, 0.485, 0.05], ["flora/pine_a", 0.86, 0.5, 0.085], ["flora/pine_d", 0.925, 0.53, 0.075],
-      ["flora/pine_b", 0.98, 0.56, 0.09], ["flora/rock_a", 0.8, 0.56, 0.035], ["flora/bush_a", 0.9, 0.64, 0.06],
-      ["flora/bush_b", 0.02, 0.66, 0.07], ["flora/pine_a", -0.005, 0.86, 0.16], ["flora/pine_d", 0.985, 0.88, 0.14],
-      ["flora/rock_b", 0.9, 0.9, 0.05], ["props/lantern_post", 0.445, 0.79, 0.047], ["props/bench", 0.395, 0.815, 0.046]
+      ["flora/pine_b", 0.98, 0.56, 0.09], ["flora/rock_a", 0.8, 0.56, 0.035], ["flora/bush_a", 0.955, 0.6, 0.055],
+      ["flora/bush_b", 0.02, 0.66, 0.07], ["flora/pine_a", -0.005, 0.86, 0.16],
+      ["flora/rock_b", 0.955, 0.965, 0.05], ["props/lantern_post", 0.445, 0.79, 0.047], ["props/bench", 0.395, 0.815, 0.046]
     ],
     flowers: [[0.505, 0.845], [0.55, 0.878], [0.605, 0.893], [0.675, 0.895], [0.74, 0.885], [0.795, 0.86], [0.46, 0.875], [0.86, 0.845]]
   },
@@ -43,7 +43,7 @@ const SHAPES = {
     things: [
       ["flora/pine_b", 0.03, 0.55, 0.2], ["flora/pine_a", 0.17, 0.52, 0.2], ["flora/pine_d", 0.31, 0.505, 0.14],
       ["flora/pine_b", 0.7, 0.505, 0.13], ["flora/pine_a", 0.84, 0.525, 0.2], ["flora/pine_d", 0.98, 0.56, 0.2],
-      ["flora/bush_a", 0.05, 0.64, 0.15], ["flora/rock_a", 0.94, 0.66, 0.11]
+      ["flora/bush_a", 0.05, 0.64, 0.15], ["flora/rock_a", 0.93, 0.6, 0.1]
     ],
     flowers: [[0.27, 0.818], [0.37, 0.845], [0.47, 0.862], [0.58, 0.858], [0.68, 0.838], [0.77, 0.808], [0.29, 0.882], [0.72, 0.885]]
   }
@@ -81,53 +81,66 @@ async function placed({ data, info }, x, foot, W, H) {
   if (cut.width < 2 || cut.height < 2) return null;
   return { input: await sharp(data).extract(cut).png().toBuffer(), left: Math.max(0, left), top: Math.max(0, top) };
 }
-// EVERY THING CASTS ITS OWN SHAPE to the lower right, the way the app does it
-// (src/game/selahScene.js castParams, measured on the hero picture): a point h
-// above the ground lands REACH x h to the right and a quarter of that nearer.
-// A second, half as long, holds the foot, so nothing floats. Without this the
-// site's buildings stood on the grass like stickers (the owner, 2026-12-28).
-const SLOPE = 0.24;
-const INK = { golden: { rgb: [16, 34, 20], a: 0.52, reach: 0.86 }, night: { rgb: [3, 7, 22], a: 0.46, reach: 0.72 } };
-// `ground` is the row the thing stands on: its lowest, but for a building,
-// which stands on a diamond, the row of the diamond's right corner
-function cast(out, OW, OH, sprite, left, top, ground, reach, from = 0) {
-  const { data, info: { width: w, height: h } } = sprite;
-  for (const [k, span] of [[1, 1], [0.5, 0.5]]) {
-    const a = reach * k, b = a * SLOPE, low = Math.round(ground * h);
-    for (let oy = Math.max(0, Math.floor(top + low)); oy < Math.min(OH, top + low + b * low); oy++) {
-      const up = (oy - top - low) / b;                    // how high the caster is
-      const y = Math.round(low - up);
-      if (y < 0 || y >= h) continue;
-      const strength = span === 1 ? 1 - 0.4 * (up / low) : 1 - up / (low * span);
-      if (strength <= 0) continue;
-      for (let x = 0; x < w; x++) {
-        const v = data[(y * w + x) * 4 + 3];
-        if (v < 24) continue;
-        const ox = Math.round(left + x + a * up);
-        if (ox < Math.max(0, left + from * w) || ox >= OW) continue;
-        const at = oy * OW + ox, n = v * strength;
-        if (n > out[at]) out[at] = n;
-      }
-    }
-  }
+// THE SHADOWS ARE THE APP'S OWN (the owner, 2026-12-28, twice). Not a copy of
+// the idea: the very functions the app draws with (src/game/selahScene.js,
+// castVolumeCapsules). A thing casts as a BODY standing on its measured ground
+// plan, so a house's shadow is as wide as its walls and grows out of its whole
+// right side. The first try here bent the flat picture over instead, as the app
+// once did, and a tall library threw a thin wedge from one corner.
+const appReq = createRequire(join(APP, "package.json"));
+const Scene = appReq("./src/game/selahScene.js"), Footprints = appReq("./src/game/selahFootprints.js");
+const HOUR = { golden: { length: 0.67, source: "sun" }, night: { length: 1, source: "moon" } };
+// the app multiplies the grass by a teal ink; a picture on a page can only be
+// laid over it, so these are the laid-over inks that darken it as much
+const INK = { golden: { rgb: [10, 24, 12], a: 0.66 }, night: { rgb: [2, 5, 18], a: 0.68 } };
+const bodies = new Map();
+function bodyOf(name) {
+  if (!bodies.has(name)) bodies.set(name, (async () => {
+    const { data, info } = await sharp(png(name, false)).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+    const { width: w, height: h } = info;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[y * w + x] > 8) { if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; if (y >= y1) y1 = y + 1; }
+    const scale = Math.min(1, 160 / (y1 - y0)), gw = Math.round((x1 - x0) * scale), gh = Math.round((y1 - y0) * scale);
+    const at = (x, y) => data[Math.min(h - 1, y0 + Math.floor((y + 0.5) / scale)) * w + Math.min(w - 1, x0 + Math.floor((x + 0.5) / scale))];
+    const plan = Footprints.groundContactFor(name), pine = /pine/.test(name);
+    const profile = Scene.castProfileFromAlpha(at, gw, gh, { ox: x0, oy: y0, scale }, { plan, trunk: pine, overhang: pine, diamond: Boolean(plan) });
+    if (!profile) throw new Error(`${name} has no shape to cast`);
+    return { profile, x0, y0, w: x1 - x0, h: y1 - y0 };
+  })());
+  return bodies.get(name);
 }
-async function raw(buffer) { return sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); }
-async function inked(mask, W, H, ink, soft) {
-  const smooth = await sharp(Buffer.from(mask), { raw: { width: W, height: H, channels: 1 } }).blur(Math.max(0.5, soft)).extractChannel(0).raw().toBuffer();
+// one thing's shadow, for a drawing `width` wide whose corner is at left, top
+async function castOf(name, left, top, width, night) {
+  const body = await bodyOf(name), k = width / body.w, { a, b } = Scene.castParams(HOUR[night ? "night" : "golden"]);
+  const vol = Scene.castVolumeCapsules(body.profile, { left: left - body.x0 * k, top: top - body.y0 * k, k }, { a, b }, 60);
+  return { ...vol, diamond: body.profile.diamond, soft: Math.max(0.6, body.h * k * 0.0072) };
+}
+// every shadow into one mask, the darkest wins, so two never darken twice
+async function maskOf(casts, W, H) {
+  const out = new Uint8Array(W * H);
+  await Promise.all(casts.map(async (c) => {
+    const d = c.capsules.map((cap) => Scene.castCapsulePolygon(cap, c.diamond)).filter((p) => p.length > 2)
+      .map((p) => `M${p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${c.base[0]}" y1="${c.base[1]}" x2="${c.tip[0]}" y2="${c.tip[1]}"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f7f7f7"/><stop offset=".75" stop-color="#e6e6e6"/><stop offset="1" stop-color="#c7c7c7"/></linearGradient><rect width="100%" height="100%"/><path fill="url(#g)" fill-rule="nonzero" d="${d}"/></svg>`;
+    const one = await sharp(Buffer.from(svg)).removeAlpha().extractChannel(0).blur(c.soft).raw().toBuffer();
+    for (let i = 0; i < out.length; i++) if (one[i] > out[i]) out[i] = one[i];
+  }));
+  return out;
+}
+function inked(mask, W, H, ink) {
   const out = Buffer.alloc(W * H * 4);
-  for (let i = 0; i < W * H; i++) { out[i * 4] = ink.rgb[0]; out[i * 4 + 1] = ink.rgb[1]; out[i * 4 + 2] = ink.rgb[2]; out[i * 4 + 3] = Math.round(smooth[i] * ink.a); }
+  for (let i = 0; i < W * H; i++) { out[i * 4] = ink.rgb[0]; out[i * 4 + 1] = ink.rgb[1]; out[i * 4 + 2] = ink.rgb[2]; out[i * 4 + 3] = Math.round(mask[i] * ink.a); }
   return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
 }
-const LIB_GROUND = { 1: 0.86, 2: 0.86, 3: 0.84 };
 // a drawing that moves on the page carries its shadow with it: the picture is
 // ROOM wider and BELOW taller than the drawing, and index.html knows both
-const ROOM = 0.9, BELOW = 0.06;
-async function withShadow(made, ground, ink, soft, from = 0) {
+const ROOM = 1, BELOW = 0.3;
+async function withShadow(name, made) {
   const { data, info } = made;
   const W = Math.round(info.width * (1 + ROOM)), H = Math.round(info.height * (1 + BELOW));
-  const mask = new Uint8Array(W * H);
-  cast(mask, W, H, await raw(data), 0, 0, ground, ink.reach, from);
-  return sharp(await inked(mask, W, H, ink, soft)).composite([{ input: data, left: 0, top: 0 }]).png({ compressionLevel: 1 }).toBuffer();
+  const c = await castOf(name, 0, 0, info.width, false);
+  if (c.x1 + 3 * c.soft > W || c.y1 + 3 * c.soft > H) throw new Error(`${name}: its shadow is cut off, give ROOM or BELOW more`);
+  return sharp(await inked(await maskOf([c], W, H), W, H, INK.golden)).composite([{ input: data, left: 0, top: 0 }]).png({ compressionLevel: 1 }).toBuffer();
 }
 
 async function land(shape, night) {
@@ -139,19 +152,18 @@ async function land(shape, night) {
   const layers = [{ input: sky, left: 0, top: 0 }];
   layers.push(await placed(peaks, 0.5, horizon + (shape === "wide" ? 0.4 : 0.12), W, H));
   layers.push({ input: ground, left: 0, top: H - groundH });
-  const ink = night ? INK.night : INK.golden;
-  const mask = new Uint8Array(W * H), standing = [];
-  const draw = async (name, x, foot, w, ground = 0.97, from = 0) => {
+  const casts = [], standing = [];
+  const draw = async (name, x, foot, w) => {
     const made = await sprite(png(name, night), w * W);
-    cast(mask, W, H, await raw(made.data), Math.round(x * W - made.info.width / 2), Math.round(foot * H - made.info.height), ground, ink.reach, from);
+    casts.push(await castOf(name, x * W - made.info.width / 2, foot * H - made.info.height, made.info.width, night));
     standing.push(await placed(made, x, foot, W, H));
   };
   for (const [name, x, foot, w] of [...things].sort((a, b) => a[2] - b[2])) await draw(name, x, foot, w);
   if (night) {
-    await draw("library/library_stage-3", lib.x, lib.foot, lib.w, LIB_GROUND[3], 0.5);
+    await draw("library/library_stage-3", lib.x, lib.foot, lib.w);
     for (const [k, [x, foot]] of flowers.entries()) await draw(`props/flower_${FLOWERS[k]}`, x, foot, shape === "wide" ? 0.034 : 0.09);
   }
-  layers.push({ input: await inked(mask, W, H, ink, W / 700), left: 0, top: 0 }, ...standing);
+  layers.push({ input: await inked(await maskOf(casts, W, H), W, H, night ? INK.night : INK.golden), left: 0, top: 0 }, ...standing);
   const flat = await sharp({ create: { width: W, height: H, channels: 3, background: night ? "#0b1530" : "#c0803a" } })
     .composite(layers.filter(Boolean)).png().toBuffer();
   await sharp(flat).webp({ quality: 76, effort: 4, smartSubsample: true }).toFile(join(OUT, `${shape}-${night ? "night" : "golden"}.webp`));
@@ -163,11 +175,11 @@ const work = [];
 for (const shape of ["wide", "tall"].filter(want)) for (const night of [false, true]) work.push(land(shape, night));
 if (want("sprites")) for (const stage of [1, 2, 3]) work.push((async () => {
   const made = await sprite(png(`library/library_stage-${stage}`), 760 * STAGE_SCALE[stage]);
-  await sharp(await withShadow(made, LIB_GROUND[stage], INK.golden, 2.2, 0.5)).webp({ quality: 82, alphaQuality: 90, effort: 4 }).toFile(join(OUT, `library-${stage}.webp`));
+  await sharp(await withShadow(`library/library_stage-${stage}`, made)).webp({ quality: 82, alphaQuality: 90, effort: 4 }).toFile(join(OUT, `library-${stage}.webp`));
 })());
 if (want("sprites")) for (const name of FLOWERS) work.push((async () => {
   const made = await sprite(png(`props/flower_${name}`), 120);
-  await sharp(await withShadow(made, 0.97, INK.golden, 1.2)).webp({ quality: 82, effort: 4 }).toFile(join(OUT, `flower-${name.replace(/_/g, "-")}.webp`));
+  await sharp(await withShadow(`props/flower_${name}`, made)).webp({ quality: 82, effort: 4 }).toFile(join(OUT, `flower-${name.replace(/_/g, "-")}.webp`));
 })());
 await Promise.all(work);
 console.log("assets/site/selah/ is drawn");

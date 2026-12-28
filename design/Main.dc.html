@@ -1085,15 +1085,15 @@
     .glade-pin { position:relative; height:100vh; height:100svh; min-height:560px; overflow:hidden; isolation:isolate; }
     /* The world always covers the screen and keeps the library in view: the
        wide picture slides so the library stands at 70% of the width. */
-    .glade-world { --W:max(100vw, 177.78vh, 996px); --lx:65.5%; --foot:83%; --lw:36%; --fw:3.4%; --room:1.9;
+    .glade-world { --W:max(100vw, 177.78vh, 996px); --lx:65.5%; --foot:83%; --lw:36%; --fw:3.4%; --room:2;
       position:absolute; top:50%; left:min(0px, max(100vw - var(--W), 70vw - .655 * var(--W))); width:var(--W); aspect-ratio:16/9;
       transform-origin:65.5% 78%; translate:0 -50%; z-index:-2; }
     .glade-land { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
     /* A building and a flower carry their own cast shadow, so each picture is
-       --room times as wide as the drawing and 6% taller (make-selah-scene.mjs). */
+       --room times as wide as the drawing and 30% taller (make-selah-scene.mjs). */
     .glade-home { position:absolute; left:calc(var(--lx) - var(--lw) / 2); top:var(--foot); width:var(--lw); height:0; transform-origin:50% 100%; }
-    .glade-lib { position:absolute; left:0; bottom:0; width:calc(100% * var(--room)); max-width:none; height:auto; translate:0 5.66%; }
-    .glade-flower { position:absolute; left:var(--x); top:var(--y); width:calc(var(--fw) * var(--room)); max-width:none; height:auto; margin-left:calc(var(--fw) / -2); translate:0 -94.34%; transform-origin:26.3% 93%; }
+    .glade-lib { position:absolute; left:0; bottom:0; width:calc(100% * var(--room)); max-width:none; height:auto; translate:0 23.08%; }
+    .glade-flower { position:absolute; left:var(--x); top:var(--y); width:calc(var(--fw) * var(--room)); max-width:none; height:auto; margin-left:calc(var(--fw) / -2); translate:0 -76.92%; transform-origin:25% 76%; }
     .glade-pin::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(90deg, rgba(20,12,6,.86) 0%, rgba(20,12,6,.7) 26%, rgba(20,12,6,.24) 46%, transparent 60%),
         linear-gradient(0deg, rgba(16,12,9,.62) 0%, transparent 22%), linear-gradient(180deg, #1d1309 0%, rgba(29,19,9,.62) 9%, transparent 26%); }
@@ -1431,20 +1431,20 @@
       <div class="glade-world" role="img" aria-label="Your clearing in Selah: a one-room book shack in a meadow of pines that becomes a cottage, then a gold-trimmed library with a royal-blue roof, with flowers in front of it, and then the same place at night with every window lit">
         <picture><source media="(max-aspect-ratio: 1/1)" srcset="./assets/site/selah/tall-golden.webp"><img class="glade-land" src="./assets/site/selah/wide-golden.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>
         <div class="glade-home">
-          <img class="glade-lib" data-stage="1" src="./assets/site/selah/library-1.webp" alt="" width="809" height="496" loading="lazy" decoding="async">
-          <img class="glade-lib" data-stage="2" data-src="./assets/site/selah/library-2.webp" alt="" width="1039" height="669" decoding="async">
-          <img class="glade-lib" data-stage="3" data-src="./assets/site/selah/library-3.webp" alt="" width="1444" height="802" decoding="async">
-          <noscript><img class="glade-lib" data-stage="3" src="./assets/site/selah/library-3.webp" alt="" width="1444" height="802" loading="lazy" decoding="async"></noscript>
+          <img class="glade-lib" data-stage="1" src="./assets/site/selah/library-1.webp" alt="" width="852" height="608" loading="lazy" decoding="async">
+          <img class="glade-lib" data-stage="2" data-src="./assets/site/selah/library-2.webp" alt="" width="1094" height="820" decoding="async">
+          <img class="glade-lib" data-stage="3" data-src="./assets/site/selah/library-3.webp" alt="" width="1520" height="984" decoding="async">
+          <noscript><img class="glade-lib" data-stage="3" src="./assets/site/selah/library-3.webp" alt="" width="1520" height="984" loading="lazy" decoding="async"></noscript>
         </div>
         <div class="glade-flowers">
-          <img class="glade-flower" data-at="0" style="--x:50.5%;--y:84.5%;--tx:27%;--ty:81.8%" src="./assets/site/selah/flower-hearth-clover.webp" alt="" width="228" height="158" loading="lazy" decoding="async">
-          <img class="glade-flower" data-at="0.15" style="--x:55%;--y:87.8%;--tx:37%;--ty:84.5%" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.36" style="--x:60.5%;--y:89.3%;--tx:47%;--ty:86.2%" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.45" style="--x:67.5%;--y:89.5%;--tx:58%;--ty:85.8%" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.53" style="--x:74%;--y:88.5%;--tx:68%;--ty:83.8%" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.27" style="--x:79.5%;--y:86%;--tx:77%;--ty:80.8%" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.6" style="--x:46%;--y:87.5%;--tx:29%;--ty:88.2%" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="228" height="158" decoding="async">
-          <img class="glade-flower" data-at="0.66" style="--x:86%;--y:84.5%;--tx:72%;--ty:88.5%" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0" style="--x:50.5%;--y:84.5%;--tx:27%;--ty:81.8%" src="./assets/site/selah/flower-hearth-clover.webp" alt="" width="240" height="164" loading="lazy" decoding="async">
+          <img class="glade-flower" data-at="0.15" style="--x:55%;--y:87.8%;--tx:37%;--ty:84.5%" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.36" style="--x:60.5%;--y:89.3%;--tx:47%;--ty:86.2%" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.45" style="--x:67.5%;--y:89.5%;--tx:58%;--ty:85.8%" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.53" style="--x:74%;--y:88.5%;--tx:68%;--ty:83.8%" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.27" style="--x:79.5%;--y:86%;--tx:77%;--ty:80.8%" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.6" style="--x:46%;--y:87.5%;--tx:29%;--ty:88.2%" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.66" style="--x:86%;--y:84.5%;--tx:72%;--ty:88.5%" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="240" height="164" decoding="async">
         </div>
         <picture><source media="(max-aspect-ratio: 1/1)" data-srcset="./assets/site/selah/tall-night.webp"><img class="glade-land glade-night" data-src="./assets/site/selah/wide-night.webp" alt="" width="1920" height="1080" decoding="async"></picture>
       </div>
