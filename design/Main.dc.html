@@ -18,6 +18,8 @@
        bleed crossing it.
        ══════════════════════════════════════════════════════════════════ */
     :root {
+      /* the page's side margin, one number for every part of it (2026-12-28) */
+      --gut:clamp(22px, 5.4vw, 60px);
       --text:#f7ead6; --muted:#c8b189;
       --accent:#d58c4b; --accent-2:#8db9ad; --saffron:#a86f2a;
       --espresso:#100d0a; --walnut:#241710;
@@ -176,7 +178,7 @@
        with the content at every width instead of only that one, and the bar
        stops shoving the wordmark into the middle of a tablet. */
     .topbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
-      padding:18px calc((100% - min(1180px, 100% - 48px)) / 2) 30px;
+      padding:18px calc((100% - min(1180px, 100% - 2 * var(--gut))) / 2) 30px;
       margin-bottom:-12px; border:0; background:none; box-shadow:none; }
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(180deg, rgba(22,15,10,.985) 0%, rgba(22,15,10,.96) 48%,
@@ -271,7 +273,7 @@
 
     .lamp-grain { position:absolute; inset:0; opacity:.2; background-image:radial-gradient(rgba(255,236,198,.75) .6px, transparent .8px); background-size:38px 38px; mask-image:linear-gradient(black, transparent 56%); }
 
-    .hero-inner { position:relative; z-index:4; text-align:center; padding:0 24px; }
+    .hero-inner { position:relative; z-index:4; text-align:center; padding:0; }
     .badge { display:inline-flex; align-items:center; gap:9px; padding:7px 15px 7px 11px; border-radius:999px;
              border:1px solid rgba(213,140,75,.32); background:rgba(213,140,75,.11); font:700 11px/1 var(--ui);
              letter-spacing:.16em; text-transform:uppercase; color:#eab97e; }
@@ -763,8 +765,8 @@
     .dl-mobile[hidden] { display:none; }
     .dl-foot { position:relative; z-index:3; margin-top:26px; padding-top:18px;
       border-top:1px solid var(--line-soft); display:flex; gap:16px; flex-wrap:wrap;
-      align-items:center; justify-content:space-between;
-      font:400 12.5px/1.65 var(--ui); color:rgba(200,177,137,.6); }
+      align-items:center; justify-content:flex-start; column-gap:28px;
+      font:400 12.5px/1.65 var(--ui); color:rgba(226,206,170,.86); }
     .dl-foot a { color:#f0c88f; font-weight:700; border-bottom:1px solid rgba(240,200,143,.32); }
 
     /* ── the one-line alternative, offered and never prescribed ──────────
@@ -843,7 +845,7 @@
        hand off to that directly -- see the .news gradient, whose tail moved
        to #100d0a for exactly this reason. */
 
-    footer { border-top:1px solid var(--line-soft); background:#0c0a08; padding:38px 130px 34px; }
+    footer { border-top:1px solid var(--line-soft); background:#0c0a08; padding:44px max(var(--gut), calc((100% - 1180px) / 2)) 38px; }
     .foot-top { display:flex; align-items:center; justify-content:space-between; gap:40px; padding-bottom:26px; border-bottom:1px solid var(--line-soft); }
     .foot-brand { display:flex; align-items:center; gap:14px; }
     .foot-brand p { margin-top:5px; font:400 13px/1.6 var(--ui); color:rgba(214,194,158,.82); max-width:44ch; }
@@ -854,7 +856,7 @@
     .tdg em { display:block; font-style:normal; margin-top:3px; font:400 12.5px/1.4 var(--ui); color:rgba(214,194,158,.82); }
     .foot-bottom { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-top:22px; }
     .foot-bottom > span { font:500 12.5px/1.5 var(--ui); color:rgba(214,194,158,.8); }
-    .foot-links { display:flex; gap:22px; } .foot-links a { padding:8px 0; font:600 13px/1.2 var(--ui); color:rgba(214,194,158,.9); transition:color .25s ease; }
+    .foot-links { display:flex; gap:22px; } .foot-links a { white-space:nowrap; padding:8px 0; font:600 13px/1.2 var(--ui); color:rgba(214,194,158,.9); transition:color .25s ease; }
     .foot-links a:hover { color:#f0c88f; }
     /* ── WHAT download.js TOUCHES ──────────────────────────────────────────
        It no longer builds any DOM. The trail above is real HTML that works on
@@ -902,7 +904,7 @@
     /* ── fluid to the edges ────────────────────────────────────────────────
        .wrap was a hard 1180px, which is what put a horizontal scrollbar on
        every screen narrower than that. */
-    .wrap { width:min(1180px, calc(100% - 48px)); }
+    .wrap { width:min(1180px, calc(100% - 2 * var(--gut))); }
 
     @media (max-width:1240px) {
       .stage { width:min(900px, 100%); }
@@ -913,6 +915,7 @@
       .rot-next { right:12px; }
     }
 
+    @media (max-width:1120px) { .foot-bottom { flex-wrap:wrap; gap:10px 24px; } }
     @media (max-width:1040px) {
       h1 { font-size:60px; }
       .hero-inner p { font-size:16px; }
@@ -946,7 +949,7 @@
       .nav-toggle { display:inline-flex; }
       .topbar nav { position:absolute; top:100%; left:0; right:0; z-index:59;
         flex-direction:column; align-items:stretch; gap:0;
-        padding:6px 24px 18px; margin:0;
+        padding:6px var(--gut) 18px; margin:0;
         background:linear-gradient(180deg, #140e09, #0d0a07);
         border-bottom:1px solid var(--line-soft); box-shadow:0 30px 60px rgba(0,0,0,.5);
         max-height:0; overflow:hidden; opacity:0; pointer-events:none;
@@ -980,9 +983,7 @@
 
       .dl-get { width:100%; justify-content:center; }
       .entry { grid-template-columns:minmax(0,1fr); gap:8px; }
-      /* The footer's 130px side padding was never overridden below desktop,
-         which is what squeezed everything into a sliver on a phone. */
-      footer { padding:28px 20px 24px; }
+      footer { padding-top:36px; padding-bottom:30px; }
       .foot-top { flex-direction:column; align-items:flex-start; gap:22px; }
       .foot-bottom { flex-direction:column; align-items:flex-start; gap:14px; }
       .foot-links { flex-wrap:wrap; gap:14px 18px; }
@@ -995,11 +996,6 @@
     }
 
     @media (max-width:560px) {
-      .wrap { width:calc(100% - 32px); }
-      /* the wrap's gutter tightens here, so the bar's does too */
-      .topbar { padding-left:16px; padding-right:16px; }
-      .topbar nav { padding-left:16px; padding-right:16px; }
-      footer { padding:24px 18px 22px; }
       h1 { font-size:34px; }
       h2 { font-size:26px !important; }
       .hero { padding-top:96px; }
@@ -1027,7 +1023,7 @@
        2026-12-19-short-front-page.md). Last in the sheet on purpose: these
        outrank the older width rules above for the same selectors. */
     .hero { padding:44px 0 56px; }
-    .hero-grid { position:relative; z-index:4; width:min(1180px, 100% - 48px); margin:0 auto; }
+    .hero-grid { position:relative; z-index:4; width:min(1180px, 100% - 2 * var(--gut)); margin:0 auto; }
     .hero-grid .stage { width:min(900px, 100%); margin:40px auto 0; padding-bottom:44px; }
     .hero-grid .rot-cap { height:auto; min-height:74px; }
     @media (min-width:1100px) {
@@ -1039,12 +1035,12 @@
       .hero-grid .cta-row, .hero-grid .plats, .hero-grid .live-count { justify-content:flex-start; }
       .hero-grid .cta-row { margin-top:30px; }
       /* the account is the quiet third choice beside two big buttons, not a third slab */
-      .hero-grid .cta-row a[href="./account/"] { min-height:44px !important; padding:0 4px; border-color:transparent; background:none; box-shadow:none;
+      .hero-grid .cta-row a[href="./account/"] { min-height:44px !important; padding:0 4px; margin-left:-4px; border-color:transparent; background:none; box-shadow:none;
         text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(246,220,174,.35); }
       .hero-grid .cta-row a[href="./account/"]:hover { text-decoration-color:currentColor; }
       .hero-grid .plats { flex-wrap:wrap; }
       .hero-grid .plats i:last-of-type { display:none; }
-      .hero-grid .stage { width:auto; margin:0 max(-30px, min(0px, (1180px - 100vw + 48px) / 2)) 0 0; padding-bottom:30px; }
+      .hero-grid .stage { width:auto; margin:0 max(-30px, min(0px, (1180px - 100vw + 2 * var(--gut)) / 2)) 0 0; padding-bottom:30px; }
       .hero-grid .rot-dots { bottom:4px; }
       .hero-grid .stage .win { transform:none; }
       .hero-grid .rot-prev { left:12px; }
@@ -1052,7 +1048,6 @@
     }
     @media (max-width:640px) {
       .hero { padding:22px 0 40px; }
-      .hero-grid { width:calc(100% - 32px); }
       .hero-grid .hero-inner { padding:0; }
       .hero-grid h1.hero-sentence { margin-top:18px; }
       .hero-grid .lead { margin-top:16px; font-size:16.5px; line-height:1.6; }
@@ -1090,28 +1085,28 @@
     .glade-pin { position:relative; height:100vh; height:100svh; min-height:560px; overflow:hidden; isolation:isolate; }
     /* The world always covers the screen and keeps the library in view: the
        wide picture slides so the library stands at 70% of the width. */
-    .glade-world { --W:max(100vw, 177.78vh, 996px); --lx:65.5%; --foot:83%; --lw:36%; --fw:3.4%;
+    .glade-world { --W:max(100vw, 177.78vh, 996px); --lx:65.5%; --foot:83%; --lw:36%; --fw:3.4%; --room:1.9;
       position:absolute; top:50%; left:min(0px, max(100vw - var(--W), 70vw - .655 * var(--W))); width:var(--W); aspect-ratio:16/9;
       transform-origin:65.5% 78%; translate:0 -50%; z-index:-2; }
     .glade-land { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
-    .glade-lib { position:absolute; left:var(--lx); bottom:calc(100% - var(--foot)); width:calc(var(--lw) * var(--s,1)); height:auto; margin-left:calc(var(--lw) * var(--s,1) / -2);
-      transform-origin:50% 92%; }
-    .glade-lib[data-stage="1"] { --s:.56; } .glade-lib[data-stage="2"] { --s:.72; }
-    .glade-flower { position:absolute; left:var(--x); top:var(--y); width:var(--fw); height:auto; margin-left:calc(var(--fw) / -2); translate:0 -100%; transform-origin:50% 100%; }
-    /* words on the picture need their own dark, whatever the sky is doing */
+    /* A building and a flower carry their own cast shadow, so each picture is
+       --room times as wide as the drawing and 6% taller (make-selah-scene.mjs). */
+    .glade-home { position:absolute; left:calc(var(--lx) - var(--lw) / 2); top:var(--foot); width:var(--lw); height:0; transform-origin:50% 100%; }
+    .glade-lib { position:absolute; left:0; bottom:0; width:calc(100% * var(--room)); max-width:none; height:auto; translate:0 5.66%; }
+    .glade-flower { position:absolute; left:var(--x); top:var(--y); width:calc(var(--fw) * var(--room)); max-width:none; height:auto; margin-left:calc(var(--fw) / -2); translate:0 -94.34%; transform-origin:26.3% 93%; }
     .glade-pin::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(90deg, rgba(20,12,6,.86) 0%, rgba(20,12,6,.7) 26%, rgba(20,12,6,.24) 46%, transparent 60%),
         linear-gradient(0deg, rgba(16,12,9,.62) 0%, transparent 22%), linear-gradient(180deg, #1d1309 0%, rgba(29,19,9,.62) 9%, transparent 26%); }
-    .glade-say { position:relative; width:min(1180px, 100% - 48px); height:100%; margin:0 auto; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:70px 0 96px; }
+    .glade-say { position:relative; width:min(1180px, 100% - 2 * var(--gut)); height:100%; margin:0 auto; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:70px 0 96px; }
     .glade-say h2 { max-width:11.5em; font-size:clamp(33px, 4.4vw, 62px); }
     .glade-steps { list-style:none; margin:30px 0 14px; padding:0; max-width:25em; display:grid; gap:18px; }
     .glade-steps b { display:block; font:600 clamp(21px, 1.9vw, 27px)/1.2 var(--display); color:#ffd79b; }
     .glade-steps p { margin-top:8px; font:400 17px/1.6 var(--ui); color:rgba(255,244,222,.88); text-wrap:pretty; }
-    .glade-rail, .glade-marks { display:none; }
+    .glade-rail { display:none; }
 
     .glade:not(.is-live) .glade-say { padding-top:104px; }
     /* with script: the scene holds still and the scroll turns the hours */
-    .glade.is-live { height:340vh; }
+    .glade.is-live { height:360vh; }
     .glade.is-live .glade-pin { position:sticky; top:0; }
     .glade.is-live .glade-steps { gap:0; }
     .glade.is-live .glade-steps li { grid-area:1/1; opacity:0; transform:translateY(10px); visibility:hidden;
@@ -1120,51 +1115,57 @@
     .glade.is-live[data-step="3"] .glade-steps [data-stage="3"], .glade.is-live[data-step="4"] .glade-steps [data-stage="4"] {
       opacity:1; transform:none; visibility:visible; transition:opacity .42s ease .14s, transform .55s cubic-bezier(.2,.8,.2,1) .14s, visibility 0s; }
     /* the camera stands close to the shack and steps back as the place grows */
-    .glade.is-live .glade-world { transition:transform 1.3s cubic-bezier(.3,.7,.15,1); }
-    .glade.is-live.is-near .glade-world { will-change:transform; }
-    .glade.is-live[data-step="1"] .glade-world { transform:scale(1.3); }
-    .glade.is-live[data-step="2"] .glade-world { transform:scale(1.16); }
-    .glade-lib, .glade-night { opacity:0; }
-    .glade[data-step="1"] .glade-lib[data-stage="1"], .glade[data-step="2"] .glade-lib[data-stage="2"],
-    .glade[data-step="3"] .glade-lib[data-stage="3"], .glade[data-step="4"] .glade-lib[data-stage="3"], .glade[data-step="4"] .glade-night { opacity:1; }
-    .glade.is-live .glade-lib { transform:scale(.9); transition:opacity .3s ease, transform .3s ease; }
-    .glade.is-live[data-step="1"] .glade-lib[data-stage="1"], .glade.is-live[data-step="2"] .glade-lib[data-stage="2"],
-    .glade.is-live[data-step="3"] .glade-lib[data-stage="3"], .glade.is-live[data-step="4"] .glade-lib[data-stage="3"] {
-      transform:none; transition:opacity .3s ease, transform .75s cubic-bezier(.22,1.25,.36,1); }
-    .glade.is-live .glade-night { transition:opacity 1.2s ease; }
-    .glade.is-live .glade-flower { transform:scale(0); transition:transform .25s ease; }
-    .glade.is-live[data-step="1"] .glade-flower[data-from="1"],
-    .glade.is-live[data-step="2"] .glade-flower:not([data-from="3"]),
-    .glade.is-live:is([data-step="3"],[data-step="4"]) .glade-flower {
-      transform:none; transition:transform .6s cubic-bezier(.22,1.3,.36,1) calc(.25s + var(--k) * .06s); }
-    .glade.is-live .glade-rail { position:absolute; left:0; right:0; bottom:26px; display:flex; width:min(1180px, 100% - 48px); margin:0 auto; }
+    /* site.js moves the camera, the building's size, the bars and the dusk with
+       the scroll itself; only what changes shape is timed here */
+    .glade.is-live.is-near :is(.glade-world, .glade-home) { will-change:transform; }
+    .glade-lib, .glade-night, .glade-dusk { opacity:0; }
+    .glade:not(.is-live) .glade-lib[data-stage="3"] { opacity:1; }
+    /* the next building comes in over the last one, which stays whole until it
+       is covered: two half-clear buildings show the meadow through both */
+    .glade.is-live .glade-lib { transition:opacity .4s ease .34s; }
+    .glade.is-live .glade-lib.is-on { opacity:1; transition:opacity .42s ease; }
+    .glade.is-live .is-back .glade-lib { transition:opacity .42s ease .14s; }
+    .glade.is-live .is-back .glade-lib.is-on { transition:opacity .14s linear; }
+    .glade.is-live .glade-flower { transform:scale(0); transition:transform .3s ease-in; }
+    .glade.is-live .glade-flower.is-up { transform:none; transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+    /* night reaches the foot of the scene in the colour the next part starts with */
+    .glade-dusk { position:absolute; left:0; right:0; bottom:0; height:34%; pointer-events:none; background:linear-gradient(0deg, #0d1322 0%, rgba(13,19,34,.72) 34%, rgba(13,19,34,0) 100%); }
+    .glade.is-live .glade-rail { position:absolute; left:0; right:0; bottom:26px; display:flex; width:min(1180px, 100% - 2 * var(--gut)); margin:0 auto; }
     .glade-rail button { position:relative; flex:1; min-height:44px; padding:14px 8px 0 0; border:0; background:none; text-align:left; cursor:pointer;
       font:600 13.5px/1.3 var(--ui); font-variant-numeric:tabular-nums; color:rgba(255,244,222,.66); transition:color .2s ease; }
     .glade-rail button::before, .glade-rail button::after { content:""; position:absolute; left:0; right:8px; top:6px; height:3px; border-radius:2px; background:rgba(255,244,222,.26); }
-    .glade-rail button::after { background:#f0b765; transform:scaleX(0); transform-origin:left; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+    .glade-rail button::after { background:#f0b765; transform:scaleX(var(--f, 0)); transform-origin:left; }
     .glade-rail button:hover, .glade-rail button[aria-current="step"] { color:#fff4de; }
-    .glade-rail button.is-done::after { transform:none; }
     .glade-rail button:focus-visible { outline:2px solid #f0c88f; outline-offset:3px; border-radius:6px; }
-    .glade.is-live .glade-marks { position:absolute; inset:0; display:grid; grid-template-rows:1.15fr .8fr .8fr 1.1fr; pointer-events:none; visibility:hidden; }
 
     @media (max-aspect-ratio: 1/1) {
       .glade-world { --W:max(100vw, 56.25vh); --lx:50%; --foot:77%; --lw:66%; --fw:9%; top:auto; bottom:0; left:calc((100vw - var(--W)) / 2); aspect-ratio:9/16; translate:none; transform-origin:50% 76%; }
       .glade-flower { left:var(--tx); top:var(--ty); }
-      .glade.is-live[data-step="1"] .glade-world { transform:scale(1.22); }
-      .glade.is-live[data-step="2"] .glade-world { transform:scale(1.1); }
-      .glade-pin::after { background:linear-gradient(180deg, #1d1309 0%, rgba(24,14,7,.8) 26%, rgba(24,14,7,.34) 42%, transparent 54%), linear-gradient(0deg, rgba(16,12,9,.8) 0%, transparent 18%); }
+      .glade-pin::after { background:linear-gradient(180deg, #1d1309 0%, rgba(24,14,7,.86) 24%, rgba(24,14,7,.7) 36%, rgba(24,14,7,.3) 45%, transparent 56%), linear-gradient(0deg, rgba(16,12,9,.8) 0%, transparent 18%); }
       .glade-say { justify-content:flex-start; padding:84px 0 0; }
       .glade-say h2 { font-size:clamp(29px, 7.6vw, 54px); }
       .glade-steps { margin:16px 0 4px; }
       .glade-steps p { margin-top:5px; font-size:16px; line-height:1.5; }
-      .glade.is-live { height:300vh; }
+      .glade.is-live { height:330vh; }
       .glade.is-live .glade-rail { bottom:14px; }
       .glade-rail button { font-size:12px; }
     }
-    @media (max-height:720px) and (max-aspect-ratio:1/1) { .glade.is-live .more { display:none; } }
+    /* a small phone: two lines of heading, so no word lands on the roof */
+    @media (max-height:720px) and (max-aspect-ratio:1/1) {
+      .glade.is-live .more { display:none; }
+      .glade.is-live .glade-say { padding-top:86px; }
+      .glade.is-live .glade-say h2 { max-width:none; font-size:clamp(20px, 6.6vw, 30px) !important; }
+      .glade.is-live .glade-steps { margin-top:12px; } .glade.is-live .glade-steps b { font-size:19px; }
+      .glade.is-live .glade-steps p { margin-top:3px; font-size:15px; line-height:1.42; }
+    }
+    @media (min-width:600px) and (max-aspect-ratio:1/1) {
+      .glade-pin::after { background:linear-gradient(180deg, #1d1309 0%, rgba(24,14,7,.84) 20%, rgba(24,14,7,.5) 32%, transparent 46%), linear-gradient(0deg, rgba(16,12,9,.8) 0%, transparent 18%); }
+      .glade-steps { max-width:30em; } .glade-steps p { font-size:18px; }
+    }
     /* a phone on its side: the words keep to the left, smaller */
     @media (max-height:560px) and (min-aspect-ratio:1/1) {
       .glade-pin { min-height:0; }
+      .glade-world { --W:max(100vw, 177.78vh); top:43%; }
       .glade-say { padding:52px 0 54px; }
       .glade-say h2 { font-size:26px; max-width:13em; } .glade-steps { margin:8px 0 0; max-width:20em; }
       .glade-steps b { font-size:18px; } .glade-steps p { margin-top:3px; font-size:14px; line-height:1.45; }
@@ -1173,7 +1174,7 @@
 
     /* ── lock in: the film runs off the right edge of the page ── */
     .lock { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px, 5vw, 84px); align-items:center;
-      padding:clamp(84px, 11vw, 168px) 0 clamp(70px, 8vw, 120px) max(24px, calc((100% - 1180px) / 2)); overflow:clip; scroll-margin-top:40px;
+      padding:clamp(84px, 11vw, 168px) 0 clamp(70px, 8vw, 120px) max(var(--gut), calc((100% - 1180px) / 2)); overflow:clip; scroll-margin-top:40px;
       background:linear-gradient(180deg,#0d1322 0%,#111a22 22%,#16211f 62%,#1a2a25 100%); }
     .lock-say p { max-width:33em; margin-top:20px; } .lock-say p + p { margin-top:12px; }
     .lock-say .more { margin-top:14px; }
@@ -1207,7 +1208,7 @@
     .iphone-lite .phones figcaption { margin-top:12px; text-align:center; } .iphone-lite .phones figcaption b { margin:0; }
     @media (max-width:1040px) {
       .iphone-lite .phones { grid-template-columns:repeat(6, 190px); overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity;
-        padding:6px 24px 16px; margin:0 -24px; scroll-padding:0 24px; scrollbar-width:none; }
+        padding:6px var(--gut) 40px; margin:0 calc(-1 * var(--gut)); scroll-padding:0 var(--gut); scrollbar-width:none; }
       .iphone-lite .phones::-webkit-scrollbar { display:none; }
       .iphone-lite .phones li { scroll-snap-align:start; }
     }
@@ -1220,18 +1221,19 @@
     .price-line .more { display:inline; }
 
     @media (max-width:860px) {
-      .lock { grid-template-columns:minmax(0,1fr); padding-left:24px; padding-right:24px; }
-      .lock-show { margin:0 -24px 0 0; }
+      .lock { grid-template-columns:minmax(0,1fr); padding-right:var(--gut); }
+      .lock-show { margin:0 calc(-1 * var(--gut)) 0 0; }
       .day-say { grid-template-columns:minmax(0,1fr); }
       .lock p, .day p, .pals p { font-size:16.5px; }
     }
     @media (max-width:640px) {
-      .lock { padding-left:16px; padding-right:16px; } .lock-show { margin-right:-16px; }
-      .day-show { margin:0 -16px; border-radius:0; }
+      .day-show { margin:0 calc(-1 * var(--gut)); border-radius:0; }
       /* a whole desktop screen is unreadable at phone width: show its plan, let it open */
-      .day-show { aspect-ratio:1/1.12; position:relative; }
-      .day-show img { position:absolute; left:-13.5%; top:-26%; width:200%; max-width:none; }
+      .day-show { aspect-ratio:1/.94; position:relative; }
+      .day-show img { position:absolute; left:-13.5%; top:-31%; width:200%; max-width:none; }
       .iphone-top { margin-bottom:28px; }
+      /* a shadow longer than the room under it is cut by the next part, as a line */
+      .lock-film, .day-show, .pals-show { box-shadow:0 18px 38px -18px rgba(0,0,0,.7); }
       section.pals[id] { scroll-margin-top:48px; }
       .pals-in { grid-template-columns:minmax(0,1fr); }
       .pals-show { justify-self:start; order:2; }
@@ -1248,6 +1250,8 @@
 
     /* ══ THE DOWNLOAD, SHORTER ═══════════════════════════════════════════ */
     .download { padding:76px 0 150px; }
+    /* its warm light starts below the edge, or the page shows a line there */
+    .download .warm, .download::before { -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 220px); mask-image:linear-gradient(180deg, transparent 0, #000 220px); }
     .dl-steps { margin:2px 0 0; }
     .dl-steps > summary { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; list-style:none;
       font:700 14px/1.4 var(--ui); color:#f0c88f; border-radius:10px; }
@@ -1426,22 +1430,25 @@
     <div class="glade-pin">
       <div class="glade-world" role="img" aria-label="Your clearing in Selah: a one-room book shack in a meadow of pines that becomes a cottage, then a gold-trimmed library with a royal-blue roof, with flowers in front of it, and then the same place at night with every window lit">
         <picture><source media="(max-aspect-ratio: 1/1)" srcset="./assets/site/selah/tall-golden.webp"><img class="glade-land" src="./assets/site/selah/wide-golden.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>
-        <img class="glade-lib" data-stage="1" src="./assets/site/selah/library-1.webp" alt="" width="426" height="467" loading="lazy" decoding="async">
-        <img class="glade-lib" data-stage="2" data-src="./assets/site/selah/library-2.webp" alt="" width="547" height="631" decoding="async">
-        <img class="glade-lib" data-stage="3" data-src="./assets/site/selah/library-3.webp" alt="" width="760" height="757" decoding="async">
-        <noscript><img class="glade-lib" data-stage="3" src="./assets/site/selah/library-3.webp" alt="" width="760" height="757" loading="lazy" decoding="async"></noscript>
+        <div class="glade-home">
+          <img class="glade-lib" data-stage="1" src="./assets/site/selah/library-1.webp" alt="" width="809" height="496" loading="lazy" decoding="async">
+          <img class="glade-lib" data-stage="2" data-src="./assets/site/selah/library-2.webp" alt="" width="1039" height="669" decoding="async">
+          <img class="glade-lib" data-stage="3" data-src="./assets/site/selah/library-3.webp" alt="" width="1444" height="802" decoding="async">
+          <noscript><img class="glade-lib" data-stage="3" src="./assets/site/selah/library-3.webp" alt="" width="1444" height="802" loading="lazy" decoding="async"></noscript>
+        </div>
         <div class="glade-flowers">
-          <img class="glade-flower" data-from="1" style="--x:50%;--y:87%;--tx:18%;--ty:80.5%;--k:0" src="./assets/site/selah/flower-hearth-clover.webp" alt="" width="120" height="120" loading="lazy" decoding="async">
-          <img class="glade-flower" data-from="2" style="--x:55.5%;--y:90.5%;--tx:30%;--ty:84%;--k:1" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="2" style="--x:62%;--y:92.5%;--tx:43%;--ty:86%;--k:2" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="3" style="--x:69%;--y:92%;--tx:57%;--ty:86%;--k:3" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="3" style="--x:75.5%;--y:90%;--tx:70%;--ty:84%;--k:4" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="2" style="--x:81.5%;--y:86.5%;--tx:82%;--ty:80.5%;--k:5" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="3" style="--x:45.5%;--y:90.5%;--tx:25%;--ty:88.5%;--k:6" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="120" height="120" decoding="async">
-          <img class="glade-flower" data-from="3" style="--x:85%;--y:79%;--tx:75%;--ty:88.5%;--k:7" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="120" height="120" decoding="async">
+          <img class="glade-flower" data-at="0" style="--x:50.5%;--y:84.5%;--tx:27%;--ty:81.8%" src="./assets/site/selah/flower-hearth-clover.webp" alt="" width="228" height="158" loading="lazy" decoding="async">
+          <img class="glade-flower" data-at="0.15" style="--x:55%;--y:87.8%;--tx:37%;--ty:84.5%" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.36" style="--x:60.5%;--y:89.3%;--tx:47%;--ty:86.2%" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.45" style="--x:67.5%;--y:89.5%;--tx:58%;--ty:85.8%" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.53" style="--x:74%;--y:88.5%;--tx:68%;--ty:83.8%" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.27" style="--x:79.5%;--y:86%;--tx:77%;--ty:80.8%" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.6" style="--x:46%;--y:87.5%;--tx:29%;--ty:88.2%" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="228" height="158" decoding="async">
+          <img class="glade-flower" data-at="0.66" style="--x:86%;--y:84.5%;--tx:72%;--ty:88.5%" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="228" height="158" decoding="async">
         </div>
         <picture><source media="(max-aspect-ratio: 1/1)" data-srcset="./assets/site/selah/tall-night.webp"><img class="glade-land glade-night" data-src="./assets/site/selah/wide-night.webp" alt="" width="1920" height="1080" decoding="async"></picture>
       </div>
+      <i class="glade-dusk" aria-hidden="true"></i>
       <div class="glade-say">
         <h2 id="growTitle">Every hour you study builds something you can see.</h2>
         <ol class="glade-steps">
@@ -1459,8 +1466,7 @@
         <button type="button" data-grow-to="4"><span>Beyond</span></button>
       </div>
     </div>
-    <div class="glade-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  </section>
+      </section>
 
   <!-- ══════════ LOCK IN ═══════════════════════════════════════════ -->
   <section class="lock" id="lockin">

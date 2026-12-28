@@ -91,3 +91,9 @@ stay facts: rewording is fine, changing a price, a version or a promise is not.
 `node --test tests/*.test.js` all green (a test that pins markup you meant to change
 is updated with a reason, never deleted to pass), the budgets measured, and the page
 looked at at 390 and 1440, plus 820 for the big pages.
+
+## The clearing that grows, and the side margin (2026-12-28)
+
+- **The scroll moves the scene.** Camera, building size, bars, flowers and night all follow one eased number in `site.js`. Only a change of shape is timed, and the next building comes in over the last one, which stays solid until it is covered. Four fixed steps stood still and then jumped.
+- **Everything casts its own shadow** to the lower right, drawn from its own shape by `tools/make-selah-scene.mjs`. The library and flower pictures are 1.9 times as wide and 6% taller than the drawing to hold it (`--room` in the sheet): change both together.
+- **One side margin, `--gut`,** on the front page, Features, Themes and News. Never a number of pixels beside it.

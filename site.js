@@ -273,19 +273,47 @@
   })();
 
   // ── the clearing that grows ───────────────────────────────────────────────
-  // The scene holds still while four marks pass the middle of the screen; the
-  // one there sets data-step, and the CSS does all the drawing. No scroll
-  // handler, so nothing runs while the page moves. The buttons under it, and
-  // the keyboard on them, go to the same four places.
+  // The scene is held while the page scrolls past it, and the scroll itself
+  // moves it: the camera draws back, the building gets bigger, the bars fill,
+  // the flowers come up one by one and night falls. It used to know only four
+  // places, so it stood dead still and then jumped (the owner, 2026-12-28).
+  // What is drawn follows the finger with a short ease, on one frame loop that
+  // stops the moment it has caught up and never runs while the scene is away.
   (function () {
     var scene = document.querySelector("[data-grow]");
     if (!scene || !("IntersectionObserver" in window)) return;
-    var marks = [].slice.call(scene.querySelectorAll(".glade-marks i"));
+    var pin = scene.querySelector(".glade-pin");
+    var world = scene.querySelector(".glade-world");
+    var home = scene.querySelector(".glade-home");
+    var night = scene.querySelector(".glade-night");
+    var dusk = scene.querySelector(".glade-dusk");
+    if (!pin || !world || !home || !night || !dusk) return;
+    var libs = [].slice.call(home.querySelectorAll(".glade-lib"));
+    var flowers = [].slice.call(scene.querySelectorAll(".glade-flower"));
     var buttons = [].slice.call(scene.querySelectorAll("[data-grow-to]"));
-    if (!marks.length) return;
+    var portrait = window.matchMedia("(max-aspect-ratio: 1/1)");
+    var STARTS = [0, 0.24, 0.5, 0.75, 1];      // where each of the four parts begins
+    var REST = [0, 0.37, 0.62, 0.94];          // where its button takes you
+    var GROW = [[0, 0.54], [0.24, 0.64], [0.5, 0.82], [0.7, 1], [1, 1]];
+    var ready = { 1: true };
+    var step = 0, shown = 0, p = 0, dark = 0, last = 0, frame = 0, near = false;
+
+    function clamp(n) { return n < 0 ? 0 : n > 1 ? 1 : n; }
+    function ease(n) { n = clamp(n); return n * n * (3 - 2 * n); }
+    function sizeAt(n) {
+      for (var k = 1; k < GROW.length; k++) {
+        if (n <= GROW[k][0]) {
+          var a = GROW[k - 1], b = GROW[k];
+          return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]);
+        }
+      }
+      return 1;
+    }
+
     // the later stages, their flowers and the night: fetched at the first
     // scroll, so they are ready before the reader reaches them and cost
-    // nothing to a reader who never moves
+    // nothing to a reader who never moves. Each is decoded before it is used:
+    // until then the scene keeps the building it has.
     function wake() {
       window.removeEventListener("scroll", wake);
       [].forEach.call(scene.querySelectorAll("[data-srcset]"), function (el) {
@@ -296,36 +324,85 @@
         el.src = el.getAttribute("data-src");
         el.removeAttribute("data-src");
       });
+      libs.concat(night).forEach(function (img) {
+        var key = img === night ? "night" : img.getAttribute("data-stage");
+        if (ready[key]) return;
+        function done() { if (img.naturalWidth) { ready[key] = true; run(); } }
+        if (img.decode) img.decode().then(done, function () { if (img.complete) done(); else img.onload = done; });
+        else if (img.complete) done(); else img.onload = done;
+      });
     }
     window.addEventListener("scroll", wake, { passive: true });
-    function turn(step) {
-      if (step > 1) wake();
-      scene.setAttribute("data-step", String(step));
+
+    function where() {
+      var r = scene.getBoundingClientRect(), way = r.height - pin.offsetHeight;
+      return way > 0 ? clamp(-r.top / way) : 0;
+    }
+    function draw() {
+      var now = 1;
+      while (now < 4 && p >= STARTS[now]) now++;
+      var at = reduce ? REST[now - 1] : p;
+      var stage = Math.min(now, 3);
+      while (stage > 1 && !ready[stage]) stage--;
+      if (stage !== shown) {
+        home.classList.toggle("is-back", stage < shown);
+        libs.forEach(function (img) { img.classList.toggle("is-on", +img.getAttribute("data-stage") === stage); });
+        shown = stage;
+      }
+      if (now !== step) {
+        step = now;
+        scene.setAttribute("data-step", String(now));
+        buttons.forEach(function (b, k) {
+          if (k + 1 === now) b.setAttribute("aria-current", "step");
+          else b.removeAttribute("aria-current");
+        });
+      }
+      if (!reduce) world.style.transform = "scale(" + (1 + (portrait.matches ? 0.2 : 0.28) * Math.pow(1 - at, 1.5)).toFixed(4) + ")";
+      home.style.transform = "scale(" + sizeAt(at).toFixed(4) + ")";
+      night.style.opacity = dusk.style.opacity = dark.toFixed(3);
+      flowers.forEach(function (f) { f.classList.toggle("is-up", at >= +f.getAttribute("data-at")); });
       buttons.forEach(function (b, k) {
-        b.classList.toggle("is-done", k < step);
-        if (k + 1 === step) b.setAttribute("aria-current", "step");
-        else b.removeAttribute("aria-current");
+        b.style.setProperty("--f", (k === 0 ? Math.max(0.06, clamp(p / STARTS[1])) : clamp((p - STARTS[k]) / (STARTS[k + 1] - STARTS[k]))).toFixed(3));
       });
     }
-    turn(1);
+    function tick(t) {
+      frame = 0;
+      var goal = where();
+      var pull = reduce || !last ? 1 : 1 - Math.exp(-Math.min(64, t - last) / 110);
+      if (!last && !reduce) pull = 0.14;       // the first frame of a run has no time behind it
+      p += (goal - p) * pull;
+      if (reduce || Math.abs(goal - p) < 0.0006) p = goal;
+      var fall = ready.night ? (reduce ? (p >= STARTS[3] ? 1 : 0) : ease((p - 0.7) / 0.18)) : 0;
+      dark += (fall - dark) * (reduce ? 1 : Math.max(pull, 0.3));
+      if (Math.abs(fall - dark) < 0.004) dark = fall;
+      draw();
+      last = t;
+      if (p !== goal || dark !== fall) run(); else last = 0;
+    }
+    function run() { if (near && !frame) frame = window.requestAnimationFrame(tick); }
+
+    draw();
     scene.classList.add("is-live");
-    var at = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) turn(marks.indexOf(e.target) + 1);
-      });
-    }, { rootMargin: "-50% 0px -50% 0px" });
-    marks.forEach(function (m) { at.observe(m); });
     new IntersectionObserver(function (entries) {
-      scene.classList.toggle("is-near", entries[entries.length - 1].isIntersecting);
+      var now = entries[entries.length - 1].isIntersecting;
+      if (now === near) return;
+      near = now;
+      scene.classList.toggle("is-near", near);
+      if (near) {
+        window.addEventListener("scroll", run, { passive: true });
+        window.addEventListener("resize", run);
+        p = where();                            // arrived by a link: already there, no run-up
+        if (p > 0) wake();
+        run();
+      } else {
+        window.removeEventListener("scroll", run);
+        window.removeEventListener("resize", run);
+      }
     }, { rootMargin: "300px" }).observe(scene);
     buttons.forEach(function (b, k) {
       b.addEventListener("click", function () {
-        var r = marks[k].getBoundingClientRect();
-        var top = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
-        var first = window.scrollY + scene.getBoundingClientRect().top;
-        // never past the point where the held scene starts to leave
-        var last = first + scene.offsetHeight - window.innerHeight;
-        window.scrollTo({ top: Math.min(last, Math.max(first, top)), behavior: reduce ? "auto" : "smooth" });
+        var r = scene.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + r.top + REST[k] * (r.height - pin.offsetHeight) + 1, behavior: reduce ? "auto" : "smooth" });
       });
     });
   })();

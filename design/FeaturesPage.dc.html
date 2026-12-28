@@ -14,6 +14,8 @@
        and the download. Each thing is told once. Nothing waits to be revealed;
        the one authored moment is the flower picker. */
     :root {
+      /* the side margin, the front page's number (2026-12-28) */
+      --gut:clamp(22px, 5.4vw, 60px);
       --text:#f7ead6; --soft:rgba(247,234,214,.76); --muted:#c8b189;
       --accent:#d58c4b; --gold:#f0c88f; --sage:#9fcabd;
       --espresso:#100d0a; --walnut:#241710;
@@ -45,7 +47,7 @@
     b { color:var(--text); font-weight:700; }
     /* width/height on every <img> reserve its space; this keeps them honest */
     img { max-width:100%; height:auto; }
-    .wrap { width:min(1180px, 100% - 48px); margin-inline:auto; }
+    .wrap { width:min(1180px, 100% - 2 * var(--gut)); margin-inline:auto; }
     [id] { scroll-margin-top:84px; }
     .head h2 + p { margin-top:18px; }
     .fine { font-size:13.5px; line-height:1.65; color:rgba(226,205,166,.8); }
@@ -68,7 +70,7 @@
 
     /* ── the top bar ─────────────────────────────────────────────────── */
     .topbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between;
-      padding:18px calc((100% - min(1180px, 100% - 48px)) / 2) 30px; margin-bottom:-12px; }
+      padding:18px calc((100% - min(1180px, 100% - 2 * var(--gut))) / 2) 30px; margin-bottom:-12px; }
     .topbar::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
       background:linear-gradient(180deg, rgba(22,15,10,.985) 0%, rgba(22,15,10,.96) 48%,
                                          rgba(22,15,10,.72) 70%, rgba(22,15,10,.26) 88%, transparent 100%);
@@ -105,7 +107,7 @@
       .topbar.nav-open .bar-get { visibility:hidden; }
       .nav-toggle { display:inline-flex; }
       .topbar nav { position:absolute; top:100%; left:0; right:0; flex-direction:column; align-items:stretch; gap:0;
-        padding:6px 24px 18px; background:linear-gradient(180deg, #140e09, #0d0a07); border-bottom:1px solid var(--line-soft);
+        padding:6px var(--gut) 18px; background:linear-gradient(180deg, #140e09, #0d0a07); border-bottom:1px solid var(--line-soft);
         max-height:0; overflow:hidden; opacity:0; pointer-events:none; visibility:hidden;
         transition:opacity .2s ease, visibility 0s .2s; }
       .topbar.nav-open nav { max-height:75vh; overflow-y:auto; opacity:1; pointer-events:auto; visibility:visible; transition:opacity .2s ease; }
@@ -336,7 +338,7 @@
     .get p { margin:16px auto 0; }
     .get .acts { justify-content:center; }
 
-    footer { border-top:1px solid var(--line-soft); background:#0c0a08; padding:38px max(24px, calc((100% - 1180px) / 2)) 34px; }
+    footer { border-top:1px solid var(--line-soft); background:#0c0a08; padding:38px max(var(--gut), calc((100% - 1180px) / 2)) 34px; }
     .foot-top { display:flex; align-items:center; justify-content:space-between; gap:40px; padding-bottom:26px; border-bottom:1px solid var(--line-soft); }
     .foot-brand { display:flex; align-items:center; gap:14px; }
     .foot-brand b { font:700 15px/1 var(--display); }
@@ -368,7 +370,7 @@
       .view { grid-template-columns:minmax(0,1fr); gap:18px; }
       .friends-pics { max-width:760px; }
       /* the phones become a strip that is swiped */
-      .phones { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:-24px; padding:0 24px 14px; scroll-padding-inline:24px; }
+      .phones { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:calc(-1 * var(--gut)); padding:0 var(--gut) 14px; scroll-padding-inline:var(--gut); }
       .phones li { flex:0 0 min(230px, 62vw); scroll-snap-align:start; }
       /* the tools become a list that opens where it is pressed */
       .bench { display:block; }
@@ -398,27 +400,23 @@
       .climb div + div { border-top:0; padding-top:0; }
       .two, .facts { grid-template-columns:minmax(0,1fr); gap:14px; }
       .facts { gap:0; }
-      .strip { overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:-24px; padding:0 24px 12px; scroll-padding-inline:24px; align-items:flex-start; }
+      .strip { overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:calc(-1 * var(--gut)); padding:0 var(--gut) 12px; scroll-padding-inline:var(--gut); align-items:flex-start; }
       .strip li, .strip li:nth-child(4) { flex:0 0 min(240px, 66vw); scroll-snap-align:start; }
       .friends-pics figure:nth-child(2) { width:100%; }
       .foot-top { flex-direction:column; align-items:flex-start; gap:22px; }
     }
     @media (max-width:560px) {
-      .wrap { width:calc(100% - 32px); }
-      .topbar { padding-left:16px; padding-right:16px; }
-      .topbar nav { padding-left:16px; padding-right:16px; }
       .mast { padding-top:40px; }
       .mast .bough { opacity:.35; }
       .asks > div { grid-template-columns:minmax(0,1fr); gap:3px; }
       .tabs > label { padding:0 14px; }
       .daynight { justify-content:flex-start; }
-      .phones, .strip { margin-inline:-16px; padding-inline:16px; scroll-padding-inline:16px; }
       .thumbs { grid-template-columns:repeat(2, minmax(0,1fr)); }
       .thumbs:not(.duo) figure:last-child { grid-column:1 / -1; }
       .beside { grid-template-columns:minmax(0,1fr); }
       .beside .small-win { max-width:220px; }
       .check { padding:16px; }
-      footer { padding:28px 16px 24px; }
+      footer { padding:32px var(--gut) 28px; }
     }
     /* at 320, "Uncommon" and "Legendary" need the whole column */
     @media (max-width:360px) { .rarity span { font-size:9.5px; margin:0; } }
