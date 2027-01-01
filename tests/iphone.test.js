@@ -225,9 +225,9 @@ test("the release list keeps the iPhone's 2.331.0 apart from the desktop's versi
   assert.ok(first.links.some((l) => l.href === STORE));
   // Newest first, by date.
   for (let i = 1; i < all.length; i += 1) assert.ok(all[i - 1].date >= all[i].date, `${all[i - 1].version} before ${all[i].version}`);
-  // The newest desktop release is 2.450.15 (2026-12-09), and only the iPhone entry carries a platform.
+  // The newest desktop release is 2.875.8 (2026-12-31), and only the iPhone entry carries a platform.
   const desktop = all.filter((e) => e.platform !== "iphone");
-  assert.equal(desktop[0].version, "2.450.15");
+  assert.equal(desktop[0].version, "2.875.8");
   assert.equal(JSON.stringify(all.filter((e) => e.platform).map((e) => e.platform)), JSON.stringify(["iphone"]));
   // The pages print the desktop version as the latest one, never the iPhone's.
   assert.match(read("site.js"), /platform !== "iphone"/);

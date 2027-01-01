@@ -263,7 +263,7 @@
         me: m.isMe === true,
         guest: false,
         hidden,
-        name: hidden ? "Someone" : (m.displayName || (m.username ? `@${m.username}` : "Teammate")),
+        name: hidden ? "Someone" : ((typeof window !== "undefined" && window.MakullvenyFriendsSheet?.nicknameOf?.(m.userId)) || m.displayName || (m.username ? `@${m.username}` : "Teammate")),
         username: hidden ? "" : (m.username || ""),
         avatar: hidden ? 0 : (Number(m.avatarId) || 0),
         seed: hidden ? "makullveny" : String(m.userId),

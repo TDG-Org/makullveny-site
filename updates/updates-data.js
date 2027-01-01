@@ -12,6 +12,20 @@
 */
 window.MAKULLVENY_UPDATES = [
   {
+    // The desktop release of 2026-12-31 (GitHub releases, v2.875.8). Its words
+    // are the app's own What's New for that build ("Meet your AI study pet",
+    // src/whatsNewContent.js 2.766.0), the part about the iPhone left out.
+    version: "2.875.8",
+    date: "2026-12-31",
+    highlights: [
+      "Meet your AI study pet: ask what is due, what to do first, or about any of your classes.",
+      "Throw in every syllabus, screenshots too. Your classes and due dates fill in by themselves.",
+      "Take a photo of your notes and get a Study Guide with cards and a quiz.",
+      "Quiz your Study Team together, and share your Study Guides with them.",
+      "Selah is smoother, and the whole app speaks English or Spanish."
+    ]
+  },
+  {
     // The desktop release of 2026-12-09 (GitHub releases, v2.450.15). Its
     // words are the app's own What's New for that build ("Wrap up your week,
     // together", src/whatsNewContent.js at v2.450.15), the iPhone-only line left out.
