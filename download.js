@@ -13,9 +13,9 @@
     - the direct URL of the file for the reader's own system
     - its name, its size, and the version they are about to get
     - which platform trail to open first
-    - and, on a phone or a tablet, the right word for it: an iPhone is sent
-      to the App Store first (the iPhone app went live on 2026-11-19); an
-      Android phone or a tablet is told, truthfully, what Makullveny runs on
+    - and, on a phone or a tablet, the right word for it: an iPhone or iPad is sent
+      to the App Store first (live since 2026-11-19, on iPad since 2027-01-01); an
+      Android phone or tablet is told, truthfully, what Makullveny runs on
 
   Every one of those is an ENHANCEMENT of markup that already said something
   true. A blocked script costs the reader the file name; it never costs them
@@ -193,7 +193,7 @@
         return "iphone";
       }
       if (/ipad/.test(hinted)) {
-        return "tablet";
+        return "iphone";
       }
       if (agentData.mobile === true) {
         return "tablet";
@@ -213,13 +213,10 @@
     if (!userAgent) {
       return agentData && agentData.mobile === true ? "tablet" : "unknown";
     }
-    /* The iPhone app is for iPhone only (TARGETED_DEVICE_FAMILY = 1), so an
-       iPad is a tablet here, never an "iphone". */
-    if (/iphone|ipod/.test(userAgent)) {
+    /* One App Store app for iPhone and iPad since 2.875.8 (2027-01-01), so an
+       iPad is the "iphone" family here: same button, same note. */
+    if (/iphone|ipod|ipad/.test(userAgent)) {
       return "iphone";
-    }
-    if (/ipad/.test(userAgent)) {
-      return "tablet";
     }
     /* Android phones say "Mobile"; Android tablets leave it out. */
     if (/android/.test(userAgent)) {
@@ -230,7 +227,7 @@
     }
     /* iPadOS reports a desktop Macintosh string; the touch points give it away. */
     if (/macintosh/.test(userAgent) && touchPoints > 1) {
-      return "tablet";
+      return "iphone";
     }
     if (/windows|win32|win64/.test(userAgent)) {
       return "windows";
@@ -432,9 +429,9 @@
 
     A phone or a tablet gets no trail opened for it. The section says on
     which family the reader is (data-dl-family, for the styles), and shows
-    the one note written for it: an iPhone's says the App Store is the way
+    the one note written for it: an iPhone's or iPad's says the App Store is the way
     in (the iPhone card is already first in the section); an Android
-    phone's and a tablet's say what Makullveny runs on, and nothing more.
+    phone's and tablet's say what Makullveny runs on, and nothing more.
   */
   var NOTE_FOR = { iphone: "iphone", android: "android", tablet: "tablet" };
 

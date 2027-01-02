@@ -79,8 +79,8 @@ test("the App Store button is the site's own: its words, no Apple badge or logo,
 test("download.js tells an iPhone, an Android phone and a tablet apart, and leaves computers as they were", () => {
   const nav = (userAgent, extra) => Object.assign({ userAgent, maxTouchPoints: 0 }, extra);
   assert.equal(download.detectPlatform(nav(UA.iphone, { maxTouchPoints: 5 })), "iphone");
-  assert.equal(download.detectPlatform(nav(UA.ipad, { maxTouchPoints: 5 })), "tablet");
-  assert.equal(download.detectPlatform(nav(UA.ipadDesktop, { maxTouchPoints: 5 })), "tablet");
+  assert.equal(download.detectPlatform(nav(UA.ipad, { maxTouchPoints: 5 })), "iphone");
+  assert.equal(download.detectPlatform(nav(UA.ipadDesktop, { maxTouchPoints: 5 })), "iphone");
   assert.equal(download.detectPlatform(nav(UA.android, { maxTouchPoints: 5 })), "android");
   assert.equal(download.detectPlatform(nav(UA.androidTablet, { maxTouchPoints: 5 })), "tablet");
   assert.equal(download.detectPlatform(nav(UA.windows)), "windows");
@@ -175,8 +175,10 @@ test("the download section says nothing false about phones", () => {
   // Android: there is no app, and the page says exactly that, never "coming soon".
   assert.doesNotMatch(index, /android[^<]{0,80}(coming|soon|on the way|play store)/i);
   assert.match(index, /There is no Android app\./);
-  // The iPhone app targets iPhone only (TARGETED_DEVICE_FAMILY = 1): no iPad claim anywhere.
-  for (const page of LANDING) assert.doesNotMatch(read(page).replace(/<!--[\s\S]*?-->/g, ""), /\biPad\b/, page);
+  // iPad and iOS 16.4 since 2.875.8 (Apple's own "minimum OS version"): the old
+  // "iOS 15" is gone from every page that is not history.
+  assert.match(index, /iPhone and iPad on iOS 16\.4 or newer/);
+  for (const page of LANDING.concat("i/index.html")) assert.doesNotMatch(read(page), /iOS 15/, page);
   // The iPhone card comes before the Windows warning and the platform picker.
   const dl = index.slice(index.indexOf('id="download"'));
   assert.ok(dl.indexOf('class="dl-iphone') < dl.indexOf('class="dl-why'));
@@ -213,22 +215,22 @@ test("the iPhone section shows real iPhone captures, each with its size and true
   assert.match(index, /<a href="#iphone">iPhone<\/a>/);
 });
 
-test("the release list keeps the iPhone's 2.331.0 apart from the desktop's version", () => {
+test("the release list keeps the iPhone's releases apart from the desktop's version", () => {
   const sandbox = { window: {} };
   vm.runInNewContext(read("updates/updates-data.js"), sandbox);
   const all = sandbox.window.MAKULLVENY_UPDATES;
   const first = all.find((e) => e.platform === "iphone");
-  assert.equal(first.version, "2.331.0");
-  assert.equal(first.date, "2026-11-19");
+  assert.equal(first.version, "2.875.8");
+  assert.equal(first.date, "2027-01-01");
   assert.equal(first.platform, "iphone");
   assert.ok(first.highlights.length >= 3);
   assert.ok(first.links.some((l) => l.href === STORE));
   // Newest first, by date.
   for (let i = 1; i < all.length; i += 1) assert.ok(all[i - 1].date >= all[i].date, `${all[i - 1].version} before ${all[i].version}`);
-  // The newest desktop release is 2.875.8 (2026-12-31), and only the iPhone entry carries a platform.
+  // The newest desktop release is 2.875.8 (2026-12-31), and only the iPhone entries carry a platform.
   const desktop = all.filter((e) => e.platform !== "iphone");
   assert.equal(desktop[0].version, "2.875.8");
-  assert.equal(JSON.stringify(all.filter((e) => e.platform).map((e) => e.platform)), JSON.stringify(["iphone"]));
+  assert.equal(JSON.stringify(all.filter((e) => e.platform).map((e) => e.platform)), JSON.stringify(["iphone", "iphone"]));
   // The pages print the desktop version as the latest one, never the iPhone's.
   assert.match(read("site.js"), /platform !== "iphone"/);
   assert.match(read("updates/updates.js"), /platform !== "iphone"/);

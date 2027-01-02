@@ -89,8 +89,8 @@ and nothing fetched from Apple, Safari's `apple-itunes-app` banner on every
 page a student lands on, `download.js` telling an iPhone, an Android phone and
 a tablet apart (an iPhone's hero button becomes the App Store button; only the
 right note shows; a computer is unchanged), no "desktop software" line and no
-Android or iPad promise, the six iPhone captures with their size and alt text,
-and the release list keeping the iPhone's 2.331.0 apart from the desktop's
+Android promise, the six iPhone captures with their size and alt text,
+and the release list keeping the iPhone's releases apart from the desktop's
 2.328.4 (the pages print the desktop version as the latest).
 
 ### `invite-page.test.js` — a friend's invite (`i/`)

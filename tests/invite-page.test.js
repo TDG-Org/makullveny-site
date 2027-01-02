@@ -84,7 +84,7 @@ test("honest: no bench, no code box promised; the ONE gift line names no numbers
   var words = visible.replace(gift[0], "") + fs.readFileSync(path.join(ROOT, "i", "invite.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(words.replace(/getElementById\("gift"\)/g, ""), /bench|gift|reward|free coins|diamond|\d,?\d{3} coins/i);
   assert.doesNotMatch(words, /Have an invite code|enter (the|this) code|paste (the|this) code|use (the|this) code/i);
-  assert.doesNotMatch(words, /\bAndroid\b|\biPad\b/);
+  assert.doesNotMatch(words, /\bAndroid\b/);
 });
 
 /* font-src 'self' since 2026-12-21: the shared small.css brings the site's own

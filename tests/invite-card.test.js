@@ -32,11 +32,11 @@ function fakeDoc(ids) {
   };
 }
 
-test("the one door: the App Store on an iPhone, the computer's download, 'for your computer' on Android and a tablet", function () {
+test("the one door: the App Store on an iPhone or iPad, the computer's download, 'for your computer' on Android", function () {
   assert.equal(C.doorFor("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)").href, "https://apps.apple.com/app/id6822058954");
   assert.deepEqual(C.doorFor("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"), { kind: "computer", href: "../#download", words: "Download Makullveny" });
   assert.equal(C.doorFor("Mozilla/5.0 (Linux; Android 14) Mobile").words, "Get it for your computer");
-  assert.equal(C.doorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5).kind, "other", "iPadOS asks for the desktop site");
+  assert.equal(C.doorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5).kind, "iphone", "iPadOS asks for the desktop site");
 });
 
 test("nothing the server sends is trusted as is", function () {

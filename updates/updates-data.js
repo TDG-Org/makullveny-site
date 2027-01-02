@@ -12,6 +12,22 @@
 */
 window.MAKULLVENY_UPDATES = [
   {
+    // The iPhone and iPad release of 2026-12-31's build, live on the App Store
+    // on 2027-01-01. Its words are the App Store's own "What's New".
+    version: "2.875.8",
+    date: "2027-01-01",
+    platform: "iphone",
+    highlights: [
+      "Made for iPad too: every page uses the whole screen. For iOS and iPadOS 16.4 and newer.",
+      "Study Guides: add your notes and your pet makes short lessons, flashcards and a quiz. Your first one is free.",
+      "Ask your pet about your classes, and let it add an assignment or a reminder for you (Lantern).",
+      "Left a team Lock In? Home, Friends and the Lock In screen each show the way back in.",
+      "Big Teams: a leader can bring a whole club or group onto one team with one code.",
+      "Invite with a guest link: someone without the app can join your team's Lock In from a browser."
+    ],
+    links: [{ label: "Get it on the App Store", href: "https://apps.apple.com/app/id6822058954" }]
+  },
+  {
     // The desktop release of 2026-12-31 (GitHub releases, v2.875.8). Its words
     // are the app's own What's New for that build ("Meet your AI study pet",
     // src/whatsNewContent.js 2.766.0), the part about the iPhone left out.

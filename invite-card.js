@@ -47,8 +47,11 @@
   /* The one download door for this device (room/room.js appDoorFor). */
   function doorFor(userAgent, touchPoints) {
     var ua = String(userAgent || "").toLowerCase();
-    if (/iphone|ipod/.test(ua)) return { kind: "iphone", href: APP_STORE_URL, words: "Download on the App Store" };
-    if (/ipad|android/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) {
+    /* iPad has the same App Store app since 2.875.8; iPadOS says "Macintosh", with a touch screen. */
+    if (/iphone|ipod|ipad/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) {
+      return { kind: "iphone", href: APP_STORE_URL, words: "Download on the App Store" };
+    }
+    if (/android/.test(ua)) {
       return { kind: "other", href: DOWNLOAD_URL, words: "Get it for your computer" };
     }
     return { kind: "computer", href: DOWNLOAD_URL, words: "Download Makullveny" };

@@ -46,12 +46,12 @@
   }
   var APP_STORE_URL = "https://apps.apple.com/app/id6822058954";
   var DOWNLOAD_URL = "../#download";
-  /* No app yet: the App Store on an iPhone, the download on a computer, and
-     the site's own note on an Android phone or a tablet (as room/room.js). */
+  /* No app yet: the App Store on an iPhone or iPad, the download on a computer, and
+     the site's own note on an Android phone or tablet (as room/room.js). */
   function getApp(userAgent, touchPoints) {
     var ua = String(userAgent || "").toLowerCase();
-    if (/iphone|ipod/.test(ua)) return { href: APP_STORE_URL, words: "Get it on the App Store" };
-    if (/ipad|android/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) return { href: DOWNLOAD_URL, words: "Get it for your computer" };
+    if (/iphone|ipod|ipad/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) return { href: APP_STORE_URL, words: "Get it on the App Store" };
+    if (/android/.test(ua)) return { href: DOWNLOAD_URL, words: "Get it for your computer" };
     return { href: DOWNLOAD_URL, words: "Download it free" };
   }
   function deepLink(token) {

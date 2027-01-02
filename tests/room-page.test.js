@@ -463,15 +463,15 @@ test("Spanish: a Spanish browser reads the door, the room and the end in Spanish
   });
 });
 
-test("the one door out: the App Store on an iPhone, the download on a computer, 'for your computer' on Android and a tablet", function () {
+test("the one door out: the App Store on an iPhone or iPad, the download on a computer, 'for your computer' on Android", function () {
   var iphone = R.appDoorFor("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148");
   assert.deepEqual(iphone, { kind: "iphone", href: R.APP_STORE_URL, words: "Get it on the App Store" });
   assert.equal(R.APP_STORE_URL, "https://apps.apple.com/app/id6822058954");
   var mac = R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131 Safari/537.36");
   assert.deepEqual(mac, { kind: "computer", href: "../#download", words: "Download Makullveny" });
   assert.deepEqual(R.appDoorFor("Mozilla/5.0 (Linux; Android 14) Mobile"), { kind: "other", href: "../#download", words: "Get it for your computer" });
-  assert.equal(R.appDoorFor("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)").kind, "other");
-  assert.equal(R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", 5).kind, "other", "iPadOS asks for the desktop site");
+  assert.equal(R.appDoorFor("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)").kind, "iphone");
+  assert.equal(R.appDoorFor("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", 5).kind, "iphone", "iPadOS asks for the desktop site");
   assert.equal(R.appDoorFor("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").kind, "computer");
   assert.ok(/id="download"/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")), "the download section exists");
 });
@@ -787,7 +787,7 @@ test("when the session ends: 'You locked in N minutes with <team>' and ONE butto
   assert.match(words(view.root), /You locked in 25 minutes with Night Owls\. \uD83C\uDF89/);
   assert.match(words(view.root), /That session is over\./, "the timer ran out: nobody is named for ending it");
   assert.equal(words(one(view.root, "rm-offer-head")), "Start your own Lock In");
-  assert.equal(words(one(view.root, "rm-offer-sub")), "Free on iPhone. Your own timer, your own friends.");
+  assert.equal(words(one(view.root, "rm-offer-sub")), "Free on iPhone and iPad. Your own timer, your own friends.");
   assert.equal(view.storage.data[R.SEAT_KEY], undefined);
   assert.equal(view.storage.data[R.MINE_KEY], undefined, "nothing about this room is kept after it");
   var buttons = byClass(view.root, "rm-btn");

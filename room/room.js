@@ -216,9 +216,9 @@
     "That session is over. Start your own in the app.": "Esa sesión terminó. Empieza la tuya en la app.",
     // The one offer after a room (2026-12-18).
     "Start your own Lock In": "Empieza tu propio Lock In",
-    "Free on iPhone. Your own timer, your own friends.": "Gratis en iPhone. Tu propio temporizador, tus propios amigos.",
+    "Free on iPhone and iPad. Your own timer, your own friends.": "Gratis en iPhone y iPad. Tu propio temporizador, tus propios amigos.",
     "Free for Mac, Windows and Linux.": "Gratis para Mac, Windows y Linux.",
-    "It runs on iPhone and on computers.": "Funciona en iPhone y en computadoras.",
+    "It runs on iPhone, iPad and computers.": "Funciona en iPhone, iPad y computadoras.",
     "Get it for your computer": "Descárgala en tu computadora",
     "Maybe later": "Quizás después",
     "Okay. Good work today.": "Vale. Buen trabajo hoy.",
@@ -289,16 +289,19 @@
     return out;
   }
 
-  /* The one door out to the app: the App Store on an iPhone (the app is
-     iPhone-only: TARGETED_DEVICE_FAMILY = 1, as ../download.js says), the
-     download on a computer. An Android phone or a tablet (2026-12-18) is
+  /* The one door out to the app: the App Store on an iPhone or an iPad
+     (one app since 2.875.8, as ../download.js says), the
+     download on a computer. An Android phone or tablet (2026-12-18) is
      "Get it for your computer", as the site's own hero says to it: the
      download section holds the one note written for it. ../#download lands
      ON the right button (../download.js landOnDownload). */
   function appDoorFor(userAgent, touchPoints) {
     var ua = String(userAgent || "").toLowerCase();
-    if (/iphone|ipod/.test(ua)) return { kind: "iphone", href: APP_STORE_URL, words: "Get it on the App Store" };
-    if (/ipad|android/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) {
+    /* iPad has the same App Store app since 2.875.8; iPadOS says "Macintosh", with a touch screen. */
+    if (/iphone|ipod|ipad/.test(ua) || (/macintosh/.test(ua) && Number(touchPoints) > 1)) {
+      return { kind: "iphone", href: APP_STORE_URL, words: "Get it on the App Store" };
+    }
+    if (/android/.test(ua)) {
       return { kind: "other", href: DOWNLOAD_URL, words: "Get it for your computer" };
     }
     return { kind: "computer", href: DOWNLOAD_URL, words: "Download Makullveny" };
@@ -306,9 +309,9 @@
 
   /* The small line under the offer's door, by the door's kind. */
   var OFFER_SUB = {
-    iphone: "Free on iPhone. Your own timer, your own friends.",
+    iphone: "Free on iPhone and iPad. Your own timer, your own friends.",
     computer: "Free for Mac, Windows and Linux.",
-    other: "It runs on iPhone and on computers."
+    other: "It runs on iPhone, iPad and computers."
   };
 
   /* An iPhone or an iPad: the only places "Open in the Makullveny app" is
