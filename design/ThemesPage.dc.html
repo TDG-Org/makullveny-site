@@ -158,9 +158,12 @@
       -webkit-tap-highlight-color:transparent; }
     .w input { position:absolute; top:0; left:0; width:1px; height:1px; margin:0; opacity:0; }
     /* each room is a little arched window into its own painting */
-    .pane { flex:none; width:36px; aspect-ratio:144/172; border-radius:46% 46% 6px 6px / 38% 38% 6px 6px;
+    .pane { position:relative; flex:none; width:42px; aspect-ratio:144/172; border-radius:46% 46% 6px 6px / 38% 38% 6px 6px;
       background:url(./windows.webp) no-repeat; background-size:1700% 100%; background-position:calc(var(--i) * 6.25%) 0;
       box-shadow:0 0 0 1px rgba(255,236,203,.2), 0 6px 14px rgba(0,0,0,.38); transition:transform .18s var(--ease); }
+    /* on the glass, the app's own painted icon for that room (make-theme-icons.mjs) */
+    .pane::after { content:""; position:absolute; left:50%; top:54%; width:72%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:26%;
+      background:url(./icons.webp) no-repeat; background-size:1700% 100%; background-position:calc(var(--i) * 6.25%) 0; box-shadow:0 2px 7px rgba(0,0,0,.55); }
     .w-name { min-width:0; font:600 12.5px/1.28 var(--ui); color:rgba(247,234,214,.74); }
     .w:hover { background:rgba(255,240,214,.07); }
     .w:hover .pane { transform:translateY(-2px); }
@@ -227,19 +230,17 @@
     .win { border-radius:14px; overflow:hidden; background:#181109; cursor:zoom-in;
       box-shadow:0 0 0 1px rgba(255,236,203,.15), 0 18px 40px rgba(0,0,0,.45); }
     .win img { display:block; width:100%; }
-    .shot img { aspect-ratio:1280/809; object-fit:cover; }
+    .shot img { height:auto; aspect-ratio:1600/1011; }
     .plate { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:24px; row-gap:6px; align-items:baseline; margin-top:22px; }
     .plate h2 { font-size:32px; line-height:1.12; }
     .price { font:700 14px/1.4 var(--ui); color:var(--a); }
     .line { grid-column:1 / -1; min-height:3.32em; font:400 15.5px/1.66 var(--ui); color:rgba(247,234,214,.8); max-width:68ch; }
-    .views, .aside { --vh:clamp(62px, 9vw, 112px); margin-top:20px; min-height:calc(var(--vh) + 24px); }
-    .views { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; }
+    .views { margin-top:20px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px; }
     .views figure { margin:0; min-width:0; }
     .views .win { border-radius:9px; box-shadow:0 0 0 1px rgba(255,236,203,.14), 0 10px 22px rgba(0,0,0,.38); transition:transform .18s var(--ease); }
     .views .win:hover { transform:translateY(-3px); }
-    .views img { height:var(--vh); object-fit:cover; object-position:top left; }
+    .views img { height:auto; aspect-ratio:1100/695; }
     .views figcaption { margin-top:8px; font:600 12px/1.3 var(--ui); color:var(--muted); }
-    .aside { font:400 17px/1.66 var(--display); color:rgba(247,234,214,.82); max-width:54ch; }
 
     /* ══ WHAT THEY COST, AND THE DOOR ═════════════════════════════════════ */
     .cost { border-top:1px solid var(--line-soft); background:rgba(12,9,7,.5); padding:76px 0 84px; }
@@ -277,32 +278,32 @@
       font:600 12px/1 var(--ui); letter-spacing:.12em; text-transform:uppercase; color:rgba(200,177,137,.7); }
 
     @media (max-width:1180px) { .house { grid-template-columns:304px minmax(0,1fr); column-gap:28px; }
-      .intro h1 { font-size:30px; } .w { gap:8px; } .pane { width:30px; } .w-name { font-size:12px; } }
+      .intro h1 { font-size:30px; } .w { gap:8px; } .pane { width:38px; } .w-name { font-size:12px; } }
 
-    /* Narrow: the words, then the windows in one row you can swipe, then the
-       room right under them, so a tap changes something you can see. */
+    /* Narrow: the words, then every window at once, then the room right under
+       them, so a tap changes something you can see and nothing is hidden. */
     @media (max-width:980px) {
       .house { display:block; padding:18px 0 64px; }
       .intro h1 { font-size:34px; }
-      .shelf { flex-direction:row; gap:22px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none;
-        margin:22px calc(-1 * var(--gut)) 18px; padding:2px var(--gut) 6px; scroll-padding-inline:var(--gut); }
-      .shelf::-webkit-scrollbar { display:none; }
+      .shelf { flex-direction:row; flex-wrap:wrap; gap:14px 22px; margin:22px 0 18px; }
       .bundle { flex:none; }
-      /* each bundle's name stays in view while its windows are swiped past */
-      .bundle-name { position:sticky; left:0; width:max-content; max-width:100%; white-space:nowrap; overflow:hidden; margin-bottom:9px; }
+      .bundle-name { margin-bottom:9px; }
       .windows { display:flex; gap:4px; }
-      .w { flex-direction:column; gap:7px; width:72px; padding:6px 2px 5px; text-align:center; scroll-snap-align:start; }
+      .w { flex-direction:column; gap:7px; width:72px; padding:6px 2px 5px; text-align:center; }
       .pane { width:54px; }
       .w-name { font-size:11px; }
       .cost-grid { grid-template-columns:minmax(0,1fr); gap:44px; }
     }
-    /* room for every window: they wrap, so no bundle hides past the right edge from a mouse */
-    @media (min-width:601px) and (max-width:980px) {
-      .shelf { flex-wrap:wrap; overflow:visible; row-gap:14px; margin:22px 0 18px; padding:0; }
+    /* A phone: one row for each bundle, seven to a row, icons alone. The name of
+       the room stands big under its picture, and a screen reader still hears it. */
+    @media (max-width:600px) {
+      .shelf { display:grid; gap:12px; margin:18px 0 16px; }
+      .bundle-name { margin-bottom:6px; }
+      .windows { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; }
+      .w { width:auto; padding:4px 1px; }
+      .pane { width:min(100%, 48px); }
+      .w-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     }
-    /* the narrowest phones: slimmer windows, so the next bundle shows there is more to swipe */
-    @media (max-width:359px) { .shelf { gap:16px; } .windows { gap:2px; } .w { width:64px; padding-inline:0; } .pane { width:48px; }
-      .w-name { font-size:10.5px; } }
     @media (max-width:560px) {
       .plate { display:block; margin-top:16px; }
       .plate h2 { font-size:27px; }
@@ -310,8 +311,7 @@
       .line { margin-top:8px; font-size:15px; }
       .views { gap:8px; }
       .views figcaption { font-size:11px; }
-      .aside { font-size:16px; min-height:0; }
-      .cost { padding:56px 0 64px; }
+        .cost { padding:56px 0 64px; }
       .cost h2 { font-size:29px; }
       .prices div { grid-template-columns:minmax(0,1fr); row-gap:8px; }
       .prices dt { grid-row:auto; }
@@ -417,11 +417,11 @@
           </label>
           <label class="w" for="r13" style="--i:12;--a:#66c6de">
             <input type="radio" name="room" id="r13" value="abyssal-aquarium" autocomplete="off">
-            <span class="pane" aria-hidden="true"></span><span class="w-name">Abyssal Aquarium</span>
+            <span class="pane" aria-hidden="true"></span><span class="w-name">Deep Blue Aquarium</span>
           </label>
           <label class="w" for="r14" style="--i:13;--a:#e3be6b">
             <input type="radio" name="room" id="r14" value="gilded-arcana" autocomplete="off">
-            <span class="pane" aria-hidden="true"></span><span class="w-name">Gilded Arcana</span>
+            <span class="pane" aria-hidden="true"></span><span class="w-name">Gilded Archive</span>
           </label>
           <label class="w" for="r15" style="--i:14;--a:#a5b8e8">
             <input type="radio" name="room" id="r15" value="skyline-loft" autocomplete="off">
@@ -441,135 +441,157 @@
 
     <div class="stage">
         <article class="panel p1" style="--a:#a9d4e6" aria-labelledby="h1">
-          <div class="win shot"><img src="t-snow-cabin-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Snow Cabin theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-snow-cabin-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Snow Cabin theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h1">Snow Cabin</h2><p class="price">Free with the app</p><p class="line">The cabin at first light: cool blues, bright paper, quiet.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="t-snow-cabin-lib.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="t-snow-cabin-work.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="t-snow-cabin-cards.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="A card box of study cards in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Card box</figcaption></figure>
+            <figure><div class="win"><img src="t-snow-cabin-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-snow-cabin-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-snow-cabin-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Snow Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p2" style="--a:#eaa766" aria-labelledby="h2">
-          <div class="win shot"><img src="t-cozy-cabin-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Cozy Cabin theme" width="1280" height="809" fetchpriority="high" decoding="async"></div>
+          <div class="win shot"><img src="t-cozy-cabin-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Cozy Cabin theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" fetchpriority="high" decoding="async"></div>
           <div class="plate"><h2 id="h2">Cozy Cabin</h2><p class="price">Free with the app</p><p class="line">Firelight, walnut and a window full of snow. The room the app opens in.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="t-cozy-cabin-lib.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="t-cozy-cabin-work.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="t-cozy-cabin-cards.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="A card box of study cards in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Card box</figcaption></figure>
+            <figure><div class="win"><img src="t-cozy-cabin-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-cozy-cabin-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-cozy-cabin-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Cozy Cabin theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p3" style="--a:#93c2d4" aria-labelledby="h3">
-          <div class="win shot"><img src="t-rainy-cafe-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Rainy Cafe theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-rainy-cafe-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Rainy Cafe theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h3">Rainy Cafe</h2><p class="price">Free with the app</p><p class="line">Overcast blue-grey, and a window you can almost hear.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="t-rainy-cafe-lib.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="t-rainy-cafe-work.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="t-rainy-cafe-cards.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="A card box of study cards in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Card box</figcaption></figure>
+            <figure><div class="win"><img src="t-rainy-cafe-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-rainy-cafe-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-rainy-cafe-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Rainy Cafe theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p4" style="--a:#a3d0ab" aria-labelledby="h4">
-          <div class="win shot"><img src="t-woodland-library-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Woodland Library theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-woodland-library-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Woodland Library theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h4">Woodland Library</h2><p class="price">Free with the app</p><p class="line">Muted oak and green shade. Built for long reading.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="t-woodland-library-lib.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="t-woodland-library-work.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="t-woodland-library-cards.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="A card box of study cards in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Card box</figcaption></figure>
+            <figure><div class="win"><img src="t-woodland-library-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-woodland-library-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-woodland-library-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Woodland Library theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p5" style="--a:#4dff8a" aria-labelledby="h5">
-          <div class="win shot"><img src="t-terminal-hacker-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Neon Terminal theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-terminal-hacker-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Neon Terminal theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h5">Neon Terminal</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">High-contrast green on black, and the one theme with accents of its own, in pink and blue.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-terminal-hacker.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Neon Terminal theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-terminal-hacker.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the Neon Terminal theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-terminal-hacker.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Neon Terminal theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-terminal-hacker.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the Neon Terminal theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-terminal-hacker-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Neon Terminal theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-terminal-hacker-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Neon Terminal theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-terminal-hacker-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Neon Terminal theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p6" style="--a:#f2a9c0" aria-labelledby="h6">
-          <div class="win shot"><img src="t-cherry-blossom-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Cherry Blossom theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-cherry-blossom-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Cherry Blossom theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h6">Cherry Blossom</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">Soft pinks, pale paper and a spring window.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-cherry-blossom.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Cherry Blossom theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-cherry-blossom.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the Cherry Blossom theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-cherry-blossom.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Cherry Blossom theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-cherry-blossom.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the Cherry Blossom theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-cherry-blossom-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Cherry Blossom theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-cherry-blossom-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Cherry Blossom theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-cherry-blossom-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Cherry Blossom theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p7" style="--a:#dfb955" aria-labelledby="h7">
-          <div class="win shot"><img src="t-garden-of-eden-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Garden of Eden theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-garden-of-eden-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Garden of Eden theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h7">Garden of Eden</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">Deep leaf green, with warm light coming through the canopy.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-garden-of-eden.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Garden of Eden theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-garden-of-eden.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the Garden of Eden theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-garden-of-eden.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Garden of Eden theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-garden-of-eden.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the Garden of Eden theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-garden-of-eden-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Garden of Eden theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-garden-of-eden-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Garden of Eden theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-garden-of-eden-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Garden of Eden theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p8" style="--a:#f3ab55" aria-labelledby="h8">
-          <div class="win shot"><img src="t-lantern-study-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Lantern Study theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-lantern-study-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Lantern Study theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h8">Lantern Study</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">Amber lanterns and dark timber. The warmest room in the app.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-lantern-study.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Lantern Study theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-lantern-study.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the Lantern Study theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-lantern-study.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Lantern Study theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-lantern-study.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the Lantern Study theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-lantern-study-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Lantern Study theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-lantern-study-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Lantern Study theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-lantern-study-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Lantern Study theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p9" style="--a:#9dbcf2" aria-labelledby="h9">
-          <div class="win shot"><img src="t-moonlit-observatory-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Moonlit Observatory theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-moonlit-observatory-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Moonlit Observatory theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h9">Moonlit Observatory</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">Indigo night, brass instruments and a sky worth looking up at.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-moonlit-observatory.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the Moonlit Observatory theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-moonlit-observatory.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the Moonlit Observatory theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-moonlit-observatory.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the Moonlit Observatory theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-moonlit-observatory.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the Moonlit Observatory theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-moonlit-observatory-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Moonlit Observatory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-moonlit-observatory-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Moonlit Observatory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-moonlit-observatory-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Moonlit Observatory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p10" style="--a:#f2b08c" aria-labelledby="h10">
-          <div class="win shot"><img src="t-on-the-rock-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the On The Rock theme" width="1280" height="809" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-on-the-rock-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the On The Rock theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h10">On The Rock</h2><p class="price">Candle bundle, in the Theme Market</p><p class="line">Sunset coral, granite slate and deep pine, seen from inside a shadowed tent.</p></div>
           <div class="views">
-            <figure><div class="win"><img src="m-library-on-the-rock.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="The Library Desk in the On The Rock theme" width="1120" height="716" loading="lazy" decoding="async"></div><figcaption>Library Desk</figcaption></figure>
-            <figure><div class="win"><img src="m-typing-on-the-rock.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Typing Trials in the On The Rock theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Typing Trials</figcaption></figure>
-            <figure><div class="win"><img src="m-workshop-on-the-rock.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="File Workshop in the On The Rock theme" width="1120" height="748" loading="lazy" decoding="async"></div><figcaption>File Workshop</figcaption></figure>
-            <figure><div class="win"><img src="m-flashcards-on-the-rock.jpg" sizes="(max-width: 980px) 30vw, 190px" alt="Flashcards in the On The Rock theme" width="1120" height="862" loading="lazy" decoding="async"></div><figcaption>Flashcards</figcaption></figure>
+            <figure><div class="win"><img src="t-on-the-rock-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the On The Rock theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-on-the-rock-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the On The Rock theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-on-the-rock-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the On The Rock theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
           </div>
         </article>
         <article class="panel p11" style="--a:#ee8d9c" aria-labelledby="h11">
-          <div class="win shot"><img src="ti-crimson-atelier-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Crimson Atelier illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-crimson-atelier-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Crimson Atelier theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h11">Crimson Atelier</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">A painter's studio after hours: deep red walls, canvas stacked against the wainscot, and one lamp doing all the work.</p></div>
-          <p class="aside">Painted art rather than a tint, with its own paper and ink for the Library Desk, and every panel re-toned so text stays readable.</p>
+          <div class="views">
+            <figure><div class="win"><img src="t-crimson-atelier-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Crimson Atelier theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-crimson-atelier-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Crimson Atelier theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-crimson-atelier-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Crimson Atelier theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p12" style="--a:#ece5d4" aria-labelledby="h12">
-          <div class="win shot"><img src="ti-ink-and-ivory-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Ink and Ivory illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-ink-and-ivory-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Ink &amp; Ivory theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h12">Ink &amp; Ivory</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">The quietest room in the collection. Marble, bone paper and a single black line, for the days when any colour at all is too much.</p></div>
-          <p class="aside">The only near-monochrome room in the app. High contrast without going harsh, and it reads well in daylight.</p>
+          <div class="views">
+            <figure><div class="win"><img src="t-ink-and-ivory-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Ink &amp; Ivory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-ink-and-ivory-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Ink &amp; Ivory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-ink-and-ivory-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Ink &amp; Ivory theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p13" style="--a:#66c6de" aria-labelledby="h13">
-          <div class="win shot"><img src="ti-abyssal-aquarium-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Abyssal Aquarium illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
-          <div class="plate"><h2 id="h13">Abyssal Aquarium</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">A gallery below the waterline. Cold blue light, glass, and something large moving slowly on the other side of it.</p></div>
-          <p class="aside">Very low glare for late-night work, with the paper tinted to match the water.</p>
+          <div class="win shot"><img src="t-abyssal-aquarium-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Deep Blue Aquarium theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
+          <div class="plate"><h2 id="h13">Deep Blue Aquarium</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">A gallery below the waterline. Cold blue light, glass, and something large moving slowly on the other side of it.</p></div>
+          <div class="views">
+            <figure><div class="win"><img src="t-abyssal-aquarium-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Deep Blue Aquarium theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-abyssal-aquarium-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Deep Blue Aquarium theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-abyssal-aquarium-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Deep Blue Aquarium theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p14" style="--a:#e3be6b" aria-labelledby="h14">
-          <div class="win shot"><img src="ti-gilded-arcana-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Gilded Arcana illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
-          <div class="plate"><h2 id="h14">Gilded Arcana</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">Gold leaf, velvet and a card table. The most ornamented room in the app, and the one that most rewards a big window.</p></div>
-          <p class="aside">The warmest gold accent in the catalogue and deep, saturated panels. It pairs with the card-box shelves.</p>
+          <div class="win shot"><img src="t-gilded-arcana-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Gilded Archive theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
+          <div class="plate"><h2 id="h14">Gilded Archive</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">Gold leaf, velvet and a card table. The most ornamented room in the app, and the one that most rewards a big window.</p></div>
+          <div class="views">
+            <figure><div class="win"><img src="t-gilded-arcana-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Gilded Archive theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-gilded-arcana-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Gilded Archive theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-gilded-arcana-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Gilded Archive theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p15" style="--a:#a5b8e8" aria-labelledby="h15">
-          <div class="win shot"><img src="ti-skyline-loft-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Skyline Loft illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-skyline-loft-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Skyline Loft theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h15">Skyline Loft</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">A top-floor apartment at blue hour, with the city doing the lighting. The only room in the collection with a view.</p></div>
-          <p class="aside">Cool blue with warm window lights, and quiet chrome so the view stays the subject.</p>
+          <div class="views">
+            <figure><div class="win"><img src="t-skyline-loft-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Skyline Loft theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-skyline-loft-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Skyline Loft theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-skyline-loft-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Skyline Loft theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p16" style="--a:#f5bcd8" aria-labelledby="h16">
-          <div class="win shot"><img src="ti-cotton-candy-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Cotton Candy illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-cotton-candy-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Cotton Candy theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h16">Cotton Candy</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">The softest palette in the whole catalogue: pale pinks and blues at very low contrast, for anyone who finds dark rooms tiring after an hour.</p></div>
-          <p class="aside">Light paper, dark ink and no glare. It reads well in a bright room.</p>
+          <div class="views">
+            <figure><div class="win"><img src="t-cotton-candy-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Cotton Candy theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-cotton-candy-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Cotton Candy theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-cotton-candy-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Cotton Candy theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
         <article class="panel p17" style="--a:#9adfca" aria-labelledby="h17">
-          <div class="win shot"><img src="ti-aurora-glasshouse-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="The Makullveny dashboard in the Aurora Glasshouse illustrated theme" width="1500" height="958" loading="lazy" decoding="async"></div>
+          <div class="win shot"><img src="t-aurora-glasshouse-dash.jpg" sizes="(max-width: 980px) 94vw, 780px" alt="Home in the Aurora Glasshouse theme: the day's classes, Problem set 4 ready to Lock In, and the focus timer" width="1600" height="1011" loading="lazy" decoding="async"></div>
           <div class="plate"><h2 id="h17">Aurora Glasshouse</h2><p class="price">$2.99, or all seven for $12.99</p><p class="line">A greenhouse under northern lights. Cool greens and violets over glass.</p></div>
-          <p class="aside">Glass and plants instead of walls, the only green-and-violet room. The warm accent stays where it was, so the buttons still read.</p>
+          <div class="views">
+            <figure><div class="win"><img src="t-aurora-glasshouse-classes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Classes page, six classes each in its own colour, in the Aurora Glasshouse theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Classes</figcaption></figure>
+            <figure><div class="win"><img src="t-aurora-glasshouse-notes.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="A page of chemistry notes beside the bookshelf in the Aurora Glasshouse theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Notes</figcaption></figure>
+            <figure><div class="win"><img src="t-aurora-glasshouse-plan.jpg" sizes="(max-width: 980px) 30vw, 250px" alt="The Plan for the day in Study Hall in the Aurora Glasshouse theme" width="1100" height="695" loading="lazy" decoding="async"></div><figcaption>Plan</figcaption></figure>
+          </div>
         </article>
     </div>
   </main>

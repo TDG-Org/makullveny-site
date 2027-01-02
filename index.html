@@ -258,14 +258,10 @@
       0%   { opacity:.8;  transform:translateX(-50%) scale(1); }
       50%  { opacity:.95; transform:translateX(-50%) scale(1.035); }
       100% { opacity:1;   transform:translateX(-50%) scale(1.06); } }
-    .lamp-rays { position:absolute; top:-180px; left:50%; width:1500px; height:1100px; margin-left:-750px; transform-origin:50% 16%;
-      background:conic-gradient(from 172deg at 50% 16%,
-        transparent 0deg, rgba(233,173,96,.085) 5deg, transparent 11deg,
-        transparent 17deg, rgba(233,173,96,.06) 22deg, transparent 27deg,
-        transparent 33deg, rgba(233,173,96,.075) 38deg, transparent 44deg);
-      filter:blur(16px); animation:rays-a 46s ease-in-out infinite, ray-pulse 9s ease-in-out infinite alternate; }
+    .lamp-rays { position:absolute; top:-230px; left:50%; width:1600px; height:1200px; margin-left:-800px; transform-origin:50% 226px;
+      background:url("./assets/site/at-rays.webp") center / 100% 100% no-repeat; animation:rays-a 46s ease-in-out infinite, ray-pulse 9s ease-in-out infinite alternate; }
     @keyframes rays-a { 0% { transform:rotate(-2.2deg); } 50% { transform:rotate(2.2deg); } 100% { transform:rotate(-2.2deg); } }
-    @keyframes ray-pulse { from { opacity:.55; } to { opacity:1; } }
+    @keyframes ray-pulse { from { opacity:.069; } to { opacity:.125; } }
     .lamp-follow { position:absolute; left:-320px; top:-320px; width:640px; height:640px; pointer-events:none; opacity:.9;
       background:radial-gradient(closest-side, rgba(240,190,120,.16), rgba(213,140,75,.05) 42%, transparent 72%);
       transform:translate3d(50vw, 260px, 0); transition:transform .5s cubic-bezier(.2,.8,.3,1); }
@@ -306,7 +302,7 @@
     .rotator { position:relative; aspect-ratio:2160/1380; background:#100c08; }
     .rot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center;
            transition:opacity .7s ease; }
-    .win-title { display:inline-block; min-width:300px; white-space:nowrap; }
+    .win-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .rot-cap { position:relative; height:74px; margin-top:22px; }
     .rc { position:absolute; inset:0; margin:0; text-align:center;
       font:400 14.5px/1.6 var(--ui); color:rgba(247,234,214,.72);
@@ -845,21 +841,21 @@
     .glade.is-live[data-step="1"] .glade-steps [data-stage="1"], .glade.is-live[data-step="2"] .glade-steps [data-stage="2"],
     .glade.is-live[data-step="3"] .glade-steps [data-stage="3"], .glade.is-live[data-step="4"] .glade-steps [data-stage="4"] {
       opacity:1; transform:none; visibility:visible; transition:opacity .42s ease .14s, transform .55s cubic-bezier(.2,.8,.2,1) .14s, visibility 0s; }
-    .glade.is-live.is-near :is(.glade-world, .glade-home) { will-change:transform; }
+    .glade.is-live :is(.glade-world, .glade-home, .glade-land, .glade-flower) { will-change:transform; }
+    .glade.is-live :is(.glade-lib, .glade-night, .glade-dusk) { will-change:opacity, transform; }
+    .glade.is-live .glade-steps li { will-change:opacity, transform; }
     .glade-lib, .glade-night, .glade-dusk { opacity:0; }
     .glade:not(.is-live) .glade-lib[data-stage="3"] { opacity:1; }
     .glade.is-live .glade-lib { transition:opacity .4s ease .34s; }
     .glade.is-live .glade-lib.is-on { opacity:1; transition:opacity .42s ease; }
     .glade.is-live .is-back .glade-lib { transition:opacity .42s ease .14s; }
     .glade.is-live .is-back .glade-lib.is-on { transition:opacity .14s linear; }
-    .glade.is-live .glade-flower { transform:scale(0); transition:transform .3s ease-in; }
-    .glade.is-live .glade-flower.is-up { transform:none; transition:transform .7s cubic-bezier(.2,.8,.2,1); }
     .glade-dusk { position:absolute; left:0; right:0; bottom:0; height:17%; pointer-events:none; background:linear-gradient(0deg, #0d1322 0%, rgba(13,19,34,.62) 40%, rgba(13,19,34,0) 100%); }
     .glade.is-live .glade-rail { position:absolute; left:0; right:0; bottom:26px; display:flex; width:min(1180px, 100% - 2 * var(--gut)); margin:0 auto; }
     .glade-rail button { position:relative; flex:1; min-height:44px; padding:14px 8px 0 0; border:0; background:none; text-align:left; cursor:pointer;
       font:600 13.5px/1.3 var(--ui); font-variant-numeric:tabular-nums; color:rgba(255,244,222,.66); transition:color .2s ease; }
-    .glade-rail button::before, .glade-rail button::after { content:""; position:absolute; left:0; right:8px; top:6px; height:3px; border-radius:2px; background:rgba(255,244,222,.26); }
-    .glade-rail button::after { background:#f0b765; transform:scaleX(var(--f, 0)); transform-origin:left; }
+    .glade-rail button::before, .glade-rail i { content:""; position:absolute; left:0; right:8px; top:6px; height:3px; border-radius:2px; background:rgba(255,244,222,.26); }
+    .glade-rail i { background:#f0b765; transform:scaleX(0); transform-origin:left; will-change:transform; }
     .glade-rail button:hover, .glade-rail button[aria-current="step"] { color:#fff4de; }
     .glade-rail button:focus-visible { outline:2px solid #f0c88f; outline-offset:3px; border-radius:6px; }
     @media (max-aspect-ratio: 1/1) {
@@ -894,12 +890,11 @@
       .glade .more { display:none; } .glade.is-live .glade-rail { bottom:4px; }
     }
     .lock { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px, 5vw, 84px); align-items:center;
-      padding:clamp(84px, 11vw, 168px) 0 clamp(70px, 8vw, 120px) max(var(--gut), calc((100% - 1180px) / 2)); overflow:clip; scroll-margin-top:40px;
+      padding:clamp(84px, 11vw, 168px) max(var(--gut), calc((100% - 1180px) / 2)) clamp(70px, 8vw, 120px); scroll-margin-top:40px;
       background:linear-gradient(180deg,#0d1322 0%,#111a22 22%,#16211f 62%,#1a2a25 100%); }
     .lock-say p { max-width:33em; margin-top:20px; } .lock-say p + p { margin-top:12px; }
     .lock-say .more { margin-top:14px; }
-    .lock-show { margin-right:-40px; }
-    .lock-film { display:block; width:100%; height:auto; aspect-ratio:6/5; border-radius:18px 0 0 18px; background:#100c08; box-shadow:0 30px 70px -18px rgba(0,0,0,.7); }
+    .lock-film { display:block; width:100%; height:auto; aspect-ratio:6/5; border-radius:18px; background:#100c08; box-shadow:0 30px 70px -18px rgba(0,0,0,.7); }
     .day { padding:clamp(56px, 6vw, 96px) 0 clamp(70px, 9vw, 130px); scroll-margin-top:50px; background:linear-gradient(180deg,#1a2a25 0%,#1d3129 46%,#1b2a22 100%); }
     .day-say { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px clamp(32px, 6vw, 96px); align-items:end; margin-bottom:38px; }
     .day-say .more { margin-top:4px; }
@@ -907,8 +902,8 @@
     .day-show img { display:block; width:100%; height:auto; cursor:zoom-in; }
     .pals { padding:clamp(40px, 5vw, 80px) 0 clamp(80px, 9vw, 140px); scroll-margin-top:50px; background:linear-gradient(180deg,#1b2a22 0%,#221d15 100%); }
     .pals-in { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(36px, 6vw, 96px); align-items:center; }
-    .pals-show { position:relative; aspect-ratio:1/1.06; max-width:470px; width:100%; justify-self:end; overflow:hidden; border-radius:20px; box-shadow:0 34px 76px -22px rgba(0,0,0,.76); }
-    .pals-show img { position:absolute; left:-218%; top:-27%; display:block; width:319%; max-width:none; height:auto; cursor:zoom-in; }
+    .pals-show { position:relative; aspect-ratio:490/616; max-width:430px; width:100%; justify-self:end; overflow:hidden; border-radius:20px; box-shadow:0 34px 76px -22px rgba(0,0,0,.76); }
+    .pals-show img { position:absolute; left:-223.7%; top:-22.9%; display:block; width:326.5%; max-width:none; height:auto; cursor:zoom-in; }
     .pals-say p { max-width:32em; margin-top:18px; } .pals-say p + p { margin-top:12px; } .pals-say .more { margin-top:12px; }
     .iphone.iphone-lite { padding:clamp(56px, 7vw, 104px) 0; background:linear-gradient(180deg,#221d15 0%,#241a11 100%); }
     .iphone.iphone-lite::before { display:none; }
@@ -919,27 +914,21 @@
     .iphone-lite .phones { gap:22px; margin:0; max-width:none; }
     .iphone-lite .phones li, .iphone-lite .phones li:nth-child(even), .iphone-lite .phones li:nth-child(3n+2) { margin-top:0; }
     .iphone-lite .phones figcaption { margin-top:12px; text-align:center; } .iphone-lite .phones figcaption b { margin:0; }
-    @media (max-width:1040px) {
-      .iphone-lite .phones { grid-template-columns:repeat(6, 190px); overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity;
-        padding:6px var(--gut) 40px; margin:0 calc(-1 * var(--gut)); scroll-padding:0 var(--gut); scrollbar-width:none; }
-      .iphone-lite .phones::-webkit-scrollbar { display:none; }
-      .iphone-lite .phones li { scroll-snap-align:start; }
-    }
-    @media (max-width:560px) { .iphone-lite .phones { grid-template-columns:repeat(6, 58vw); gap:16px; } }
+    @media (max-width:1040px) { .iphone-lite .phones { gap:14px; } }
+    @media (max-width:860px) { .iphone-lite .phones { grid-template-columns:repeat(3,minmax(0,200px)); justify-content:space-between; gap:28px 20px; } }
+    @media (max-width:560px) { .iphone-lite .phones { gap:20px 12px; } .iphone-lite .phone { padding:4px; border-radius:20px; } .iphone-lite .phone img { border-radius:16px; } }
     .truths { position:relative; padding:clamp(64px, 8vw, 120px) 0 clamp(72px, 9vw, 132px); scroll-margin-top:50px; background:linear-gradient(180deg,#241a11 0%,#2b1b0e 100%); }
     .truths-big { max-width:31em; margin-top:22px; font:400 clamp(20px, 2.1vw, 27px)/1.5 var(--display); color:rgba(255,244,222,.9); text-wrap:pretty; }
     .price-line { max-width:44em; margin-top:26px; font:400 16px/1.7 var(--ui); color:rgba(247,234,214,.74); }
     .price-line .more { display:inline; }
     @media (max-width:860px) {
-      .lock { grid-template-columns:minmax(0,1fr); padding-right:var(--gut); }
-      .lock-show { margin:0 calc(-1 * var(--gut)) 0 0; }
+      .lock { grid-template-columns:minmax(0,1fr); }
       .day-say { grid-template-columns:minmax(0,1fr); }
       .lock p, .day p, .pals p { font-size:16.5px; }
     }
     @media (max-width:640px) {
-      .day-show { margin:0 calc(-1 * var(--gut)); border-radius:0; }
-      .day-show { aspect-ratio:1/.94; position:relative; }
-      .day-show img { position:absolute; left:-13.5%; top:-31%; width:200%; max-width:none; }
+      .day-show { aspect-ratio:892/630; position:relative; border-radius:16px; }
+      .day-show img { position:absolute; left:-27.9%; top:-97.3%; width:224.2%; max-width:none; }
       .iphone-top { margin-bottom:28px; }
       .lock-film, .day-show, .pals-show { box-shadow:0 18px 38px -18px rgba(0,0,0,.7); }
       section.pals[id] { scroll-margin-top:48px; }
@@ -1033,7 +1022,7 @@
 
     <div class="hero-grid">
     <div class="hero-inner">
-      <span class="badge rv" style="--d:.05s"><i></i><span>Free forever · Account optional</span></span>
+      <span class="badge rv" style="--d:.05s"><i></i><span>Free · Account optional</span></span>
       <!-- THE SENTENCE (agreed with the owner 2026-12-18, docs/decisions/primary-direction/
            2026-12-18-where-we-stand-and-the-simple-story.md, E2): the world first, then
            friends. It is the one headline: site.js no longer swaps in another line. -->
@@ -1143,13 +1132,13 @@
         </div>
         <div class="glade-flowers">
           <img class="glade-flower" data-at="0" style="--x:50.5%;--y:84.5%;--tx:27%;--ty:81.8%" src="./assets/site/selah/flower-hearth-clover.webp" alt="" width="240" height="164" loading="lazy" decoding="async">
-          <img class="glade-flower" data-at="0.15" style="--x:55%;--y:87.8%;--tx:37%;--ty:84.5%" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.36" style="--x:60.5%;--y:89.3%;--tx:47%;--ty:86.2%" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.45" style="--x:67.5%;--y:89.5%;--tx:58%;--ty:85.8%" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.53" style="--x:74%;--y:88.5%;--tx:68%;--ty:83.8%" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.27" style="--x:79.5%;--y:86%;--tx:77%;--ty:80.8%" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.6" style="--x:46%;--y:87.5%;--tx:29%;--ty:88.2%" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="240" height="164" decoding="async">
-          <img class="glade-flower" data-at="0.66" style="--x:86%;--y:84.5%;--tx:72%;--ty:88.5%" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.13" style="--x:55%;--y:87.8%;--tx:37%;--ty:84.5%" data-src="./assets/site/selah/flower-stargazer-lily.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.32" style="--x:60.5%;--y:89.3%;--tx:47%;--ty:86.2%" data-src="./assets/site/selah/flower-inkwell-rose.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.4" style="--x:67.5%;--y:89.5%;--tx:58%;--ty:85.8%" data-src="./assets/site/selah/flower-cotton-puff.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.47" style="--x:74%;--y:88.5%;--tx:68%;--ty:83.8%" data-src="./assets/site/selah/flower-umbrella-iris.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.23" style="--x:79.5%;--y:86%;--tx:77%;--ty:80.8%" data-src="./assets/site/selah/flower-blossom-bell.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.53" style="--x:46%;--y:87.5%;--tx:29%;--ty:88.2%" data-src="./assets/site/selah/flower-aurora-tulip.webp" alt="" width="240" height="164" decoding="async">
+          <img class="glade-flower" data-at="0.58" style="--x:86%;--y:84.5%;--tx:72%;--ty:88.5%" data-src="./assets/site/selah/flower-eden-heartbloom.webp" alt="" width="240" height="164" decoding="async">
         </div>
         <picture><source media="(max-aspect-ratio: 1/1)" data-srcset="./assets/site/selah/tall-night.webp"><img class="glade-land glade-night" data-src="./assets/site/selah/wide-night.webp" alt="" width="1920" height="1080" decoding="async"></picture>
       </div>
@@ -1165,10 +1154,10 @@
         <a class="more" href="./features/#selah">See everything Selah grows</a>
       </div>
       <div class="glade-rail" role="group" aria-label="Jump to a stage">
-        <button type="button" data-grow-to="1"><span>Start</span></button>
-        <button type="button" data-grow-to="2"><span>3 hours</span></button>
-        <button type="button" data-grow-to="3"><span>20 hours</span></button>
-        <button type="button" data-grow-to="4"><span>Beyond</span></button>
+        <button type="button" data-grow-to="1"><i aria-hidden="true"></i><span>Start</span></button>
+        <button type="button" data-grow-to="2"><i aria-hidden="true"></i><span>3 hours</span></button>
+        <button type="button" data-grow-to="3"><i aria-hidden="true"></i><span>20 hours</span></button>
+        <button type="button" data-grow-to="4"><i aria-hidden="true"></i><span>Beyond</span></button>
       </div>
     </div>
       </section>
@@ -1194,7 +1183,7 @@
           <a class="more" href="./features/#plan">How your day gets planned</a>
         </div>
       </div>
-      <div class="day-show opens"><img srcset="./assets/site/r/daily-plan-480.webp 480w, ./assets/site/r/daily-plan-800.webp 800w, ./assets/site/r/daily-plan-1200.webp 1200w, ./assets/site/r/daily-plan-1600.webp 1600w" src="./assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned, the day's classes in place and Problem set 4 fitted into the 2:25 PM gap with a Lock In button, and beside it Needs you, each assignment planned into a free gap" width="2120" height="1340" sizes="(max-width: 1240px) 94vw, 1180px" loading="lazy" decoding="async"></div>
+      <div class="day-show opens"><img srcset="./assets/site/r/daily-plan-480.webp 480w, ./assets/site/r/daily-plan-800.webp 800w, ./assets/site/r/daily-plan-1200.webp 1200w, ./assets/site/r/daily-plan-1600.webp 1600w" src="./assets/site/daily-plan.jpg" alt="The Plan tab in Study Hall: Sunday with 2 h 40 min planned, the day's classes in place and Problem set 4 fitted into the 2:25 PM gap with a Lock In button, and beside it Needs you, each assignment planned into a free gap" width="2120" height="1340" sizes="(max-width: 640px) 205vw, (max-width: 1240px) 94vw, 1180px" loading="lazy" decoding="async"></div>
     </div>
   </section>
 
@@ -1229,12 +1218,12 @@
         </div>
       </div>
       <ul class="phones">
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-today-480.webp 480w, ./assets/site/r/phone-today-660.webp 660w" src="./assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Today</b></figcaption></figure></li>
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-classes-480.webp 480w, ./assets/site/r/phone-classes-660.webp 660w" src="./assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Classes</b></figcaption></figure></li>
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-lockin-480.webp 480w, ./assets/site/r/phone-lockin-660.webp 660w" src="./assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b></figcaption></figure></li>
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-selah-480.webp 480w, ./assets/site/r/phone-selah-660.webp 660w" src="./assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Selah</b></figcaption></figure></li>
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-friends-480.webp 480w, ./assets/site/r/phone-friends-660.webp 660w" src="./assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Friends</b></figcaption></figure></li>
-        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-widgets-480.webp 480w, ./assets/site/r/phone-widgets-660.webp 660w" src="./assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" sizes="(max-width: 560px) 58vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-today-480.webp 480w, ./assets/site/r/phone-today-660.webp 660w" src="./assets/site/phone-today.webp" alt="The iPhone app&rsquo;s Today page: the Ready Desk says Right now, Gap: 1 hr 19 min until Composition II at 11:00 AM, with ENG 102 and THEO 101 next; Problem set 4 for CHEM 210, due in 7 hours, fits before class, with a Lock in slider; Reading reflection 2 and Midterm 1 under it, and the tab bar: Today, Classes, Lock In, Selah, Friends" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Today</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-classes-480.webp 480w, ./assets/site/r/phone-classes-660.webp 660w" src="./assets/site/phone-classes.webp" alt="The iPhone app&rsquo;s Classes page: 6 classes, 14 to do, and the Bring in your classes card asking Which app does your school use?, with Canvas, Blackboard, Google Classroom, Brightspace, Moodle, Schoology, Google Calendar, Outlook and Something else, then Get your link and Paste it here" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Classes</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-lockin-480.webp 480w, ./assets/site/r/phone-lockin-660.webp 660w" src="./assets/site/phone-lockin.webp" alt="A Lock In running on the iPhone: Locked in, Problem set 4, a lit candle in a ring with 17:36 left, ending at 10:26 AM, the words Put your phone down. Your candle burns while you focus., Pause and Finish, Locked in this session: 27 min, and +5 min, Later and Discard" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Lock In</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-selah-480.webp 480w, ./assets/site/r/phone-selah-660.webp 660w" src="./assets/site/phone-selah.webp" alt="Selah on the iPhone: the library with its royal-blue roof in a meadow of pines at golden hour, level 14 at the top left, coins, diamonds and sapphires at the top right, and Timer, Collection, Shop, Mail and Guide along the bottom above Home" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Selah</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-friends-480.webp 480w, ./assets/site/r/phone-friends-660.webp 660w" src="./assets/site/phone-friends.webp" alt="The iPhone app&rsquo;s Friends page: Home, Study Teams and Leaderboards; a Locked in with friends card with Maya, Leo and Ava, 34 minutes left, a cheer under each and a Join button; Invite to Lock In; Plans with friends with Coffee + flashcards on Wednesday; and Friends, 6, with All, Favorites, In class and Free" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Friends</b></figcaption></figure></li>
+        <li><figure style="margin:0"><div class="phone"><img srcset="./assets/site/r/phone-widgets-480.webp 480w, ./assets/site/r/phone-widgets-660.webp 660w" src="./assets/site/phone-widgets.webp" alt="An iPhone Home Screen with four Makullveny widgets: Up next with Reading reflection 2, Problem set 4 and Midterm 1 and a Lock In button; Selah&rsquo;s island with 8,520 coins and level 14; Classes with 2 classes, 1 to go, MATH 151 done and ENG 102 in 1 hr 17 min; and 3 locked in, Maya, Leo and Ava, beside Sam in class and Noah and Zoe with Say hi" width="660" height="1434" sizes="(max-width: 860px) 30vw, 190px" loading="lazy" decoding="async"></div><figcaption><b>Widgets</b></figcaption></figure></li>
       </ul>
     </div>
   </section>
@@ -1243,7 +1232,7 @@
        id="privacy" is not decoration: the footers on every page point at it. -->
   <section class="truths" id="privacy">
     <div class="wrap">
-      <h2>It is free, and it stays free.</h2>
+      <h2>It is free, with <span style="white-space:nowrap">in-app</span> purchases.</h2>
       <p class="truths-big">No trial and no card. Your books, pages and drawings stay on your own device unless you choose to move them. You only need an account for the extras: friends, cloud backup and sharing.</p>
       <p class="price-line">Four cozy rooms come with it. If you want more, there are six in the Candle bundle, bought once, and hand-illustrated rooms at $2.99 each. <a class="more" href="./themes/">Look around the rooms</a></p>
     </div>

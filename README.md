@@ -18,7 +18,7 @@ Expected URL once Pages has deployed:
 | --- | --- |
 | `index.html` | The front page, short on purpose, in the order that matters: hero, Selah (a clearing that holds still while the scroll grows it from book shack to library to night), Lock In, the day planned from one calendar link, Friends, the iPhone app, what is free and private, the download (the App Store first, then the desktop steps) and who makes it |
 | `features/` | Every app and tool, with its pictures: Library Desk, Study Hall, Import Desk (and a photo into cards), Flashcards, File Workshop, Cloud Backpack, Typing Trials, Calculator and the radio |
-| `themes/` | The room-by-room browser (ten rooms; the six Candle rooms in the Theme Market's own captures) and the Illustrated bundle |
+| `themes/` | The room-by-room browser: all seventeen rooms, each the real app in that room (Home, Classes, Notes, Plan), with the room's own app icon on its window |
 | `account/` | Make a TDG account from the website -- the same account the app uses (see below) |
 | `u/` | A student's public profile link, or -- opened with no link while signed in on the website -- the student's own profile |
 | `updates/` | Every published release, newest first |
@@ -201,6 +201,8 @@ Everything here is generated on a Mac and committed; no build runs on GitHub.
 
 ```bash
 python3 tools/make-fonts.py                       # Lora and Manrope as woff2, only the letters the site uses
+node tools/capture-theme-shots.mjs [room keys]      # the Themes page: the released app in every room, four views each
+node tools/make-theme-icons.mjs                   # themes/icons.webp, the app's own icon of every room
 node tools/make-images.mjs                        # every picture at 480, 800, 1200 and 1600 wide, for srcset
 node tools/make-selah-scene.mjs                   # the front page's clearing, from the app's own Selah art
 node tools/measure-site.mjs home --view=d,m       # weight, layout shift and frame times, with the server running
