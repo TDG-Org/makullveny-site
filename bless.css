@@ -1219,3 +1219,17 @@ img[data-opens]:focus-visible { outline: 3px solid #f0c88f; outline-offset: -4px
 /* the Friends picture is cropped well inside its own edge: ring the frame */
 .pals-show:has(img:focus-visible) { outline: 3px solid #f0c88f; outline-offset: 3px; }
 .pals-show img[data-opens]:focus-visible { outline: none; }
+
+/* While the window's edge is dragged (site.js, "dragging the window's edge"):
+   the parts nobody can see keep their height and are left out of the work, and
+   nothing plays a transition just because a breakpoint went by. */
+.is-part { contain-intrinsic-size: auto 800px; }
+.is-resizing { overflow-anchor: none; }
+.is-resizing .is-far { content-visibility: hidden; }
+.is-resizing *, .is-resizing *::before, .is-resizing *::after { transition: none !important; }
+
+/* From page to page: a short crossfade instead of a blank blink. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}

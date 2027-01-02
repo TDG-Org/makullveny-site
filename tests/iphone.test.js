@@ -143,19 +143,17 @@ test("on a computer the hero lands on the computer's own steps; an Android phone
   assert.ok(dl.indexOf("data-dl-iphone") < dl.indexOf('id="download-computer"'));
 });
 
-test("the iPhone card ships open (no scripts, an iPhone) and folds to one row on a computer only", () => {
-  assert.match(read("index.html"), /<details class="dl-iphone rv"[^>]* data-dl-iphone open>/);
-  for (const family of ["windows", "macos", "linux", "iphone", "android", "tablet", "unknown"]) {
-    const card = { open: true };
-    const root = {
-      setAttribute() {},
-      querySelector(sel) { return sel === "[data-dl-iphone]" ? card : null; }
-    };
-    download.openTrailFor(root, family);
-    assert.equal(card.open, !["windows", "macos", "linux"].includes(family), family);
-  }
+test("the iPhone row has nothing to open: its App Store button is always there (owner, 2027-01-02)", () => {
+  const page = read("index.html");
+  const at = page.indexOf("data-dl-iphone");
+  const row = page.slice(page.lastIndexOf("<", at), page.indexOf('data-dl-mobile="iphone"', at));
+  assert.match(row, /^<div /);
+  assert.doesNotMatch(row, /<details|<summary/);
+  assert.match(row, /dl-iphone-go" href="https:\/\/apps\.apple\.com\/app\/id6822058954"/);
+  // The help for Mac copies from before October 2026 lives on the News page now.
+  assert.doesNotMatch(page, /before October 2026/);
+  assert.match(read("updates/index.html"), /<details[^>]* id="older-mac">/);
 });
-
 test("each phone or tablet sees only its own note, and a computer sees none", () => {
   for (const family of ["iphone", "android", "tablet"]) {
     const doc = fakeDoc();

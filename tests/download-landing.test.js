@@ -86,10 +86,9 @@ function click(href, extra) {
   return event;
 }
 
-test("each reader's own button: the App Store on an iPhone (card opened), the computer's own Download, a note on Android or a tablet", function () {
+test("each reader's own button: the App Store on an iPhone (its row has nothing to open), the computer's own Download, a note on Android or a tablet", function () {
   let page = fakePage();
   assert.equal(download.landingTarget(page.doc, "iphone"), page.parts.store);
-  assert.equal(page.parts.card.open, true, "the iPhone card opens so its button can be seen");
   assert.equal(download.landingTarget(fakePage().doc, "macos").name, "macOS button");
   assert.equal(download.landingTarget(fakePage().doc, "windows").name, "Windows button");
   assert.equal(download.landingTarget(fakePage().doc, "linux").name, "Linux button");

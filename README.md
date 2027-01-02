@@ -89,6 +89,10 @@ Screenshots live in `assets/site/`, and the scene art they sit on is in
 the real app over CDP in a throwaway demo profile; `tools/demo-lived-in.mjs`
 gives that student a few weeks of Lock Ins and flowers). Point them at an app
 checkout with `MAK_APP=...`, and at a trial folder with `MAK_SHOTS_OUT=...`.
+Selah is taken with `--hour=18` (`selah-am`, `collection`) and `--hour=22` (`selah-pm`). The iPhone
+pictures are the app repo's own captures (`scripts/appStoreShots/`), made 660 px wide as
+`phone-*.webp`. Not retaken by any tool yet: `lib-*`, `flashcards`, `typing`, `fileworkshop`,
+`calculator` and `radio*`, all on Features only.
 
 `updates/updates-data.js` is the only file a new release needs: push one entry
 onto `window.MAKULLVENY_UPDATES` and both the archive and the three cards on the
@@ -146,7 +150,7 @@ decoration. Windows is not code-signed, so its first run is *More info → Run
 anyway*. The Mac build is Developer ID signed and notarized (Apple silicon only)
 since October 2026, so macOS asks once, *"downloaded from the Internet" → Open*;
 the old *Open Anyway* steps and the `xattr -dr com.apple.quarantine` one-liner
-stay folded under "Downloaded before October 2026?" for older copies. A person who downloads
+are on the News page (`updates/#older-mac`) for older copies. A person who downloads
 the app and cannot open it does not come back, so that block stays above the
 fold of the download section with an arrow pointing at it.
 

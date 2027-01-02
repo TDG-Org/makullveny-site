@@ -57,6 +57,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { livedIn } from "./demo-lived-in.mjs";
+import { FIRST_ANSWERS } from "./first-answers.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const APP = process.env.MAK_APP || join(SITE, "..", "Makullveny");
@@ -180,7 +181,7 @@ async function findPage(pathPattern, tries = 60) {
 
 async function run(cdp, body) {
   const result = await cdp.send("Runtime.evaluate", {
-    expression: `(async () => { ${HELPERS}\n${body}\n})()`,
+    expression: `(async () => { ${HELPERS}\n${FIRST_ANSWERS}\n${body}\n})()`,
     awaitPromise: true,
     returnByValue: true
   });
@@ -210,7 +211,7 @@ async function shoot(cdp, name, size, cssWidth, settle = 1300) {
   /* What's New, a friend request, a view's "New here?" tour offer: each
      arrives on its own clock, often after the step's own clearing. One
      last pass right before the frame. */
-  await run(cdp, `await clearTheWay();`);
+  await run(cdp, `await clearTheWay(); await firstAnswers();`);
   await wait(450);
   const shot = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, captureBeyondViewport: false });
   const bytes = Buffer.from(shot.data, "base64");
@@ -244,6 +245,8 @@ const HELPERS = `
     for (let pass = 0; pass < 8; pass += 1) {
       const skip = document.getElementById("onboardingSkipBtn");
       if (seen(skip)) { skip.click(); gone.push("tour"); await sleep(650); continue; }
+      const news = document.getElementById("whatsNewCloseBtn");
+      if (seen(news)) { news.click(); gone.push("what's new"); await sleep(600); continue; }
       const gotIt = document.getElementById("whatsNewGotItBtn");
       if (seen(gotIt)) { gotIt.click(); gone.push("what's new"); await sleep(500); continue; }
       const notice = document.querySelector(".dev-notice button[aria-label], .dev-notice-close");
@@ -425,11 +428,11 @@ async function stepFriends(cdp) {
     window.__socialSheet = sheet;
     await sheet.open({}).ready;
     await sleep(1400);
-    /* Scrolled to the student's own handle, so all six friends fit under it
-       -- and never halfway through a box. */
+    /* Scrolled to the first friend, whole: all six fit, and never half a box. */
     const scroll = document.querySelector("#friendsOverlay .friends-scroll");
-    const mine = document.querySelector("#friendsOverlay .friends-mine");
-    if (scroll && mine) scroll.scrollTop += mine.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;`);
+    const first = [...document.querySelectorAll("#friendsOverlay [data-friends-profile]")].filter((e) => window.__socialShots.friends.some((f) => f.id === e.dataset.friendsProfile))
+      .map((e) => e.closest("li, .friends-row, .friends-card") || e).sort((p, q) => p.getBoundingClientRect().top - q.getBoundingClientRect().top)[0];
+    if (scroll && first) scroll.scrollTop += first.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 8;`);
   await shoot(cdp, "friends.jpg", [1600, 1120], 1480);
 }
 
@@ -493,9 +496,11 @@ async function stepMonth(cdp) {
 /* The demo week always has a class in progress, so the Ready Desk opens in
    class mode -- a countdown, no Lock In button. "Show my work anyway" is the
    desk's own door back to the list (and its Lock In). */
-const OPEN_LOCK_IN = `await home();
-  if (!document.getElementById("readyDeskLockInBtn")) { click(".ready-desk-show-work"); await sleep(700); }
-  click("#readyDeskLockInBtn");
+const DESK = `await home();
+  if (!document.getElementById("readyDeskLockInBtn")) { click(".ready-desk-show-work"); await sleep(700); }`;
+/* One press of Lock In starts at once now; the Lock Pad is behind Set Up. */
+const OPEN_LOCK_IN = `${DESK}
+  click(".ready-desk-setup-btn");
   await waitFor(() => document.getElementById("lockInStartBtn"), 6000);`;
 
 async function stepLockIn(cdp) {
@@ -524,7 +529,7 @@ async function stepFlow(cdp, ffmpeg) {
   /* The study window's two first-run tips (the pin, the notes) are one-off
      overlays, not the feature: marked seen the way the window itself marks
      them (settings.focusCompanionTourSeen, src/renderer.js). */
-  await run(cdp, `await home();
+  await run(cdp, `${DESK}
     if (state.prefs && state.prefs.settings) state.prefs.settings.focusCompanionTourSeen = true;`);
   await wake(cdp);
   await wait(900);
@@ -543,13 +548,16 @@ async function stepFlow(cdp, ffmpeg) {
   const mark = {};
   try {
     await wait(700);
-    await run(cdp, `click("#readyDeskLockInBtn"); await waitFor(() => document.getElementById("lockInStartBtn"), 6000);`);
+    await run(cdp, `click(".ready-desk-setup-btn"); await waitFor(() => document.getElementById("lockInStartBtn"), 6000);`);
     await wait(1100);
     await run(cdp, `const b = [...document.querySelectorAll(".lock-in-sheet button, .lock-in-sheet [role=radio]")].find((n) => /^45\\s*min$/i.test(n.textContent.replace(/\\s+/g, " ").trim()) || n.textContent.replace(/\\s+/g, "").trim() === "45min"); if (b) b.click();`);
     await wait(800);
     await run(cdp, `click("#lockInSetupToggle");`);
     await wait(800);
     await run(cdp, `const paper = [...document.querySelectorAll(".lock-in-sheet label, .lock-in-sheet button, .lock-in-sheet [role=radio]")].find((n) => /real paper/i.test(n.textContent)); if (paper) paper.click();`);
+    await wait(700);
+    /* The small window only opens when it is asked for. */
+    await run(cdp, `const win = document.querySelector(".lock-in-sheet .lock-in-window-switch"); const box = win?.querySelector("input"); if (win && !(box && box.checked)) (box || win).click();`);
     await wait(800);
     await run(cdp, `click("#lockInSetupToggle");`);
     await wait(700);
@@ -719,7 +727,7 @@ async function main() {
     console.log(`  the app's clock reads ${clock.result.value}  (${TZ})`);
     console.log("  letting the launch greeting finish...");
     await wait(6500);
-    console.log(`  dismissed: ${await run(cdp, "return await clearTheWay();")}\n`);
+    console.log(`  dismissed: ${await run(cdp, "return [await clearTheWay(), await firstAnswers(), await clearTheWay()].join(' / ');")}\n`);
     mkdirSync(OUT, { recursive: true });
 
     const steps = [

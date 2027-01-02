@@ -380,10 +380,6 @@
     if (typeof document === "undefined" || !document.documentElement) return;
     var signed = macBuildIsSigned(tag);
     document.documentElement.setAttribute("data-mac-signed", signed ? "true" : "false");
-    if (!signed) {
-      var folds = document.querySelectorAll("details.dl-before");
-      for (var i = 0; i < folds.length; i += 1) folds[i].open = true;
-    }
   }
 
   function applyRelease(root, release, groups) {
@@ -450,13 +446,6 @@
     var key = TRAIL_FOR[family];
     if (!key) {
       return;
-    }
-
-    /* On a computer the iPhone card folds to one row, so the computer's own
-       steps are what the reader meets (owner, 2026-12-07). It ships open. */
-    var phoneCard = root.querySelector("[data-dl-iphone]");
-    if (phoneCard) {
-      phoneCard.open = false;
     }
 
     var radio = root.querySelector('[data-dl-plat="' + key + '"]');
@@ -650,10 +639,6 @@
 
   function landingTarget(doc, family) {
     if (family === "iphone") {
-      var card = doc.querySelector("[data-dl-iphone]");
-      if (card) {
-        card.open = true;
-      }
       return doc.querySelector(".dl-iphone-go");
     }
     if (TRAIL_FOR[family]) {

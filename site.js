@@ -26,6 +26,189 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canHover = !window.matchMedia || window.matchMedia("(hover: hover)").matches;
 
+  // ── dragging the window's edge ────────────────────────────────────────────
+  // Every step of a resize makes the browser lay out, style and paint the whole
+  // page again, and most of it is off the screen (the owner, 2027-01-02: "when
+  // I'm changing the size of the windows, it's so laggy"). So while the edge
+  // moves, the parts far from the window are left alone (bless.css, .is-far):
+  // they keep the height they had, and are laid out once when the hand stops.
+  // Nothing is ever hidden that could be seen: a part is far only when it is
+  // outside the window.
+  (function () {
+    if (!("IntersectionObserver" in window) || !window.CSS || !CSS.supports("content-visibility", "hidden")) return;
+    var all = [].slice.call(document.querySelectorAll("body section, body main, body footer"));
+    var parts = all.filter(function (el) {
+      return !el.closest("dialog, [data-grow]") && !all.some(function (o) { return o !== el && el.contains(o); });
+    });
+    // the Selah scene's height is the page's, so only what it holds is left out
+    var pin = document.querySelector("[data-grow] .glade-pin");
+    if (pin) parts.push(pin);
+    if (!parts.length) return;
+    var root = document.documentElement;
+    var timer = 0;
+    var width = window.innerWidth;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle("is-far", !e.isIntersecting); });
+    }, { rootMargin: "4%" });
+    parts.forEach(function (el) { el.classList.add("is-part"); seen.observe(el); });
+
+    // What the reader has in front of them stays in front of them: the parts
+    // above get taller as the window gets narrower, and would push it away.
+    var hold = null;
+    function look() {
+      var el = null;
+      // words first: a picture or a whole part says less about the place
+      [0.2, 0.5, 0.8].some(function (x) {
+        return [0.35, 0.5, 0.25].some(function (y) {
+          var at = document.elementFromPoint(window.innerWidth * x, window.innerHeight * y);
+          if (!at || at.closest(".topbar, dialog, .lightbox")) return false;
+          var got = at.closest("[data-grow]") || at.closest("h1, h2, h3, p, li, label, figure, img, video");
+          el = el || got || at.closest("section, main");
+          if (got) el = got;
+          return Boolean(got);
+        });
+      });
+      hold = el && window.scrollY > 40 ? { el: el, top: el.getBoundingClientRect().top } : null;
+    }
+    function keep() {
+      if (!hold || !hold.el.isConnected) return;
+      var off = hold.el.getBoundingClientRect().top - hold.top;
+      if (Math.abs(off) > 1) window.scrollBy({ top: off, behavior: "instant" });
+    }
+    var still = 0;
+    window.addEventListener("scroll", function () {
+      if (timer) return;
+      clearTimeout(still);
+      still = setTimeout(look, 120);
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+      // a phone's address bar sliding away changes the height only
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      if (!timer) root.classList.add("is-resizing");
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        timer = 0;
+        root.classList.remove("is-resizing");
+        keep();
+        look();
+      }, 160);
+      keep();
+    });
+  })();
+
+  // ── everything that opens, opens smoothly ─────────────────────────────────
+  // A fold (<details>) grows and shrinks between its two real heights, and can
+  // be turned round halfway. A picker (tabs, flowers, tools, systems) glides to
+  // the height of what was picked, its labels slide to their new places, and
+  // the label under the finger stays under the finger. Without this script, or
+  // with reduced motion, they are the browser's own and simply switch.
+  var GLIDE = "cubic-bezier(.32,.72,0,1)";
+  function glideMs(px) { return Math.round(Math.min(520, 240 + Math.abs(px) * 0.22)); }
+
+  (function () {
+    var opened = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (opened && opened.tagName === "DETAILS") opened.open = true;
+    if (reduce || !Element.prototype.animate) return;
+
+    document.addEventListener("click", function (e) {
+      var sum = e.target.closest && e.target.closest("summary");
+      if (!sum || e.defaultPrevented || e.target.closest("a, button")) return;
+      var fold = sum.parentElement;
+      if (!fold || fold.tagName !== "DETAILS") return;
+      e.preventDefault();
+      glideFold(fold, !fold.open || fold.classList.contains("is-closing"));
+    });
+
+    function glideFold(fold, open) {
+      // the browser would move the page to follow what is under the fold
+      document.documentElement.style.overflowAnchor = document.body.style.overflowAnchor = "none";
+      var place = window.scrollY;
+      var from = fold.getBoundingClientRect().height;
+      var body = [].slice.call(fold.children).filter(function (c) { return c.tagName !== "SUMMARY"; });
+      if (fold.glide) fold.glide.cancel();
+      fold.classList.remove("is-closing");
+      fold.open = open;
+      var to = fold.getBoundingClientRect().height;
+      if (!open) { fold.open = true; fold.classList.add("is-closing"); }
+      if (fold.offsetHeight && window.scrollY !== place) window.scrollTo({ top: place, behavior: "instant" });
+      var ms = glideMs(to - from);
+      fold.style.overflow = "clip";
+      fold.style.boxSizing = "border-box";
+      var run = fold.glide = fold.animate({ height: [from + "px", to + "px"] }, { duration: ms, easing: GLIDE });
+      body.forEach(function (c) {
+        c.animate(open ? { opacity: [0, 1] } : { opacity: [1, 0] },
+          { duration: open ? ms : ms * 0.6, easing: "ease-out", fill: open ? "none" : "forwards", id: "glide" });
+      });
+      run.onfinish = function () {
+        if (!open) fold.open = false;
+        fold.classList.remove("is-closing");
+        fold.style.overflow = fold.style.boxSizing = "";
+        document.documentElement.style.overflowAnchor = document.body.style.overflowAnchor = "";
+        body.forEach(function (c) {
+          c.getAnimations().forEach(function (a) { if (a.id === "glide") a.cancel(); });
+        });
+        fold.glide = null;
+      };
+    }
+    window.glideFold = glideFold;
+  })();
+
+  (function () {
+    var boxes = [].slice.call(document.querySelectorAll(".tabs, .garden, .daynight, .bench, .dl-plat"));
+    boxes.forEach(function (box) {
+      var radios = [].slice.call(box.querySelectorAll("input[type=radio]"));
+      var labels = [].slice.call(box.querySelectorAll("label"));
+      var was = null;
+
+      // the pictures behind a label are fetched when the pointer reaches it
+      function fetchFor(e) {
+        var label = e.target.closest && e.target.closest("label");
+        var panel = label && label.nextElementSibling;
+        if (!panel || panel.tagName === "INPUT" || panel.tagName === "LABEL") return;
+        [].forEach.call(panel.querySelectorAll("img[loading=lazy]"), function (img) { img.loading = "eager"; });
+      }
+      box.addEventListener("pointerover", fetchFor);
+      box.addEventListener("focusin", function (e) {
+        if (e.target.id) fetchFor({ target: box.querySelector('label[for="' + e.target.id + '"]') || box });
+      });
+      if (reduce || !box.animate) return;
+
+      function look() {
+        was = { h: box.getBoundingClientRect().height, tops: labels.map(function (l) { return l.getBoundingClientRect().top; }) };
+      }
+      box.addEventListener("click", function (e) { if (e.target.closest("label")) look(); }, true);
+      box.addEventListener("keydown", look, true);
+      box.addEventListener("change", function (e) {
+        if (!was || radios.indexOf(e.target) < 0) return;
+        var then = was;
+        was = null;
+        labels.concat(box).forEach(function (el) { if (el.glide) { el.glide.cancel(); el.glide = null; } });
+        var mine = labels.findIndex(function (l) { return l.htmlFor === e.target.id; });
+        var tops = labels.map(function (l) { return l.getBoundingClientRect().top; });
+        // a panel above closed: keep the pressed label where the finger is
+        var slip = mine < 0 ? 0 : tops[mine] - then.tops[mine];
+        if (Math.abs(slip) > 1) {
+          window.scrollBy({ top: slip, behavior: "instant" });
+          tops = labels.map(function (l) { return l.getBoundingClientRect().top; });
+        }
+        var now = box.getBoundingClientRect().height;
+        var ms = glideMs(now - then.h);
+        labels.forEach(function (l, k) {
+          var off = then.tops[k] - tops[k];
+          if (Math.abs(off) > 1) l.glide = l.animate({ translate: ["0 " + off + "px", "0 0"] }, { duration: ms, easing: GLIDE });
+        });
+        if (Math.abs(now - then.h) > 1) {
+          // what does not fit yet is clipped below, its shadows at the sides are not
+          box.glide = box.animate({ height: [then.h + "px", now + "px"], clipPath: ["inset(-60px -60px 0 -60px)", "inset(-60px -60px 0 -60px)"] }, { duration: ms, easing: GLIDE });
+        }
+        [].forEach.call(box.querySelectorAll(".panel, .dl-trail"), function (p) {
+          if (p.offsetParent) p.animate({ opacity: [0, 1], translate: ["0 10px", "0 0"] }, { duration: 320, easing: GLIDE });
+        });
+      });
+    });
+  })();
+
   // The hero's headline is ONE sentence, agreed with the owner on 2026-12-18:
   // "Every hour you focus grows your own cozy world. Bring your friends." It
   // used to be swapped at load for one of six older lines; it is not any more,
@@ -207,7 +390,20 @@
     // flashes a broken-image icon. Once we take over, the box's own `hidden` is
     // what shows and hides the overlay -- so the image must be un-hidden when we
     // open, or the ground shades in over a picture that is still display:none.
-    function close() {
+    // It leaves as softly as it came.
+    var turn = 0;
+    function close(now) {
+      if (now !== true && !reduce && box.animate && !box.hidden) {
+        var mine = ++turn;
+        var out = { duration: 190, easing: "ease-in", fill: "forwards" };
+        box.leaving = [box.animate({ opacity: [1, 0] }, out), shot.animate({ transform: ["none", "scale(.97)"] }, out)];
+        box.style.pointerEvents = "none";
+        box.leaving[0].onfinish = function () { if (mine === turn) close(true); };
+        return;
+      }
+      (box.leaving || []).forEach(function (a) { a.cancel(); });
+      box.leaving = null;
+      box.style.pointerEvents = "";
       box.hidden = true;
       shot.hidden = true;
       shot.removeAttribute("src");
@@ -216,14 +412,29 @@
       from = null;
     }
     function open(img) {
-      // the original, not the small copy the page is showing
-      shot.src = img.src || img.currentSrc;
+      turn += 1;
+      if (box.leaving) close(true);
+      // The copy the page already has is there at once, at the size the original
+      // will be; the original takes its place when it has arrived.
+      var full = img.src || img.currentSrc;
+      var w = +img.getAttribute("width") || img.naturalWidth;
+      var h = +img.getAttribute("height") || img.naturalHeight;
+      shot.style.aspectRatio = w + " / " + h;
+      shot.style.height = "auto";
+      shot.style.width = "min(100%, " + w + "px, calc((100vh - 88px) * " + (w / h).toFixed(4) + "))";
+      shot.src = img.currentSrc || full;
+      if (shot.src !== full) {
+        var big = new Image();
+        var here = turn;
+        big.src = full;
+        big.decode().then(function () { if (here === turn && !box.hidden) shot.src = full; }, function () {});
+      }
       shot.alt = img.alt || "";
       shot.hidden = false;
       box.hidden = false;
       if (shut) shut.focus({ preventScroll: true });
     }
-    close();
+    close(true);
     document.addEventListener("click", function (e) {
       if (box.contains(e.target)) {
         close();
@@ -1010,7 +1221,8 @@
       if (!stop) return;
       // the short front page (2026-12-19) folds the illustrated steps: open them first
       if (stop.tagName === "DETAILS") {
-        stop.open = true;
+        if (window.glideFold && !stop.open) window.glideFold(stop, true);
+        else stop.open = true;
         stop = stop.querySelector(".dl-stop") || stop;
       }
       setTimeout(function () {
@@ -1219,9 +1431,15 @@
       }, true);
     }
 
-    function closeGuide() {
+    function shutGuide() {
+      guide.classList.remove("is-closing");
       if (typeof guide.close === "function") guide.close();
       else guide.removeAttribute("open");
+    }
+    function closeGuide() {
+      if (reduce || guide.classList.contains("is-closing")) return shutGuide();
+      guide.classList.add("is-closing");
+      setTimeout(function () { if (guide.classList.contains("is-closing")) shutGuide(); }, 190);
     }
 
     if (guide && figs) {
@@ -1248,6 +1466,7 @@
         });
       }
       // However the dialog closes -- Done, the cross, Escape -- the pointer goes too.
+      guide.addEventListener("cancel", function (e) { e.preventDefault(); closeGuide(); });
       guide.addEventListener("close", function () {
         showWhere(false);
       });

@@ -42,6 +42,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { livedIn } from "./demo-lived-in.mjs";
+import { FIRST_ANSWERS } from "./first-answers.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 /* The app checkout. A sibling directory is the common case, but this machine
@@ -271,6 +272,38 @@ const SHOTS = [
     villagers: true,
     what: "Selah: Study Grounds, night",
     go: `await go("dashboard"); await toSelah(); await demoIsland(); await clearTheWay();`
+  },
+  /* The Plan tab: the day laid out hour by hour, and what still needs a slot. */
+  {
+    id: "plan",
+    to: ["daily-plan.jpg"],
+    size: [2120, 1340],
+    css: 1500,
+    what: "Study Hall, Plan",
+    go: `await go("study-review"); await sleep(420); tab('[data-study-review-tab="plan"]'); await sleep(1500);
+         /* Last week's leftovers let go, then the app plans what is due itself. */
+         const say = (re) => [...document.querySelectorAll("button")].find((b) => b.getClientRects().length && re.test(b.textContent.trim()));
+         say(/^Not today$/)?.click(); await sleep(900); say(/^Plan all \\d+$/)?.click(); await sleep(2500); window.scrollTo(0, 0);`
+  },
+  /* Bringing classes in: the sheet behind Classes' own Add door. */
+  {
+    id: "connect",
+    to: ["connect-calendar.jpg"],
+    size: [2120, 1340],
+    css: 1500,
+    what: "Classes, the calendar link",
+    go: `await go("classes"); await sleep(600); window.MakullvenyCanvasPaste?.open?.(); await sleep(1500);
+         [...document.querySelectorAll("button, a, summary")].find((b) => /^Where do I find it/.test(b.textContent.trim()))?.click(); await sleep(1500);`
+  },
+  /* Selah's Collection, over the meadow at golden hour. */
+  {
+    id: "collection",
+    to: ["selah-collection.jpg"],
+    size: [2120, 1340],
+    css: 1500,
+    hour: 18,
+    what: "Selah, the Collection",
+    go: `await go("dashboard"); await toSelah(); await demoIsland(); await clearTheWay(); click("#selahCollectionBtn"); await sleep(1800);`
   },
   // lockin.jpg is owned by tools/capture-social-shots.mjs now (the v2.106 Lock In sheet) -- not shot here.
   /* Import Desk opens INSIDE the app now (view "syllabus"), not in a window
@@ -563,6 +596,8 @@ const CLEAR_THE_WAY = `
       if (seen(skip)) { skip.click(); gone.push("tour"); await sleep(650); continue; }
       /* What's New waits for the tour to clear (src/whatsNew.js
          presentWhenClear), so it is only there on the pass AFTER the skip. */
+      const news = document.getElementById("whatsNewCloseBtn");
+      if (seen(news)) { news.click(); gone.push("what's new"); await sleep(600); continue; }
       const gotIt = document.getElementById("whatsNewGotItBtn");
       if (seen(gotIt)) { gotIt.click(); gone.push("what's new"); await sleep(500); continue; }
       /* Its OWN close, by class. The old "button[aria-label]" matched the
@@ -625,7 +660,7 @@ const CLEAR_THE_WAY = `
   };
 `;
 
-const HELPERS = CLEAR_THE_WAY + `
+const HELPERS = CLEAR_THE_WAY + FIRST_ANSWERS + `
   /* SELAH IS NOT A VIEW, IT IS THE PANEL NEXT DOOR.
 
      The study grounds and the dashboard are two 1433px panels of one
@@ -639,6 +674,10 @@ const HELPERS = CLEAR_THE_WAY + `
      therefore a style change, not a scroll, and the transition is turned off
      first so the shot is not taken mid-slide. */
   const toSelah = async () => {
+    /* THE WORLD AS PAINTED. Selah wears the real season (snow and lights from
+       1 December to 6 January), and a picture of that is out of date within
+       days. Settings has a switch for it; the pictures are taken with it off. */
+    try { localStorage.setItem("makullveny.selah.seasons", "off"); window.SelahSeason?.setEnabled?.(false); } catch {}
     /* The app's own doorway. Moving .selah-track by hand does slide the scene
        into view, but the HUD -- the level, the coins, Ready to Focus, the shop
        and the mailbox -- stays hidden, because the app does not think anybody
@@ -911,6 +950,9 @@ const HELPERS = CLEAR_THE_WAY + `
     save.xp = { ...save.xp, total: 1545 };
     state.adoptSave(save);
     await sleep(2500);
+    /* Every flower the student grew, planted by the app's own button. */
+    const plant = [...document.querySelectorAll("button")].find((b) => b.getClientRects().length && /^Plant all \\d+ for me$/i.test(b.textContent.trim()));
+    if (plant) { plant.click(); await sleep(6000); }
     return "island at stage " + state.getSave().stage;
   };
 
@@ -1082,7 +1124,7 @@ async function run() {
     await wait(6000);
 
     const cleared = await cdp.send("Runtime.evaluate", {
-      expression: `(async () => { ${CLEAR_THE_WAY} return await clearTheWay(); })()`,
+      expression: `(async () => { ${HELPERS} return [await clearTheWay(), await firstAnswers(), await clearTheWay()].join(" / "); })()`,
       awaitPromise: true,
       returnByValue: true
     });
@@ -1163,7 +1205,7 @@ async function run() {
         await cdp.send("DOM.setFileInputFiles", { nodeId, files: [file] });
       }
 
-      await evaluate(cdp, inPage(`${shot.go} await sleep(900); await clearTheWay(); return document.body.dataset.view;`));
+      await evaluate(cdp, inPage(`${shot.go} await sleep(900); await clearTheWay(); await firstAnswers(); return document.body.dataset.view;`));
 
       /* A tool's card opens a window of its own, so the page to photograph is
          one this connection knows nothing about yet. (Import Desk moved inside
@@ -1215,7 +1257,7 @@ async function run() {
           const shotBytes = await capture();
           if (keep) writeFileSync(join(keep, `${shot.id}-${String(frame).padStart(2, "0")}.jpg`), shotBytes);
           if (seen.score > best.score) best = { ...seen, bytes: shotBytes, frame };
-          if (best.score >= 3.5) break;
+          if (best.score >= 3.5 || seen.what === "no meadow") break; // the GPU world has no stage to measure
           await wait(2200);
         }
         bytes = best.bytes;
