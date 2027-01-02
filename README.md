@@ -17,7 +17,7 @@ Expected URL once Pages has deployed:
 | Path | What it is |
 | --- | --- |
 | `index.html` | The front page, short on purpose, in the order that matters: hero, Selah (a clearing that holds still while the scroll grows it from book shack to library to night), Lock In, the day planned from one calendar link, Friends, the iPhone app, what is free and private, the download (the App Store first, then the desktop steps) and who makes it |
-| `features/` | Every app and tool, with its pictures: Library Desk, Study Hall, Import Desk (and a photo into cards), Flashcards, File Workshop, Cloud Backpack, Typing Trials, Calculator and the radio |
+| `features/` | Every app and tool, with its pictures: Notes, Study Hall, Import Desk, a photo into cards, File Workshop, Cloud Backpack, Typing Trials, Calculator and Sounds |
 | `themes/` | The room-by-room browser: all seventeen rooms, each the real app in that room (Home, Classes, Notes, Plan), with the room's own app icon on its window |
 | `account/` | Make a TDG account from the website -- the same account the app uses (see below) |
 | `u/` | A student's public profile link, or -- opened with no link while signed in on the website -- the student's own profile |
@@ -91,8 +91,9 @@ gives that student a few weeks of Lock Ins and flowers). Point them at an app
 checkout with `MAK_APP=...`, and at a trial folder with `MAK_SHOTS_OUT=...`.
 Selah is taken with `--hour=18` (`selah-am`, `collection`) and `--hour=22` (`selah-pm`). The iPhone
 pictures are the app repo's own captures (`scripts/appStoreShots/`), made 660 px wide as
-`phone-*.webp`. Not retaken by any tool yet: `lib-*`, `flashcards`, `typing`, `fileworkshop`,
-`calculator` and `radio*`, all on Features only.
+`phone-*.webp`. `tools/capture-desk-shots.mjs` takes the Features tools: `lib-*`,
+`flashcards`, `typing`, `fileworkshop`, `calculator` and `sounds` (the notebooks are written in
+`tools/demo-notebooks.mjs`). When one app picture is old, run all of them before offering to publish.
 
 `updates/updates-data.js` is the only file a new release needs: push one entry
 onto `window.MAKULLVENY_UPDATES` and both the archive and the three cards on the

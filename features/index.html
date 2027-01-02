@@ -310,7 +310,6 @@
     .thumbs.duo { grid-template-columns:repeat(2, minmax(0,1fr)); }
     .thumbs figcaption { margin-top:8px; font-size:13px; }
     .small-win { max-width:300px; }
-    .beside { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:14px; align-items:end; }
     .chips { display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 0; padding:0; list-style:none; }
     .chips li { padding:7px 11px; border-radius:8px; background:rgba(255,236,203,.07); font:600 12.5px/1.2 var(--ui); color:var(--soft); }
     .faith { position:relative; padding:clamp(64px, 8vw, 104px) 0;
@@ -394,8 +393,6 @@
       .daynight { justify-content:flex-start; }
       .thumbs { grid-template-columns:repeat(2, minmax(0,1fr)); }
       .thumbs:not(.duo) figure:last-child { grid-column:1 / -1; }
-      .beside { grid-template-columns:minmax(0,1fr); }
-      .beside .small-win { max-width:220px; }
       .check { padding:16px; }
       footer { padding:32px var(--gut) 28px; }
     }
@@ -488,7 +485,7 @@
           <div><dt>What?</dt><dd>An assignment off your plan, or just you and a timer: studying, homework, exam prep and more. You also pick what your friends see you doing.</dd></div>
           <div><dt>How long?</dt><dd>25, 30, 45, 60 or 90 minutes, or your own.</dd></div>
           <div><dt>Where?</dt><dd>Notes in the app, real paper, both, or Selah.</dd></div>
-          <div><dt>What&rsquo;s on?</dt><dd>Rain, fire, wind or thunder. The radio, the calculator or a reference. A verse, a devotion or nothing, and a line to start with.</dd></div>
+          <div><dt>What&rsquo;s on?</dt><dd>Rain, fire, wind or thunder. The calculator or a reference. A verse, a devotion or nothing, and a line to start with.</dd></div>
         </dl>
         <p>Answer once and the Lock Pad remembers. Ask for it, and a small study window sits beside your work. Something came up? Pause one Lock In, start another and pick the first back up later. Take a real break and come back. Every session lands on your week: seven small bars on the Focus card show how long you really studied each day.</p>
       </div>
@@ -725,7 +722,7 @@
         <p><b>On your Lock Screen.</b> A running Lock In stays on the Lock Screen and in the Dynamic Island with its time and a Finish button, so the app can stay closed (iOS 16.2 or newer).</p>
         <p><b>Five widgets.</b> Makullveny (your top pick, next class and streak), Ready Desk, Classes, Friends and Selah, in the sizes you choose (iOS 17 or newer).</p>
         <p><b>One account.</b> The same TDG account as on your computer, so your friends and Study Teams are already there. With the Cloud Backpack on, your class list and Selah island come too. No account is needed to start.</p>
-        <p><b>Still on your computer.</b> The iPhone has Classes, the Study Hall board and Flashcards with your day. The Library Desk, the Import Desk, File Workshop, the calculator, Typing Trials and the radio stay in the desktop app.</p>
+        <p><b>Still on your computer.</b> The iPhone has Classes, the Study Hall board and your Study Guides with your day, and your notes open from Study Hall. The bookshelves, File Workshop, the calculator and Typing Trials stay in the desktop app.</p>
       </div>
     </div>
   </section>
@@ -735,22 +732,22 @@
     <div class="wrap" id="apps">
       <div class="head">
         <h2>The rest of your desk.</h2>
-        <p>Documents and Study Hall are where the writing and the homework live. Import Desk and the Cloud Backpack sit on Apps &amp; Tools from day one. File Workshop, Typing Trials, the Calculator and a Pocket Checklist are free <b>Extra tools</b>: press <b>Add to dashboard</b> in the Market once and they wait under More tools. None of those four needs an account or a connection.</p>
+        <p>Notes and Study Hall are where the writing and the homework live. Everything else is in Apps, with File Workshop, Typing Trials, the Calculator and a Pocket Checklist under <b>Show more tools</b>. Those four are free, and none of them needs an account or a connection.</p>
       </div>
 
       <fieldset class="bench">
         <legend>Pick a tool</legend>
 
         <input class="pick" type="radio" name="tool" id="tool-library" checked>
-        <label for="tool-library" id="library"><b>Library Desk <em>Ready</em></b><span>Documents: books, journals, blueprints and card boxes on real paper.</span></label>
+        <label for="tool-library" id="library"><b>Notes</b><span>Books, journals, blueprints and card boxes on real paper.</span></label>
         <div class="panel">
-          <div class="win"><img srcset="../assets/site/r/lib-book-480.webp 480w, ../assets/site/r/lib-book-800.webp 800w, ../assets/site/r/lib-book-1200.webp 1200w, ../assets/site/r/lib-book-1600.webp 1600w" src="../assets/site/lib-book.jpg" alt="A book page of lab notes, Titration, lab 3, on pine-green grid paper, with the formatting toolbar, page tabs and the bookshelf rail" width="2120" height="1340" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/lib-book-480.webp 480w, ../assets/site/r/lib-book-800.webp 800w, ../assets/site/r/lib-book-1200.webp 1200w, ../assets/site/r/lib-book-1600.webp 1600w" src="../assets/site/lib-book.jpg" alt="Notes in the app: a Chemistry Lab book open on Titration, lab 3, written on cream grid paper, with the toolbar above it and the bookshelf on the right" width="2120" height="1340" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
           <div class="thumbs">
-            <figure><div class="win"><img srcset="../assets/site/r/lib-blueprint-480.webp 480w, ../assets/site/r/lib-blueprint-800.webp 800w, ../assets/site/r/lib-blueprint-1200.webp 1200w, ../assets/site/r/lib-blueprint-1240.webp 1240w" src="../assets/site/lib-blueprint.jpg" alt="The blueprint sheet: a truss drawn with the straight-line tool on a blue drafting grid, and the line-type menu open" width="1240" height="792" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Blueprint:</b> drafting grid, snap-to-grid, shapes and dimensions</figcaption></figure>
-            <figure><div class="win"><img srcset="../assets/site/r/lib-journal-480.webp 480w, ../assets/site/r/lib-journal-800.webp 800w, ../assets/site/r/lib-journal-1200.webp 1200w, ../assets/site/r/lib-journal-1240.webp 1240w" src="../assets/site/lib-journal.jpg" alt="A journal spread on its own warmer paper: a Saturday and a Sunday entry under the day&rsquo;s prompt" width="1240" height="792" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Journal:</b> its own paper and ink, dated entries, kept private</figcaption></figure>
-            <figure><div class="win"><img srcset="../assets/site/r/lib-cardbox-480.webp 480w, ../assets/site/r/lib-cardbox-800.webp 800w, ../assets/site/r/lib-cardbox-1200.webp 1200w, ../assets/site/r/lib-cardbox-1600.webp 1600w" src="../assets/site/lib-cardbox.jpg" alt="A card box of nine PSY 100 study cards, each in its own colour" width="2120" height="1340" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Card box:</b> up to 25 colour-coded cards, straight into Flashcards</figcaption></figure>
+            <figure><div class="win"><img srcset="../assets/site/r/lib-blueprint-480.webp 480w, ../assets/site/r/lib-blueprint-800.webp 800w, ../assets/site/r/lib-blueprint-1200.webp 1200w, ../assets/site/r/lib-blueprint-1240.webp 1240w" src="../assets/site/lib-blueprint.jpg" alt="A blueprint sheet: a footbridge truss on a blue drafting grid, with its load and its 12 meter length marked" width="1240" height="792" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Blueprint:</b> drafting grid, snap-to-grid, shapes and dimensions</figcaption></figure>
+            <figure><div class="win"><img srcset="../assets/site/r/lib-journal-480.webp 480w, ../assets/site/r/lib-journal-800.webp 800w, ../assets/site/r/lib-journal-1200.webp 1200w, ../assets/site/r/lib-journal-1240.webp 1240w" src="../assets/site/lib-journal.jpg" alt="A journal spread: two short pages for the day under the verse of the day" width="1240" height="792" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Journal:</b> two pages a day, a verse on top, kept private (with Candle)</figcaption></figure>
+            <figure><div class="win"><img srcset="../assets/site/r/lib-cardbox-480.webp 480w, ../assets/site/r/lib-cardbox-800.webp 800w, ../assets/site/r/lib-cardbox-1200.webp 1200w, ../assets/site/r/lib-cardbox-1600.webp 1600w" src="../assets/site/lib-cardbox.jpg" alt="A card box of nine PSY 100 study cards in six colors" width="2120" height="1340" sizes="250px" loading="lazy" decoding="async"></div><figcaption><b>Card box:</b> up to 25 cards, colored your way</figcaption></figure>
           </div>
-          <p>Bookshelves hold books, scrolls, journals, card boxes and blueprints. Pages take rich text, drawings, pasted images and text boxes, with a pen, shapes and smoothing right where you were writing, and the paper stays the focus. A book comes on grid or plain paper in ten tints and real formats; print or export a page or the whole book to PDF. Pin, star and search the whole shelf. Your books are saved on this device, in a local file, not on a server.</p>
+          <p>Bookshelves hold books, card boxes and blueprints, and scrolls and journals with Candle. Pages take rich text, drawings, pasted images and text boxes, with a pen, shapes and smoothing right where you were writing, and the paper stays the focus. A book comes on grid or plain paper in twelve tints and real formats; print or export a page or the whole book to PDF. Pin, star and search the whole shelf. Your books are saved on this device, in a local file, not on a server.</p>
         </div>
 
         <input class="pick" type="radio" name="tool" id="tool-studyhall">
@@ -761,7 +758,7 @@
             <figure><div class="win"><img srcset="../assets/site/r/assignments-480.webp 480w, ../assets/site/r/assignments-800.webp 800w, ../assets/site/r/assignments-1200.webp 1200w, ../assets/site/r/assignments-1600.webp 1600w" src="../assets/site/assignments.jpg" alt="The All assignments table: filters for what is due, for stage and for class, and rows grouped into Today and This week, each with its class, due date and stage" width="2120" height="1340" sizes="380px" loading="lazy" decoding="async"></div><figcaption><b>All assignments:</b> one table, filtered by what is due, with each stage changed in place</figcaption></figure>
             <figure><div class="win"><img srcset="../assets/site/r/sh-overview-480.webp 480w, ../assets/site/r/sh-overview-800.webp 800w, ../assets/site/r/sh-overview-1200.webp 1200w, ../assets/site/r/sh-overview-1600.webp 1600w" src="../assets/site/sh-overview.jpg" alt="The Study Hall Overview: what is due today and in the next 7 days, an Up next list with Lock In buttons, a Homework progress ring, completed-per-day bars and per-class bars" width="2120" height="1340" sizes="380px" loading="lazy" decoding="async"></div><figcaption><b>Overview:</b> due today, left this week, and how the week is going</figcaption></figure>
           </div>
-          <p>An overview of the week, a drag-and-drop board with your own columns, every assignment in one table, and your flashcards. Cards due today show what needs reviewing, without a wall of red. Syllabus dates are imported once, then simply there.</p>
+          <p>An overview of the week, a drag-and-drop board with your own columns, every assignment in one table, and your Study Guides with their cards. Syllabus dates are imported once, then simply there.</p>
         </div>
 
         <input class="pick" type="radio" name="tool" id="tool-import">
@@ -776,15 +773,15 @@
         <div class="panel">
           <div class="thumbs duo">
             <figure><div class="win"><img srcset="../assets/site/r/importdesk-cards-480.webp 480w, ../assets/site/r/importdesk-cards-800.webp 800w, ../assets/site/r/importdesk-cards-1200.webp 1200w, ../assets/site/r/importdesk-cards-1600.webp 1600w" src="../assets/site/importdesk-cards.jpg" alt="A Notes page with a photo of six handwritten index cards, and over it the Text from this picture sheet: read on this computer, nothing uploaded, with Insert below image, Copy or Cancel" width="2120" height="1340" sizes="(max-width: 1040px) 46vw, 380px" loading="lazy" decoding="async"></div><figcaption><b>1.</b> The photo, read on this computer</figcaption></figure>
-            <figure><div class="win"><img srcset="../assets/site/r/flashcards-480.webp 480w, ../assets/site/r/flashcards-800.webp 800w, ../assets/site/r/flashcards-1200.webp 1200w, ../assets/site/r/flashcards-1600.webp 1600w" src="../assets/site/flashcards.jpg" alt="The same six cards as a Flashcards deck in Study Hall: 6 cards saved and 6 due, the Intro to Psychology deck, and the prompt Neuron waiting to be flipped with Show answer" width="2120" height="1340" sizes="(max-width: 1040px) 46vw, 380px" loading="lazy" decoding="async"></div><figcaption><b>2.</b> The same six cards, ready to flip and grade</figcaption></figure>
+            <figure><div class="win"><img srcset="../assets/site/r/flashcards-480.webp 480w, ../assets/site/r/flashcards-800.webp 800w, ../assets/site/r/flashcards-1200.webp 1200w, ../assets/site/r/flashcards-1600.webp 1600w" src="../assets/site/flashcards.jpg" alt="The same six cards as a Study Guide in Study Hall: Intro to Psychology, card 1 of 6, with Neuron waiting to be flipped and a Show answer button" width="2120" height="1340" sizes="(max-width: 1040px) 46vw, 380px" loading="lazy" decoding="async"></div><figcaption><b>2.</b> The same six cards, ready to flip and grade</figcaption></figure>
           </div>
-          <p>Put a photo of your handwritten cards on a Library Desk page and press <b>Extract text</b>. Your own computer reads it, nothing is uploaded, and you fix anything it misread. Highlight a term, press <b>Card</b>, and the deck is waiting in Flashcards.</p>
+          <p>Put a photo of your handwritten cards on a page in Notes and press <b>Extract text</b>. Your own computer reads it, nothing is uploaded, and you fix anything it misread. Highlight a term, press <b>Card</b>, and it goes into the Study Guide you pick.</p>
         </div>
 
         <input class="pick" type="radio" name="tool" id="tool-workshop">
-        <label for="tool-workshop" id="workshop"><b>File Workshop <em>Ready</em></b><span>Convert, clean and organize class files.</span></label>
+        <label for="tool-workshop" id="workshop"><b>File Workshop</b><span>Convert, clean and organize class files.</span></label>
         <div class="panel">
-          <div class="win"><img srcset="../assets/site/r/fileworkshop-480.webp 480w, ../assets/site/r/fileworkshop-800.webp 800w, ../assets/site/r/fileworkshop-1200.webp 1200w, ../assets/site/r/fileworkshop-1500.webp 1500w" src="../assets/site/fileworkshop.jpg" alt="File Workshop with three files queued (a lab handout PDF, a syllabus PDF and a photo of index cards), the tool catalog by category with Merge suggested, and the outputs panel" width="1500" height="958" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/fileworkshop-480.webp 480w, ../assets/site/r/fileworkshop-800.webp 800w, ../assets/site/r/fileworkshop-1200.webp 1200w, ../assets/site/r/fileworkshop-1500.webp 1500w" src="../assets/site/fileworkshop.jpg" alt="File Workshop with three files queued (a lab handout PDF, a syllabus PDF and a photo), the tools by kind with Merge chosen, and the outputs beside them" width="1500" height="958" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
           <ul class="chips"><li>PDF to images</li><li>Merge</li><li>Split</li><li>Optimize</li><li>Images to PDF</li><li>Image to PNG</li><li>Audio to MP3</li><li>Word to PDF</li><li>Google to Office</li></ul>
           <p>Every conversion runs on your computer through a bundled FFmpeg. Nothing is uploaded, and nothing needs an account.</p>
         </div>
@@ -799,7 +796,7 @@
         <input class="pick" type="radio" name="tool" id="tool-typing">
         <label for="tool-typing" id="typing"><b>Typing Trials</b><span>Practice your typing and watch the speed climb.</span></label>
         <div class="panel">
-          <div class="win"><img srcset="../assets/site/r/typing-480.webp 480w, ../assets/site/r/typing-800.webp 800w, ../assets/site/r/typing-1200.webp 1200w, ../assets/site/r/typing-1300.webp 1300w" src="../assets/site/typing.jpg" alt="Typing Trials mid-run: 98 WPM, 100% accuracy and 22 seconds left, the first eleven words typed and the rest of the passage waiting" width="1300" height="952" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
+          <div class="win"><img srcset="../assets/site/r/typing-480.webp 480w, ../assets/site/r/typing-800.webp 800w, ../assets/site/r/typing-1200.webp 1200w, ../assets/site/r/typing-1300.webp 1300w" src="../assets/site/typing.jpg" alt="Typing Trials in the middle of a run: 64 words a minute, 100% accuracy and 19 seconds left, with the first eleven words typed" width="1300" height="952" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
           <p>Timed or word-count runs, live words per minute and accuracy, and your records kept on this device.</p>
         </div>
 
@@ -810,14 +807,11 @@
           <p>Trig, logs, factorials, powers, and a keyboard shortcut of your choosing.</p>
         </div>
 
-        <input class="pick" type="radio" name="tool" id="tool-radio">
-        <label for="tool-radio" id="sound"><b>Radio</b><span>Lofi radio and room ambience, built in.</span></label>
+        <input class="pick" type="radio" name="tool" id="tool-sounds">
+        <label for="tool-sounds" id="sound"><b>Sounds</b><span>Rain, a fire, wind and thunder while you work.</span></label>
         <div class="panel">
-          <div class="beside">
-            <div class="win"><img srcset="../assets/site/r/radio-popout-480.webp 480w, ../assets/site/r/radio-popout-800.webp 800w, ../assets/site/r/radio-popout-1200.webp 1200w, ../assets/site/r/radio-popout-1400.webp 1400w" src="../assets/site/radio-popout.jpg" alt="The radio popped out into its own window: the station name, transport controls, a waveform visualiser, a station picker, volume, and the Mini bar and Cassette designs" width="1400" height="970" sizes="(max-width: 1040px) 94vw, 500px" loading="lazy" decoding="async"></div>
-            <div class="win small-win"><img srcset="../assets/site/r/radio-480.webp 480w, ../assets/site/r/radio-680.webp 680w" src="../assets/site/radio.jpg" alt="The radio docked at the bottom of the app with a cassette face reading Makullveny Lofi, the Fireside Pages station, volume and transport controls" width="680" height="696" sizes="260px" loading="lazy" decoding="async"></div>
-          </div>
-          <p>The radio pops out into its own little window with a real visualizer, so the music stays where you can reach it, and ambience layers underneath. There are two player designs, the mini bar and the cassette, and three visualisers for either. If movement distracts you, a reduced-motion mode turns all of it off.</p>
+          <div class="win"><img srcset="../assets/site/r/sounds-480.webp 480w, ../assets/site/r/sounds-800.webp 800w, ../assets/site/r/sounds-1200.webp 1200w, ../assets/site/r/sounds-1500.webp 1500w" src="../assets/site/sounds.jpg" alt="The Sounds panel: Room ambience switched on with sliders for the fireplace, rain, wind and thunder, and beside it the small sounds the app makes, each with its own switch" width="1500" height="958" sizes="(max-width: 1040px) 94vw, 760px" loading="lazy" decoding="async"></div>
+          <p>Mix your own room: more fire, less rain, a little wind. It plays while you study, and the small taps and reminders have their own switches, or one that quiets them all.</p>
         </div>
       </fieldset>
     </div>
